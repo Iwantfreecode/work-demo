@@ -110,6 +110,9 @@ const BOARD_WORDS = ['ออเดอร์', 'orders', 'board'];
 // Messages starting with this are the "echo" of a button tap. We ignore them, the postback does the work.
 const ECHO_MARK = '✓';
 
+// Shown when the script is too busy (another order or tap holds the lock for 10 seconds) or something crashed.
+const BUSY_TEXT = 'ระบบไม่ว่าง ลองอีกครั้ง / Busy, please try again';
+
 const HELP_TEXT =
   'คำสั่ง / Commands (หรือกดปุ่มในออเดอร์ / or tap the buttons)\n' +
   'รับ 12 / accept 12 = ยืนยันออเดอร์ / confirm order\n' +
@@ -132,18 +135,25 @@ function doPost(e) {
     return json({ ok: false, error: 'bad request' });
   }
 
-  // LINE sends {"events":[...]}. Apps Script can't read LINE's signature header,
-  // so the secret key in the webhook URL is what proves the request came from our LINE setup.
-  if (body.events) {
-    if (e.parameter.key !== props.getProperty('WEBHOOK_KEY')) return json({ ok: false });
-    body.events.forEach(handleLineEvent);
-    return json({ ok: true });
+  // If anything below crashes, still answer with JSON. Without this the order page gets
+  // Google's HTML error page and can only say "connection problem".
+  try {
+    // LINE sends {"events":[...]}. Apps Script can't read LINE's signature header,
+    // so the secret key in the webhook URL is what proves the request came from our LINE setup.
+    if (body.events) {
+      if (e.parameter.key !== props.getProperty('WEBHOOK_KEY')) return json({ ok: false });
+      body.events.forEach(handleLineEvent);
+      return json({ ok: true });
+    }
+
+    // Our order page sends {"type":"order", ...}
+    if (body.type === 'order') return json(handleOrder(body));
+
+    return json({ ok: false, error: 'unknown request' });
+  } catch (err) {
+    console.error('doPost failed', err && err.stack || err);
+    return json({ ok: false, error: BUSY_TEXT });
   }
-
-  // Our order page sends {"type":"order", ...}
-  if (body.type === 'order') return json(handleOrder(body));
-
-  return json({ ok: false, error: 'unknown request' });
 }
 
 
@@ -190,21 +200,36 @@ function handleOrder(order) {
   if (LEAD_MIN > 0 && when.kind === 'later') alert = minusMinutes(when.at, LEAD_MIN) > now.key ? ALERT.later : ALERT.sent;
 
   // The lock makes sure two orders at the same moment don't get the same number.
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+  // If the script stays busy for 10 seconds, say so clearly instead of crashing, and let the customer retry at once.
   let id;
   try {
-    const sheet = getSheet();
-    // A saved counter, not the row count, so deleting a row never repeats a number.
-    id = Number(props.getProperty('LAST_ID') || 0) + 1;
-    props.setProperty('LAST_ID', String(id));
-    sheet.appendRow([id, new Date(), name, "'" + phone, lines.join('\n'), total, pickup, note, STATUS.new, PAY.atPickup, "'" + when.at, alert]);
-  } finally {
-    lock.releaseLock();
+    id = withLock(() => {
+      const sheet = getSheet();
+      // A saved counter, not the row count, so deleting a row never repeats a number.
+      const next = Number(props.getProperty('LAST_ID') || 0) + 1;
+      props.setProperty('LAST_ID', String(next));
+      // sheetText: a name like "=1+1" must stay text, not become a formula in the shop's sheet.
+      sheet.appendRow([next, new Date(), sheetText(name), "'" + phone, lines.join('\n'), total, pickup, sheetText(note),
+                       STATUS.new, PAY.atPickup, "'" + when.at, alert]);
+      return next;
+    });
+  } catch (err) {
+    cache.remove('recent-' + phone);                // Sheets crashed: nothing saved, so the retry must not be blocked
+    throw err;                                      // doPost answers "busy, try again"
+  }
+  if (id === null) {
+    cache.remove('recent-' + phone);                // busy: nothing saved, so the retry must not be blocked
+    return { ok: false, error: BUSY_TEXT };
   }
 
-  pushOrderCard({ id: id, name: name, phone: phone, items: lines, total: total, pickup: pickup, note: note,
-                  status: STATUS.new, payment: PAY.atPickup, at: when.at, alert: alert });
+  // The order is saved. Even if LINE fails here, the customer must see "Order received", not an error
+  // (an error would make them order twice). The order is in the sheet and on the board either way.
+  try {
+    pushOrderCard({ id: id, name: name, phone: phone, items: lines, total: total, pickup: pickup, note: note,
+                    status: STATUS.new, payment: PAY.atPickup, at: when.at, alert: alert });
+  } catch (err) {
+    console.error('Order #' + id + ' saved, but the LINE alert failed', err);
+  }
 
   return { ok: true, id: id, total: total, pickup: pickup };
 }
@@ -431,26 +456,36 @@ function sendStartAlerts() {
   const now = bangkokNow();
   if (now.minutes < OPEN_HOUR * 60 - LEAD_MIN || now.minutes > CLOSE_HOUR * 60) return;    // nothing can be due outside shop hours
 
-  // Same lock as button taps, so two timer runs (or a tap) can't send the same alert twice.
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
+  // Step 1, inside the lock (quick): find the due orders and mark them "sent", so two timer runs can't both send one.
+  // Sending to LINE is slow, so it happens AFTER the lock is released. Customers' orders never wait for it.
+  const due = withLock(() => {
     const sheet = getSheet();
-    const last = sheet.getLastRow();
-    if (last < 2) return;
-    const first = Math.max(2, last - 199);
-    sheet.getRange(first, 1, last - first + 1, COL.alert).getValues().forEach((r, i) => {
-      if (r[COL.alert - 1] !== ALERT.later) return;
-      const o = rowToOrder(r);
+    const found = [];
+    openRows().forEach(({ row, values }) => {
+      if (values[COL.alert - 1] !== ALERT.later) return;
+      const o = rowToOrder(values);
       if (isWaiting(o, now.key)) return;                                     // not time yet
-      const closed = o.status === STATUS.picked || o.status === STATUS.cancelled;
-      // If LINE refused every owner, leave the row as it is and try again in 5 minutes.
-      if (!closed && pushOrderCard(Object.assign({}, o, { startNow: true })) === 0) return;
-      sheet.getRange(first + i, COL.alert).setValue(ALERT.sent);
+      sheet.getRange(row, COL.alert).setValue(ALERT.sent);
+      if (o.status !== STATUS.picked && o.status !== STATUS.cancelled) found.push(o);   // closed: just mark it, no alert
     });
-  } finally {
-    lock.releaseLock();
-  }
+    return found;
+  });
+  if (!due) return;                                   // busy: the next run, 5 minutes later, tries again
+
+  // Step 2, outside the lock: send. If LINE refused every owner (or the network crashed), put the row back to "later"
+  // so the next run retries. One crash must not stop the alerts for the other orders, so each one has its own try.
+  // Putting it back needs no lock: it is one cell, and a timer run that sees "later" only retries the alert.
+  due.forEach(o => {
+    let delivered = 0;
+    try {
+      delivered = pushOrderCard(Object.assign({}, o, { startNow: true }));
+    } catch (err) {
+      console.error('Start alert #' + o.id + ' failed', err);
+    }
+    if (delivered > 0) return;
+    const found = findOrder(o.id);
+    if (found) getSheet().getRange(found.row, COL.alert).setValue(ALERT.later);
+  });
 }
 
 // Run this ONE time from the Apps Script editor (and again after changing LEAD_MIN).
@@ -541,6 +576,49 @@ function getSheet() {
   return sheet;
 }
 
+// Run fn while holding the script lock, so two requests can't change the sheet at the same moment.
+// Waits up to 10 seconds. Returns null if it couldn't get the lock (tryLock never crashes, waitLock does).
+function withLock(fn) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) return null;
+  try {
+    return fn();
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Text a customer typed, made safe for the sheet. A cell starting with = + - @ can become a formula,
+// so those get a leading ' (Sheets hides it and keeps the cell as plain text).
+function sheetText(s) {
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+// Every row that can still matter: all orders placed in the last DAYS_AHEAD + 1 days (a later order can be up to
+// DAYS_AHEAD days away), and never fewer than the newest 200 rows. Returns [{ row, values }].
+// SCAN_FROM remembers where the recent rows start, so the script doesn't read the whole sheet each time.
+function openRows() {
+  const sheet = getSheet();
+  const last = sheet.getLastRow();
+  if (last < 2) return [];
+
+  const cutoff = new Date(Date.now() - (DAYS_AHEAD + 1) * 86400000);
+  let from = Number(props.getProperty('SCAN_FROM') || 2);
+  // Someone deleted rows, so the saved spot moved too far down: start again from the top once.
+  // (from = last + 1 is fine: it means every row is old.)
+  if (from > last + 1 || (from > 2 && !(sheet.getRange(from - 1, COL.time).getValue() < cutoff))) from = 2;
+
+  // Rows are added in time order, so skip forward past the old ones.
+  const times = from <= last ? sheet.getRange(from, COL.time, last - from + 1, 1).getValues() : [];
+  let skip = 0;
+  while (skip < times.length && (!(times[skip][0] instanceof Date) || times[skip][0] < cutoff)) skip++;
+  if (from + skip !== Number(props.getProperty('SCAN_FROM'))) props.setProperty('SCAN_FROM', String(from + skip));
+
+  const first = Math.max(2, Math.min(from + skip, last - 199));
+  return sheet.getRange(first, 1, last - first + 1, COL.alert).getValues()
+    .map((values, i) => ({ row: first + i, values: values }));
+}
+
 // Google Sheets quietly turns text that looks like a date into a real date. Turn it back so the board can read it.
 function cellText(v) {
   return v instanceof Date ? Utilities.formatDate(v, TZ, 'yyyy-MM-dd HH:mm') : String(v || '');
@@ -599,9 +677,7 @@ function findOrder(id) {
 // Move an order to its next status. Returns { order } on success or { text } with the reason.
 // The lock matters: two quick taps can't both pass the check and both change the row.
 function applyAction(action, id) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
+  const result = withLock(() => {
     const found = findOrder(id);
     if (!found) return { text: `ไม่พบออเดอร์ / Order not found #${id}` };
 
@@ -625,9 +701,8 @@ function applyAction(action, id) {
       sheet.getRange(found.row, COL.payment).setValue(PAY.paid);
     }
     return { order: order };
-  } finally {
-    lock.releaseLock();
-  }
+  });
+  return result || { text: BUSY_TEXT };              // busy for 10 s: nothing changed, the owner taps again
 }
 
 
@@ -635,12 +710,8 @@ function applyAction(action, id) {
 // For a busy shop: one list, soonest pickup first, one tap per order. It refreshes after every tap,
 // so the owner never has to scroll back through old cards.
 function activeOrders() {
-  const sheet = getSheet();
-  const last = sheet.getLastRow();
-  if (last < 2) return [];
-  const first = Math.max(2, last - 199);                    // the newest 200 rows are plenty
-  const key = o => o.at || (o.time instanceof Date ? Utilities.formatDate(o.time, TZ, 'yyyy-MM-dd HH:mm') : '');
-  return sheet.getRange(first, 1, last - first + 1, COL.alert).getValues()
+  const key = o => o.at || cellText(o.time);
+  return openRows().map(r => r.values)
     .filter(r => RANK[r[COL.status - 1]] !== undefined && RANK[r[COL.status - 1]] < RANK[STATUS.picked])
     .map(rowToOrder)
     .sort((a, b) => key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : a.id - b.id);
