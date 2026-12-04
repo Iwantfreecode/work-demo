@@ -58,18 +58,6 @@
     .demo-strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; padding-block: 4px; }
     .demo-strip a { color: #FFD9A8; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
 
-    /* ---------- 1. The signboard (signature of this template) ---------- */
-    .sign {
-      background: var(--red); color: var(--paper);
-      border-bottom: 8px solid var(--green);
-      text-align: center; padding: 24px 16px 20px;
-    }
-    .sign-top { display: flex; justify-content: center; align-items: center; gap: 12px; }
-    .sign svg { width: 48px; height: 48px; flex: none; }
-    .sign-name { font-size: clamp(2.6rem, 11vw, 4.6rem); line-height: 1.1; }
-    .sign-sub { margin-top: 8px; font-size: 15px; }
-    .sign-sub span { display: inline-block; border: 1.5px solid currentColor; padding: 0 8px; margin: 4px 2px; }
-
     /* Sticky bar: section links + the one main button (add on LINE) */
     .bar { background: var(--green); color: var(--paper); position: sticky; top: 0; z-index: 10; }
     .bar .wrap { display: flex; justify-content: space-between; align-items: center; height: 56px; gap: 12px; }
@@ -77,23 +65,41 @@
     .bar nav a { text-decoration: none; padding: 12px 8px; font-size: 16px; }
     .bar .line { background: var(--line-green); color: var(--ink); text-decoration: none; padding: 8px 16px; font-weight: 600; white-space: nowrap; }
 
-    /* ---------- 2. Hero: photo, name, open now ---------- */
-    .hero { padding: 32px 0 16px; }
+    /* ---------- 1-2. Hero: signboard, big photo, today's status ---------- */
     .print { background: var(--paper); padding: 8px 8px 12px; box-shadow: 0 2px 0 rgb(0 0 0 / .08); }
     .print .img { aspect-ratio: 16 / 10; overflow: hidden; }
     .print figcaption { font-size: 14px; color: var(--muted); padding-top: 8px; }
-    .hero h1 { font-size: clamp(2rem, 7vw, 2.8rem); color: var(--green); margin-top: 24px; }
-    .hero p { max-width: 34em; margin-top: 8px; }
+    .sign { background: var(--red); color: var(--paper); display: flex; align-items: center; gap: 12px; }
+    .sign svg { width: 44px; height: 44px; flex: none; }
+    .sign-name { font-family: "Chonburi", serif; font-size: 2.4rem; line-height: 1.1; }
+    .sign-sub { font-size: 15px; opacity: .9; }
+    .hero-photo { aspect-ratio: 4 / 3; overflow: hidden; }
+    .hero h1 { font-size: clamp(1.9rem, 7vw, 2.8rem); color: var(--green); }
+    .hero-text p { max-width: 34em; margin-top: 8px; }
     .now {
-      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin-top: 16px;
-      background: var(--paper); padding: 0 12px; min-height: 48px; font-weight: 600; color: var(--red);
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 16px;
+      font-weight: 600; color: var(--red); min-height: 44px;
     }
-    .now::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+    .now span { display: inline-flex; align-items: center; gap: 8px; }
+    .now span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
     .now.is-open { color: var(--line-ink); }
-    .now a { color: var(--muted); font-weight: 400; margin-left: 4px; display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
+    .now a { color: var(--muted); font-weight: 400; display: inline-flex; align-items: center; min-height: 44px; }
+
+    /* Signboard hangs over the bottom of the photo, like a shop front */
+    .hero { display: grid; }
+    .hero-photo { grid-row: 1; aspect-ratio: 4 / 5; max-height: 72svh; width: 100%; }
+    .sign { grid-row: 2; margin: -56px 16px 0; padding: 16px 20px; position: relative;
+                            border-bottom: 6px solid var(--green); box-shadow: 0 2px 0 rgb(0 0 0 / .12); width: fit-content; }
+    .hero-text { grid-row: 3; padding: 24px 16px 8px; }
+    @media (min-width: 760px) {
+      .hero-photo { aspect-ratio: 21 / 9; max-height: 70svh; }
+      .sign { margin: -72px 0 0 max(24px, calc(50% - 476px)); padding: 20px 28px; }
+      .sign-name { font-size: 3.4rem; }
+      .hero-text { width: min(1000px, 100%); margin: 0 auto; padding: 24px 24px 8px; }
+    }
 
     /* ---------- 3. Wall menu board ---------- */
-    .board { margin: 48px 0 0; background: var(--green); color: var(--paper); padding: 32px 24px; }
+    .board { margin: 40px 0 0; background: var(--green); color: var(--paper); padding: 32px 24px; }
     .board h2 { font-size: 1.9rem; text-align: center; }
     .board .note { text-align: center; opacity: .85; font-size: 15px; margin-bottom: 24px; }
     .board-grid { display: grid; gap: 0 48px; }
@@ -183,19 +189,10 @@
   <!-- DEMO LABEL (delete for a real client) -->
   <div class="demo-strip">
     <div class="wrap">
-      <span>เว็บตัวอย่าง แพ็กเกจ Starter ฿1,500 ร้านนี้ไม่มีอยู่จริง</span>
-      <a href="#package">แพ็กเกจนี้ได้อะไรบ้าง</a>
+      <span>ตัวอย่างแพ็กเกจ Starter ฿1,500</span>
+      <a href="#package">ดูว่าได้อะไรบ้าง</a>
     </div>
   </div>
-
-  <!-- SIGNBOARD -->
-  <header class="sign">
-    <div class="sign-top">
-      <svg aria-hidden="true"><use href="#mark"/></svg>
-      <div class="sign-name">เหมือนเดิม</div>
-    </div>
-    <div class="sign-sub"><span>โอเลี้ยงถุงผ้า</span><span>กาแฟสด</span><span>ตั้งแต่ ๒๕๕๗</span></div>
-  </header>
 
   <div class="bar">
     <div class="wrap">
@@ -204,19 +201,25 @@
     </div>
   </div>
 
-  <main class="wrap">
-
-    <!-- HERO -->
-    <section class="hero">
-      <figure class="print">
-        <div class="img"><img src="img/hero.jpg" alt="หน้าเคาน์เตอร์ร้าน กำลังชงกาแฟ" width="1200" height="675" fetchpriority="high"></div>
-        <figcaption>หน้าเคาน์เตอร์ร้าน ตอนเช้า</figcaption>
-      </figure>
+  <!-- HERO: signboard + big photo + today's status -->
+  <header class="hero">
+    <div class="sign">
+      <svg aria-hidden="true"><use href="#mark"/></svg>
+      <div>
+        <div class="sign-name">เหมือนเดิม</div>
+        <div class="sign-sub">โอเลี้ยงถุงผ้า กาแฟสด ตั้งแต่ ๒๕๕๗</div>
+      </div>
+    </div>
+    <div class="hero-photo"><img src="img/hero.jpg" alt="หน้าเคาน์เตอร์ร้าน กำลังชงกาแฟ" width="1200" height="675" fetchpriority="high"></div>
+    <div class="hero-text">
       <h1>กาแฟแก้วเดิม <span class="nb">ทุกเช้า</span></h1>
-      <p>โอเลี้ยงชงถุงผ้าแบบร้านกาแฟโบราณ และ<span class="nb">กาแฟสด</span>สำหรับคนที่อยากได้ลาเต้ เดิน 3 นาทีจาก <span class="nb">BTS สนามกีฬาแห่งชาติ</span></p>
+      <p>โอเลี้ยงชงถุงผ้าแบบร้านกาแฟโบราณ และ<span class="nb">กาแฟสด</span> เดิน 3 นาทีจาก <span class="nb">BTS สนามกีฬาแห่งชาติ</span></p>
       <!-- Filled in by hours.js. Without JavaScript it still shows the plain hours. -->
-      <p class="now"><span data-now>จันทร์–ศุกร์ 07:00–16:00 เสาร์ 08:00–14:00</span><a href="#visit">ดูเวลาเปิด</a></p>
-    </section>
+      <p class="now"><span data-now>จันทร์–ศุกร์ 07:00–16:00 เสาร์ 08:00–14:00</span><a href="#visit">เวลาเปิดและแผนที่</a></p>
+    </div>
+  </header>
+
+  <main class="wrap">
 
     <!-- MENU BOARD: edit names and prices here -->
     <section id="menu" class="board">
