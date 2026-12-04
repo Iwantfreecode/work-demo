@@ -284,6 +284,15 @@
     .card .ft button { border-radius: 12px; corner-shape: var(--corner); }
     .echo { border-radius: var(--r-sm); corner-shape: var(--corner); }
     .demo-strip .lang { margin-block: 0; }
+
+    /* Corner audit: full-bleed strips keep square outer edges, their free edge is rounded */
+    .hero-photo { border-radius: 0 0 var(--r-lg) var(--r-lg); corner-shape: var(--corner); }
+    .demo-strip, .bar { border-radius: 0 0 var(--r-md) var(--r-md); corner-shape: var(--corner); }
+    footer { border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
+    .lang { border: 1.5px solid currentColor; }
+    .lang button { border: 0; }
+    .lang button + button { border-left: 1.5px solid currentColor; }
+    .demo-strip .wrap { padding-block: 8px; }
   </style>
 </head>
 <body>
