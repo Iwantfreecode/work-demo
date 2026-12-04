@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>มะลิ โรสเตอร์ | คั่วเอง ชงสด ซอยอารีย์</title>
+
+  <!-- Link preview for LINE / Facebook. og:image must be a full https:// address, 1200x630. -->
+  <meta name="description" content="Mali Roasters: specialty coffee roasted in small batches every week, near BTS Ari. กาแฟคั่วเองทุกสัปดาห์ ชงสดทุกแก้ว ใกล้ BTS อารีย์">
+  <meta property="og:site_name" content="Mali Roasters · มะลิ โรสเตอร์">
+  <meta property="og:title" content="Mali Roasters · มะลิ โรสเตอร์">
+  <meta property="og:description" content="กาแฟคั่วเองทุกสัปดาห์ ชงสดทุกแก้ว · Roasted weekly, brewed fresh">
+  <meta property="og:image" content="https://iwantfreecode.github.io/work-demo/cafe-brand/img/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mali Roasters">
+  <meta property="og:url" content="https://iwantfreecode.github.io/work-demo/cafe-brand/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#24305E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='24' fill='%2324305E'/%3E%3Cg fill='%23F4B676'%3E%3Cellipse cx='24' cy='12.5' rx='4.6' ry='8.5'/%3E%3Cellipse cx='24' cy='12.5' rx='4.6' ry='8.5' transform='rotate(72 24 24)'/%3E%3Cellipse cx='24' cy='12.5' rx='4.6' ry='8.5' transform='rotate(144 24 24)'/%3E%3Cellipse cx='24' cy='12.5' rx='4.6' ry='8.5' transform='rotate(216 24 24)'/%3E%3Cellipse cx='24' cy='12.5' rx='4.6' ry='8.5' transform='rotate(288 24 24)'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='4' fill='%2324305E'/%3E%3C/svg%3E">
+
+  <!-- Pridi: Thai + Latin serif for headings. Anuphan: plain Thai + Latin body text. Both free on Google Fonts. -->
+  <!-- Corner, shadow and motion tokens shared by the whole café ladder -->
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=Pridi:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* BRAND PLAN. Same layout as the Starter template, with this client's own colours, logo and fonts.
+       To re-skin for a client: change the colours here, the logo symbol, and the two font names. */
+    :root {
+      --wall:   #F6F1E9;   /* warm white wall */
+      --indigo: #24305E;   /* brand colour: signboard, menu board, footer */
+      --apricot:#E8893C;   /* accent: borders and small marks only */
+      --apricot-soft: #F4B676;  /* accent on dark indigo */
+      --apricot-ink:  #9A470B;  /* accent as text on light backgrounds */
+      --ink:    #1E2338;
+      --muted:  #4B5272;
+      --paper:  #FFFFFF;
+      --line-green: #06C755;   /* LINE's own button colour. Text on it is dark: white is only 2.3:1 */
+      --line-ink:   #04612A;   /* darker LINE green for small text on light */
+      --hair: rgb(36 48 94 / .14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    body { font-family: "Anuphan", sans-serif; background: var(--wall); color: var(--ink); line-height: 1.6; font-size: 17px; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; background: #d9d3e0; }
+    a { color: inherit; }
+    .wrap { max-width: 1000px; margin: 0 auto; padding-inline: 16px; }
+    @media (min-width: 760px) { .wrap { padding-inline: 24px; } }
+    .nb { white-space: nowrap; }     /* keeps a Thai phrase from breaking in the middle */
+    h1, h2, .sign-name { font-family: "Pridi", serif; font-weight: 500; line-height: 1.3; }
+    h1 { text-wrap: balance; }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--apricot-ink); outline-offset: 2px; }
+    [id] { scroll-margin-top: 64px; }
+
+    /* Photos are toned toward the brand colour so they all look like one set */
+    .tone { position: relative; }
+    .tone::after { content: ""; position: absolute; inset: 0; background: var(--indigo); mix-blend-mode: soft-light; opacity: .35; pointer-events: none; }
+    .tone img { filter: saturate(.9) contrast(1.03); }
+
+    /* ---------- 0. Demo label + plan picker (demo only, delete for a real client) ---------- */
+    .demo-strip { background: var(--ink); color: var(--paper); font-size: 14px; }
+    .demo-strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; padding-block: 4px; }
+    .picker { display: flex; align-items: center; gap: 4px; }
+    .picker a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; font-weight: 600; color: #FFD9A8; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .picker a[aria-current="page"] { background: var(--paper); color: var(--ink); }
+
+    /* Sticky bar: section links, language switch, the one main button (add on LINE) */
+    .bar { background: var(--indigo); color: var(--paper); position: sticky; top: 0; z-index: 10; border-radius: 0 0 var(--r-md) var(--r-md); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
+    .bar .wrap { display: flex; justify-content: space-between; align-items: center; height: 56px; gap: 12px; }
+    .bar nav { display: flex; gap: 4px; }
+    .bar nav a { text-decoration: none; padding: 12px 8px; font-size: 16px; }
+    .bar .wordmark { display: none; font-family: "Pridi", serif; font-size: 1.15rem; }
+    .bar .right { display: flex; align-items: center; gap: 12px; }
+    .bar .line { background: var(--line-green); color: var(--ink); text-decoration: none; padding: 8px 16px; border-radius: var(--r-sm); corner-shape: var(--corner); transition: transform var(--press) var(--ease-out); font-weight: 600; white-space: nowrap; }
+    .lang { display: flex; border: 1.5px solid rgb(255 255 255 / .55); border-radius: var(--r-sm); corner-shape: var(--corner); overflow: hidden; }
+    .lang button { font: inherit; font-size: 15px; font-weight: 600; min-width: 48px; min-height: 40px; background: none; color: var(--paper); border: 0; cursor: pointer; touch-action: manipulation; }
+    .lang button[aria-pressed="true"] { background: var(--paper); color: var(--indigo); }
+
+    /* ---------- 1-2. Hero: signboard, big photo, today's status ---------- */
+    .print { background: var(--paper); padding: 8px 8px 12px; border-radius: var(--r-md); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
+    .print .img { aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--r-md-in); corner-shape: var(--corner); }
+    .print figcaption { font-size: 14px; color: var(--muted); padding: 8px 4px 0; }
+    .sign { background: var(--indigo); color: var(--paper); display: flex; align-items: center; gap: 12px; }
+    .sign svg { width: 48px; height: 48px; flex: none; color: var(--apricot-soft); }
+    .sign-name { font-size: 2.2rem; line-height: 1.1; }
+    .sign-sub { font-size: 15px; opacity: .92; }
+    .hero h1 { font-size: clamp(1.8rem, 7vw, 2.7rem); color: var(--indigo); }
+    .hero-text p { max-width: 34em; margin-top: 8px; }
+    .now {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 16px;
+      font-weight: 600; color: var(--apricot-ink); min-height: 44px;
+    }
+    .now span { display: inline-flex; align-items: center; gap: 8px; }
+    .now span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+    .now.is-open { color: var(--line-ink); }
+    .now a { color: var(--muted); font-weight: 400; display: inline-flex; align-items: center; min-height: 44px; }
+
+    /* Signboard hangs over the bottom of the photo, like a shop front */
+    .hero { display: grid; }
+    .hero-photo { grid-row: 1; aspect-ratio: 4 / 5; max-height: 72svh; width: 100%; overflow: hidden; border-radius: 0 0 var(--r-lg) var(--r-lg); corner-shape: var(--corner); }
+    .sign { grid-row: 2; margin: -56px 16px 0; padding: 16px 20px; position: relative; width: fit-content;
+            border-radius: var(--r-lg); corner-shape: var(--corner);
+            box-shadow: inset 0 -6px 0 var(--apricot), var(--shadow-float); }
+    .hero-text { grid-row: 3; padding: 24px 16px 8px; }
+    @media (min-width: 760px) {
+      .hero-photo { aspect-ratio: 21 / 9; max-height: 70svh; }
+      .sign { margin: -72px 0 0 max(24px, calc(50% - 476px)); padding: 20px 28px; }
+      .sign-name { font-size: 3.2rem; }
+      .hero-text { width: min(1000px, 100%); margin: 0 auto; padding: 24px 24px 8px; }
+    }
+
+    /* ---------- 3. Wall menu board (filled from menu.csv) ---------- */
+    .board { margin: 40px 0 0; background: var(--indigo); color: var(--paper); padding: 32px 24px; border-radius: var(--r-lg); corner-shape: var(--corner); }
+    .board h2 { font-size: 1.9rem; text-align: center; }
+    .board .note { text-align: center; opacity: .88; font-size: 15px; margin-bottom: 24px; }
+    .board-grid { display: grid; gap: 0 48px; }
+    @media (min-width: 760px) { .board-grid { grid-template-columns: 1fr 1fr; } }
+    .item { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px dashed rgb(255 255 255 / .3); }
+    .item .name { font-weight: 600; font-size: 1.08rem; }
+    .item .price { margin-left: auto; font-family: "Pridi", serif; font-size: 1.3rem; color: var(--apricot-soft); font-variant-numeric: tabular-nums; }
+    .item .price::after { content: " ฿"; font-family: "Anuphan", sans-serif; font-size: 15px; opacity: .85; }
+    .hot { background: var(--apricot); color: var(--ink); font-size: 13px; font-weight: 600; padding: 0 8px; border-radius: 6px; }
+    .item.out .name, .item.out .price { opacity: .55; }
+    .item.out .price { text-decoration: line-through; }
+    .hot.out { background: transparent; color: var(--paper); border: 1px solid rgb(255 255 255 / .6); }
+    .board .sheet-note { text-align: center; font-size: 14px; opacity: .85; margin-top: 16px; }
+
+    /* Drink photos pinned under the board like snapshots */
+    .snaps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 24px; }
+    @media (min-width: 760px) { .snaps { grid-template-columns: repeat(4, 1fr); } }
+    .snaps .print .img { aspect-ratio: 4 / 5; }
+    .snaps .print:nth-child(odd)  { transform: rotate(-1.2deg); }
+    .snaps .print:nth-child(even) { transform: rotate(1deg); }
+    .snaps figcaption { color: var(--ink); font-weight: 600; }
+
+    /* ---------- 4. NEW in Brand: promotion ---------- */
+    .promo { margin-top: 48px; background: var(--apricot); color: var(--ink); padding: 24px; border-radius: var(--r-lg); corner-shape: var(--corner); display: grid; gap: 8px 32px; align-items: center; }
+    @media (min-width: 760px) { .promo { grid-template-columns: 1.4fr 1fr; padding: 32px; } }
+    .promo .tag { font-size: 14px; font-weight: 600; }
+    .promo h2 { font-size: 1.7rem; }
+    .promo .when { font-weight: 600; }
+    .promo .how { font-size: 15px; }
+
+    /* ---------- 5. Story ---------- */
+    .story { display: grid; gap: 24px; align-items: center; padding: 64px 0 48px; }
+    @media (min-width: 760px) { .story { grid-template-columns: 1fr 1fr; gap: 48px; } }
+    .story h2 { color: var(--apricot-ink); font-size: 1.8rem; margin-bottom: 8px; }
+    .story p + p { margin-top: 12px; }
+    .story .print .img { aspect-ratio: 4 / 3; }
+
+    /* ---------- 6. NEW in Brand: reviews (sample text, clearly labelled) ---------- */
+    .reviews { padding: 0 0 56px; }
+    .reviews h2 { font-size: 1.8rem; color: var(--indigo); }
+    .reviews .sample { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--apricot-ink); border: 1.5px solid var(--apricot-ink); padding: 0 8px; border-radius: 6px; }
+    .quotes { display: grid; gap: 0; margin-top: 16px; }
+    @media (min-width: 760px) { .quotes { grid-template-columns: repeat(3, 1fr); } .quotes figure + figure { border-left: 1px solid var(--hair); } }
+    .quotes figure { padding: 16px 0; border-top: 1px solid var(--hair); }
+    @media (min-width: 760px) { .quotes figure { padding: 16px 24px; } .quotes figure:first-child { padding-left: 0; } .quotes figure:last-child { padding-right: 0; } }
+    .quotes blockquote { font-family: "Pridi", serif; font-size: 1.15rem; line-height: 1.5; }
+    .quotes figcaption { margin-top: 8px; font-size: 15px; color: var(--muted); }
+
+    /* ---------- 7. Visit: map, buttons, hours ---------- */
+    .visit { background: var(--paper); padding: 32px 24px; border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
+    .visit h2 { color: var(--indigo); font-size: 1.7rem; margin-bottom: 8px; }
+    .visit h3 { font-size: 17px; margin: 24px 0 8px; }
+    .visit-grid { display: grid; gap: 32px; }
+    @media (min-width: 760px) { .visit-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
+    .map { aspect-ratio: 4 / 3; margin-top: 16px; background: var(--wall); border: 1px solid rgb(0 0 0 / .08); border-radius: var(--r-md); corner-shape: var(--corner); overflow: hidden; }
+    .map iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .btn {
+      display: flex; align-items: center; justify-content: center; min-height: 48px; text-align: center;
+      text-decoration: none; padding: 8px 12px; border: 1.5px solid var(--indigo); color: var(--indigo); font-weight: 600;
+      border-radius: var(--r-sm); corner-shape: var(--corner);
+      touch-action: manipulation; transition: transform var(--press) var(--ease-out);
+    }
+    .btn:active, .bar .line:active { transform: scale(0.97); }
+    .btn.line { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
+    .btn.line, .btn.wide { grid-column: 1 / -1; }
+    .hours-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgb(0 0 0 / .08); font-variant-numeric: tabular-nums; }
+    .hours-row.today { color: var(--apricot-ink); font-weight: 600; }
+
+    /* ---------- 8. What this package includes (demo only, removed for a real shop) ---------- */
+    .package { margin: 48px 0 64px; border: 2px dashed rgb(36 48 94 / .5); padding: 24px; background: rgb(255 255 255 / .55); border-radius: var(--r-lg); corner-shape: var(--corner); }
+    .package h2 { color: var(--indigo); font-size: 1.5rem; }
+    .package .price-tag { color: var(--apricot-ink); }
+    .package h3 { font-size: 17px; margin-bottom: 8px; }
+    .package-grid { display: grid; gap: 24px; margin-top: 16px; }
+    @media (min-width: 760px) { .package-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
+    .package ul { padding-left: 20px; }
+    .package li + li { margin-top: 4px; }
+    .package .small { font-size: 15px; color: var(--muted); margin-top: 16px; }
+    .compare { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 15px; }
+    .compare th, .compare td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--hair); }
+    .compare thead th { font-weight: 600; color: var(--indigo); }
+    .compare tbody th { font-weight: 400; color: var(--muted); width: 32%; }
+    .compare td:last-child { font-weight: 600; }
+    .pkg-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .pkg-links .btn { padding-inline: 16px; }
+    details { margin-top: 16px; }
+    summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--indigo); }
+    pre { background: var(--paper); border: 1px solid var(--hair); padding: 12px; border-radius: var(--r-sm); corner-shape: var(--corner); overflow-x: auto; font-size: 14px; line-height: 1.5; }
+
+    footer { background: var(--indigo); color: var(--paper); text-align: center; padding: 32px 16px; font-size: 15px; border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
+    footer svg { width: 36px; height: 36px; color: var(--apricot-soft); margin: 0 auto 8px; display: block; }
+    footer .credits { opacity: .88; font-size: 13px; margin-top: 12px; max-width: 46em; margin-inline: auto; }
+
+    /* ---------- Phone: LINE + map bar fixed at the bottom, in thumb reach ---------- */
+    .dock { display: none; }
+    @media (max-width: 759px) {
+      .bar nav, .bar .line { display: none; }          /* the dock below carries these on phones */
+      .bar .wordmark { display: block; }
+      .dock {
+        display: grid; grid-template-columns: 1fr 1fr 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+        background: var(--indigo); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); gap: 8px;
+        box-shadow: var(--shadow-float); border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner);
+      }
+      .dock a { min-height: 48px; display: flex; align-items: center; justify-content: center; color: #fff;
+                text-decoration: none; font-weight: 600; border: 1.5px solid rgb(255 255 255 / .4); touch-action: manipulation;
+                border-radius: var(--r-sm); corner-shape: var(--corner); transition: transform var(--press) var(--ease-out); }
+      .dock a:active { transform: scale(0.97); }
+      .dock a.line { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
+      body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Logo: a jasmine flower. Five petals, drawn as one symbol and reused. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 48 48">
+      <g fill="currentColor">
+        <ellipse cx="24" cy="12.5" rx="4.6" ry="8.5"/>
+        <ellipse cx="24" cy="12.5" rx="4.6" ry="8.5" transform="rotate(72 24 24)"/>
+        <ellipse cx="24" cy="12.5" rx="4.6" ry="8.5" transform="rotate(144 24 24)"/>
+        <ellipse cx="24" cy="12.5" rx="4.6" ry="8.5" transform="rotate(216 24 24)"/>
+        <ellipse cx="24" cy="12.5" rx="4.6" ry="8.5" transform="rotate(288 24 24)"/>
+      </g>
+      <circle cx="24" cy="24" r="4" fill="#24305E"/>
+    </symbol>
+  </svg>
+
+  <!-- DEMO LABEL + PLAN PICKER (delete for a real client) -->
+  <div class="demo-strip">
+    <div class="wrap">
+      <span data-en="Sample: Brand plan ฿2,500">ตัวอย่างแพ็กเกจ Brand ฿2,500</span>
+      <div class="picker" role="group" aria-label="เลือกแพ็กเกจ" data-en-label="Pick a plan">
+        <a href="../cafe-starter/" data-en="Starter ฿1,500">Starter ฿1,500</a>
+        <a href="./" aria-current="page">Brand ฿2,500</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="wrap">
+      <nav aria-label="ส่วนของหน้า" data-en-label="Page sections">
+        <a href="#menu" data-en="Menu">เมนู</a><a href="#story" data-en="Our story">ร้านเรา</a><a href="#reviews" data-en="Reviews">รีวิว</a><a href="#visit" data-en="Visit">ที่ตั้ง เวลาเปิด</a>
+      </nav>
+      <span class="wordmark">Mali Roasters</span>
+      <div class="right">
+        <div class="lang" role="group" aria-label="ภาษา / Language">
+          <button type="button" data-lang="th" aria-pressed="true" lang="th">TH</button>
+          <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+        </div>
+        <a class="line" href="https://line.me/R/ti/p/%40318qcicc" data-en="Add on LINE">แอดไลน์</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO: signboard + big photo + today's status -->
+  <header class="hero">
+    <div class="hero-photo tone"><img src="img/hero.jpg" alt="หน้าเคาน์เตอร์ร้าน กำลังชงกาแฟ" data-en-alt="The espresso bar, a coffee being made" width="1200" height="675" fetchpriority="high"></div>
+    <div class="sign">
+      <svg aria-hidden="true"><use href="#mark"/></svg>
+      <div>
+        <div class="sign-name">มะลิ โรสเตอร์</div>
+        <div class="sign-sub" data-en="Mali Roasters · small-batch coffee since 2018">Mali Roasters · กาแฟคั่วเอง ตั้งแต่ ๒๕๖๑</div>
+      </div>
+    </div>
+    <div class="hero-text">
+      <h1 data-en="Roasted weekly. Brewed fresh, cup by cup.">คั่วเองทุกสัปดาห์ ชงสดทุกแก้ว</h1>
+      <p data-en="Specialty coffee with a hint of jasmine, three minutes' walk from BTS Ari.">กาแฟคั่วเองกลิ่นหอมมะลิ เดิน 3 นาทีจาก <span class="nb">BTS อารีย์</span></p>
+      <!-- Filled in by hours.js. Without JavaScript it still shows the plain hours. -->
+      <p class="now"><span data-now>อังคาร–ศุกร์ 08:00–17:00 เสาร์–อาทิตย์ 09:00–18:00</span><a href="#visit" data-en="Hours and map">เวลาเปิดและแผนที่</a></p>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- MENU BOARD: filled from menu.csv (a Google Sheet in a real job). The lines below show if the sheet cannot load. -->
+    <section id="menu" class="board">
+      <h2 data-en="Menu">เมนูประจำร้าน</h2>
+      <p class="note" data-en="16 oz cups. Ask us for less sweet.">แก้ว 16 ออนซ์ หวานน้อยบอกได้</p>
+      <div class="board-grid" id="menu-grid">
+        <div>
+          <div class="item"><span class="name" data-en="Espresso">เอสเพรสโซ</span><span class="price">55</span></div>
+          <div class="item"><span class="name" data-en="Americano">อเมริกาโน่</span><span class="price">60</span></div>
+          <div class="item"><span class="name" data-en="Latte">ลาเต้</span><span class="hot" data-en="Best seller">ขายดี</span><span class="price">70</span></div>
+          <div class="item"><span class="name" data-en="Jasmine cold brew">โคลด์บรูว์มะลิ</span><span class="hot" data-en="New">ใหม่</span><span class="price">80</span></div>
+        </div>
+        <div>
+          <div class="item"><span class="name" data-en="Pour-over of the day">ดริปประจำวัน</span><span class="price">90</span></div>
+          <div class="item"><span class="name" data-en="Orange jasmine tea">ชามะลิน้ำส้ม</span><span class="price">75</span></div>
+          <div class="item"><span class="name" data-en="Matcha latte">มัทฉะลาเต้</span><span class="price">85</span></div>
+          <div class="item out"><span class="name" data-en="Dark cocoa">โกโก้เข้ม</span><span class="hot out" data-en="Sold out">หมด</span><span class="price">70</span></div>
+        </div>
+      </div>
+      <p class="sheet-note" id="sheet-note" data-en="Demo: this menu is read from a spreadsheet file. Change a price there and it changes here.">ตัวอย่าง: เมนูนี้อ่านจากไฟล์ตาราง แก้ราคาในตาราง หน้าเว็บเปลี่ยนตาม</p>
+    </section>
+
+    <div class="snaps">
+      <figure class="print"><div class="img tone"><img src="img/oliang.jpg" alt="กาแฟดำเย็น" data-en-alt="Iced black coffee" loading="lazy" width="900" height="1125"></div><figcaption data-en="Iced Americano">อเมริกาโน่เย็น</figcaption></figure>
+      <figure class="print"><div class="img tone"><img src="img/iced-jar.jpg" alt="โคลด์บรูว์ในแก้วโหล" data-en-alt="Cold brew in a glass jar" loading="lazy" width="900" height="1125"></div><figcaption data-en="Jasmine cold brew">โคลด์บรูว์มะลิ</figcaption></figure>
+      <figure class="print"><div class="img tone"><img src="img/iced-latte.jpg" alt="ลาเต้เย็น" data-en-alt="Iced latte" loading="lazy" width="720" height="900"></div><figcaption data-en="Iced latte">ลาเต้เย็น</figcaption></figure>
+      <figure class="print"><div class="img tone"><img src="img/latte.jpg" alt="ลาเต้ร้อนลายหัวใจ" data-en-alt="Hot latte with latte art" loading="lazy" width="900" height="1125"></div><figcaption data-en="Hot latte">ลาเต้ร้อน</figcaption></figure>
+    </div>
+
+    <!-- PROMOTION (new in Brand). Sample offer: replace with the shop's own. -->
+    <section id="promo" class="promo" aria-labelledby="promo-h">
+      <div>
+        <p class="tag" data-en="Promotion · sample offer">โปรโมชัน · ตัวอย่าง</p>
+        <h2 id="promo-h" data-en="Buy a 250 g bag of beans, get a hot pour-over free">ซื้อเมล็ดกาแฟ 250 กรัม แถมดริปร้อน 1 แก้ว</h2>
+      </div>
+      <div>
+        <p class="when" data-en="1–31 January 2027">1–31 มกราคม 2570</p>
+        <p class="how" data-en="Show this page at the counter. One free cup per bag.">โชว์หน้านี้ที่เคาน์เตอร์ ต่อถุงแถมได้ 1 แก้ว</p>
+      </div>
+    </section>
+
+    <!-- STORY -->
+    <section id="story" class="story">
+      <figure class="print"><div class="img tone"><img src="img/barista.jpg" alt="กดผงกาแฟลงด้ามชง" data-en-alt="Tamping ground coffee into the portafilter" loading="lazy" width="1200" height="900"></div></figure>
+      <div>
+        <h2 data-en="It started with a small roaster">เริ่มจากเครื่องคั่วเล็ก ๆ ในโรงรถ</h2>
+        <p data-en="In 2018 the owner began roasting 5 kg batches in a family garage. The jasmine tree by the gate gave the shop its name.">ปี 2561 เจ้าของร้านเริ่มคั่วเมล็ดครั้งละ 5 กิโลในโรงรถที่บ้าน ต้นมะลิหน้าบ้านเป็นที่มาของ<span class="nb">ชื่อร้าน</span></p>
+        <p data-en="Today we still roast every week, so the beans on the shelf are never more than seven days old.">วันนี้ยังคั่วทุกสัปดาห์ เมล็ดบนชั้นจึงคั่วมาไม่เกิน <span class="nb">7 วัน</span></p>
+      </div>
+    </section>
+
+    <!-- REVIEWS (new in Brand). SAMPLE text written for this demo, not real customers. -->
+    <section id="reviews" class="reviews" aria-labelledby="rev-h">
+      <h2 id="rev-h" data-en="What customers say">เสียงจากลูกค้า</h2>
+      <span class="sample" data-en="Sample reviews, written for this demo">ตัวอย่างรีวิว แต่งขึ้นเพื่อสาธิต</span>
+      <div class="quotes">
+        <figure>
+          <blockquote data-en="“The latte is light, with a real jasmine scent. Not too sweet.”">“ลาเต้เบา หอมมะลิจริง ๆ ไม่หวานเกินไป”</blockquote>
+          <figcaption data-en="Sample customer A">ลูกค้าตัวอย่าง A</figcaption>
+        </figure>
+        <figure>
+          <blockquote data-en="“I work here every Wednesday. Comfortable seats and fast Wi-Fi.”">“มานั่งทำงานทุกวันพุธ ที่นั่งสบาย ไวไฟแรง”</blockquote>
+          <figcaption data-en="Sample customer B">ลูกค้าตัวอย่าง B</figcaption>
+        </figure>
+        <figure>
+          <blockquote data-en="“I bought a bag of beans and the staff explained how to brew it at home.”">“ซื้อเมล็ดกลับบ้าน พนักงานแนะนำวิธีชงให้ละเอียดมาก”</blockquote>
+          <figcaption data-en="Sample customer C">ลูกค้าตัวอย่าง C</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- VISIT -->
+    <section id="visit" class="visit">
+      <div class="visit-grid">
+        <div>
+          <h2 data-en="Visit us">มาที่ร้าน</h2>
+          <p data-en="Soi Ari 4, Phaya Thai. Three minutes' walk from BTS Ari, exit 3.">ซอยอารีย์ 4 พญาไท เดิน 3 นาทีจาก <span class="nb">BTS อารีย์</span> ทางออก 3</p>
+          <!-- Google Maps embed: no API key needed. Change q= to the shop's own place. -->
+          <div class="map">
+            <iframe title="แผนที่ร้านมะลิ โรสเตอร์" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="https://maps.google.com/maps?q=13.7797,100.5446&amp;z=17&amp;hl=th&amp;output=embed"></iframe>
+          </div>
+        </div>
+        <div>
+          <h3 data-en="Order and contact">สั่งและติดต่อ</h3>
+          <div class="btns">
+            <a class="btn line" href="https://line.me/R/ti/p/%40318qcicc" data-en="Add on LINE and ask us">แอดไลน์ ถามร้าน</a>
+            <a class="btn" href="https://lineman.line.me/" data-en="Order on LINE MAN">สั่ง LINE MAN</a>
+            <a class="btn" href="https://food.grab.com/th/th/" data-en="Order on Grab">สั่ง Grab</a>
+            <a class="btn wide" href="https://www.google.com/maps/search/?api=1&amp;query=13.7797,100.5446" data-en="Open in Google Maps">เปิดใน Google Maps</a>
+          </div>
+          <h3 data-en="Opening hours">เวลาเปิด</h3>
+          <div id="hours">
+            <!-- Shown if JavaScript is off; hours.js replaces it -->
+            <div class="hours-row"><span>จันทร์</span><span>ปิด</span></div>
+            <div class="hours-row"><span>อังคาร–ศุกร์</span><span>08:00–17:00</span></div>
+            <div class="hours-row"><span>เสาร์–อาทิตย์</span><span>09:00–18:00</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT THIS PACKAGE INCLUDES (demo only, delete for a real client) -->
+    <section id="package" class="package">
+      <h2><span data-en="Brand plan">แพ็กเกจ Brand</span> <span class="price-tag nb">฿2,500</span></h2>
+      <p data-en="Same layout as Starter, with your own look, two languages and two extra sections.">โครงหน้าเดียวกับ Starter แต่เป็นหน้าตาของแบรนด์คุณเอง มีสองภาษา และเพิ่มอีก 2 ส่วน</p>
+
+      <table class="compare">
+        <thead><tr><th scope="col"></th><th scope="col">Starter ฿1,500</th><th scope="col">Brand ฿2,500</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-en="Look">หน้าตา</th><td data-en="Template colours">สีของแบบสำเร็จรูป</td><td data-en="Your colours, logo and fonts">สี โลโก้ ฟอนต์ของร้านคุณ</td></tr>
+          <tr><th scope="row" data-en="Language">ภาษา</th><td data-en="Thai only">ไทยอย่างเดียว</td><td data-en="Thai and English, with a switch">ไทยและอังกฤษ มีปุ่มสลับ</td></tr>
+          <tr><th scope="row" data-en="Menu changes">แก้เมนู</th><td data-en="Ask us">ติดต่อเรา</td><td data-en="You edit a Google Sheet">แก้เองใน Google Sheet</td></tr>
+          <tr><th scope="row" data-en="Extra sections">ส่วนเพิ่ม</th><td>–</td><td data-en="Reviews and promotion">รีวิว และโปรโมชัน</td></tr>
+          <tr><th scope="row" data-en="Delivery">ส่งงาน</th><td data-en="3–5 days">3–5 วัน</td><td data-en="5–7 days">5–7 วัน</td></tr>
+          <tr><th scope="row" data-en="Free revisions">แก้ไขฟรี</th><td data-en="14 days">14 วัน</td><td data-en="30 days">30 วัน</td></tr>
+        </tbody>
+      </table>
+      <div class="pkg-links">
+        <a class="btn" href="../cafe-starter/" data-en="See the Starter version">ดูแบบ Starter</a>
+      </div>
+
+      <div class="package-grid">
+        <div>
+          <h3 data-en="What you get">ได้อะไรบ้าง</h3>
+          <ul>
+            <li data-en="Everything in Starter">ทุกอย่างใน Starter</li>
+            <li data-en="Your colours, logo and fonts">สี โลโก้ และฟอนต์ของร้านคุณ</li>
+            <li data-en="Thai and English, remembered for each visitor">ภาษาไทยและอังกฤษ จำภาษาที่ลูกค้าเลือก</li>
+            <li data-en="Reviews and promotion sections">ส่วนรีวิวและโปรโมชัน</li>
+            <li data-en="Edit the menu and prices in a Google Sheet, including “sold out”">แก้เมนู ราคา และสถานะ “หมด” ใน Google Sheet</li>
+          </ul>
+        </div>
+        <div>
+          <h3 data-en="You send us">ร้านส่งให้</h3>
+          <ul>
+            <li data-en="Logo and brand colours (or we pick from your cups and sign)">โลโก้และสีของร้าน (หรือเราเลือกจากแก้วและป้ายร้าน)</li>
+            <li data-en="Menu, prices, hours, address, 5–10 photos">เมนู ราคา เวลาเปิด ที่อยู่ รูป 5–10 รูป</li>
+            <li data-en="Your real reviews and current promotion">รีวิวจริงและโปรโมชันปัจจุบัน</li>
+            <li data-en="Your LINE, LINE MAN and Grab links">ลิงก์ LINE, LINE MAN และ Grab ของร้าน</li>
+          </ul>
+        </div>
+      </div>
+      <p class="small" data-en="Delivered in 5–7 days. Unlimited revisions within the brief for 30 days. You own the site, no monthly fee. The domain is not included (about ฿400–600 a year, paid by you; we set it up for free).">ส่งงานใน 5–7 วัน แก้ได้ไม่จำกัดภายในขอบเขตงาน 30 วัน เว็บเป็นของร้าน ไม่มีค่ารายเดือน ไม่รวมโดเมน (ประมาณ 400–600 บาทต่อปี ร้านจ่ายเอง ช่วยตั้งค่าให้ฟรี)</p>
+
+      <details>
+        <summary data-en="How the Google Sheet menu works">เมนูจาก Google Sheet ทำงานอย่างไร</summary>
+        <p class="small" data-en="You keep one sheet with these columns. Publish it as CSV and the site reads it, so a price change takes a minute and needs no developer. This demo reads the same format from the file menu.csv.">ร้านมีตารางเดียวที่มีคอลัมน์ตามนี้ แล้วเผยแพร่เป็น CSV เว็บจะอ่านตารางนั้น เปลี่ยนราคาใช้เวลาไม่กี่นาที ไม่ต้องจ้างใครแก้ ตัวอย่างนี้อ่านรูปแบบเดียวกันจากไฟล์ menu.csv</p>
+        <pre>name_th, name_en, price, tag, available
+ลาเต้, Latte, 70, best, yes
+โกโก้เข้ม, Dark cocoa, 70, , no</pre>
+      </details>
+    </section>
+
+  </main>
+
+  <footer>
+    <svg aria-hidden="true"><use href="#mark"/></svg>
+    <div data-en="Mali Roasters · Soi Ari 4, Phaya Thai, Bangkok">มะลิ โรสเตอร์ ซอยอารีย์ 4 พญาไท กรุงเทพฯ</div>
+    <div class="credits" data-en="Demo website. The shop, name, story, reviews and offer are made up. The LINE link is a test account. Photos from Wikimedia Commons, colour-toned, by Shixart1985 (CC BY 2.0), Kim Sanso (CC0), T.Tseng (CC BY 2.0), Chainwit. (CC BY-SA 4.0), Vyacheslav Argenberg (CC BY 4.0)">เว็บตัวอย่าง ร้าน ชื่อ เรื่องราว รีวิว และโปรโมชันแต่งขึ้น ลิงก์ LINE เป็นบัญชีทดสอบ
+      รูปจาก Wikimedia Commons ปรับโทนสีแล้ว โดย Shixart1985 (CC BY 2.0), Kim Sanso (CC0), T.Tseng (CC BY 2.0),
+      Chainwit. (CC BY-SA 4.0), Vyacheslav Argenberg (CC BY 4.0)</div>
+  </footer>
+
+  <!-- Phone only: always-visible buttons at the bottom -->
+  <nav class="dock" aria-label="ปุ่มลัด" data-en-label="Quick buttons">
+    <a href="#menu" data-en="Menu">เมนู</a>
+    <a href="https://www.google.com/maps/search/?api=1&amp;query=13.7797,100.5446" data-en="Map">แผนที่</a>
+    <a class="line" href="https://line.me/R/ti/p/%40318qcicc" data-en="Add on LINE">แอดไลน์</a>
+  </nav>
+
+  <script src="hours.js"></script>
+  <script>
+    /* ---------- TH / EN switch ----------
+       Any element with data-en="..." has Thai in the HTML and English in data-en.
+       Same idea for data-en-alt (image text) and data-en-label (screen-reader labels).
+       The choice is remembered in the browser. */
+    const TITLE = { th: document.title, en: "Mali Roasters | Small-batch coffee, Ari, Bangkok" };
+    let lang = "th";
+
+    function setLang(next) {
+      lang = next;
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-en]").forEach((el) => {
+        if (!("th" in el.dataset)) el.dataset.th = el.innerHTML;          // remember the Thai once
+        el.innerHTML = lang === "en" ? el.dataset.en : el.dataset.th;
+      });
+      document.querySelectorAll("[data-en-alt]").forEach((el) => {
+        if (!("thAlt" in el.dataset)) el.dataset.thAlt = el.alt;
+        el.alt = lang === "en" ? el.dataset.enAlt : el.dataset.thAlt;
+      });
+      document.querySelectorAll("[data-en-label]").forEach((el) => {
+        if (!("thLabel" in el.dataset)) el.dataset.thLabel = el.getAttribute("aria-label");
+        el.setAttribute("aria-label", lang === "en" ? el.dataset.enLabel : el.dataset.thLabel);
+      });
+      document.title = TITLE[lang];
+      document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+      renderHours(lang);
+      try { localStorage.setItem("lang", lang); } catch (e) {}
+    }
+    document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
+    /* ---------- Menu from a spreadsheet ----------
+       MENU_SOURCE is a CSV. In a real job, set it to the client's Google Sheet:
+       File > Share > Publish to web > Sheet > CSV, then paste the link below.
+       If it cannot load (offline, or the page opened as a file), the menu written in the HTML stays. */
+    const MENU_SOURCE = "menu.csv";
+    const TAGS = { best: ["ขายดี", "Best seller"], new: ["ใหม่", "New"] };
+
+    function parseCSV(text) {
+      const rows = []; let row = [], cell = "", quoted = false;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (quoted) {
+          if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+          else if (c === '"') quoted = false;
+          else cell += c;
+        } else if (c === '"') quoted = true;
+        else if (c === ",") { row.push(cell); cell = ""; }
+        else if (c === "\n" || c === "\r") {
+          if (c === "\r" && text[i + 1] === "\n") i++;
+          row.push(cell); cell = ""; rows.push(row); row = [];
+        } else cell += c;
+      }
+      if (cell || row.length) { row.push(cell); rows.push(row); }
+      return rows.filter((r) => r.some((x) => x.trim()));
+    }
+
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text;
+      return e;
+    }
+
+    function renderMenu(rows) {
+      const head = rows[0].map((h) => h.trim().toLowerCase());
+      const col = (n) => head.indexOf(n);
+      const items = rows.slice(1).map((r) => ({
+        th: (r[col("name_th")] || "").trim(), en: (r[col("name_en")] || "").trim(),
+        price: (r[col("price")] || "").trim(), tag: (r[col("tag")] || "").trim().toLowerCase(),
+        out: (r[col("available")] || "yes").trim().toLowerCase() === "no",
+      })).filter((i) => i.th && /^\d+$/.test(i.price));
+      if (!items.length) return;
+      const grid = document.getElementById("menu-grid");
+      const half = Math.ceil(items.length / 2);
+      grid.replaceChildren(...[items.slice(0, half), items.slice(half)].map((list) => {
+        const colEl = document.createElement("div");
+        list.forEach((i) => {
+          const row = el("div", "item" + (i.out ? " out" : ""));
+          const name = el("span", "name", i.th); name.dataset.en = i.en || i.th;
+          row.append(name);
+          const badge = i.out ? ["หมด", "Sold out"] : TAGS[i.tag];
+          if (badge) { const b = el("span", "hot" + (i.out ? " out" : ""), badge[0]); b.dataset.en = badge[1]; row.append(b); }
+          row.append(el("span", "price", i.price));
+          colEl.append(row);
+        });
+        return colEl;
+      }));
+      setLang(lang);          // give the new rows their English
+    }
+
+    fetch(MENU_SOURCE, { cache: "no-store" })
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then((t) => renderMenu(parseCSV(t)))
+      .catch(() => { document.getElementById("sheet-note").hidden = true; });   // keep the written menu
+
+    let saved = "th";
+    try { saved = localStorage.getItem("lang") === "en" ? "en" : "th"; } catch (e) {}
+    setLang(saved);
+  </script>
+</body>
+</html>
