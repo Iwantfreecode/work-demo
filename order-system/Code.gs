@@ -105,7 +105,7 @@ const COMMANDS = {
 };
 
 // Words that open the order board
-const BOARD_WORDS = ['ออเดอร์', 'orders', 'board'];
+const BOARD_WORDS = ['ออเดอร์', 'orders'];        // ("board" logs in the web board, see Board.gs)
 
 // Messages starting with this are the "echo" of a button tap. We ignore them, the postback does the work.
 const ECHO_MARK = '✓';
@@ -121,6 +121,13 @@ const HELP_TEXT =
   'ยกเลิก 12 / cancel 12 = ยกเลิก / cancel\n' +
   'ออเดอร์ / orders = รายการที่ค้าง / active orders\n' +
   'สรุป / summary = ยอดวันนี้ / today\'s sales';
+
+// HELP_TEXT plus the board lines when the add-on is on. A function, not a const: Code.gs loads before Board.gs,
+// so a const up here can't read BOARD_ON yet.
+function helpText() {
+  return HELP_TEXT + (boardOn() ? '\nบอร์ด / board = รหัสเข้าแท็บเล็ต / code for the tablet board\n' +
+                                 'board logout = ออกจากทุกแท็บเล็ต / log out every tablet' : '');
+}
 
 const LINE_API = 'https://api.line.me/v2/bot';
 const props = PropertiesService.getScriptProperties();
@@ -148,6 +155,9 @@ function doPost(e) {
 
     // Our order page sends {"type":"order", ...}
     if (body.type === 'order') return json(handleOrder(body));
+
+    // The tablet board sends {"type":"board", ...} (Board.gs)
+    if (body.type === 'board') return json(boardOn() ? handleBoard(body) : { ok: false, error: 'off' });
 
     return json({ ok: false, error: 'unknown request' });
   } catch (err) {
@@ -177,15 +187,21 @@ function handleOrder(order) {
   if (!when.ok) return when;
   const pickup = when.text;
 
-  // Rebuild the item list from MENU so prices can't be faked.
+  // Rebuild the item list from MENU so prices can't be faked. The same drink sent twice becomes one line,
+  // so an order has at most one line per menu item (a fake order can't send 1000 lines).
+  const qtys = {};
+  (Array.isArray(order.items) ? order.items : []).forEach(item => {
+    const id = item && String(item.id);
+    if (!hasOwn(MENU, id)) return;                  // hasOwn: "__proto__" or "constructor" is not a drink
+    qtys[id] = Math.min((qtys[id] || 0) + Math.max(parseInt(item.qty, 10) || 0, 0), 20);
+  });
   const lines = [];
   let total = 0;
-  (order.items || []).forEach(item => {
-    const m = MENU[item.id];
-    const qty = Math.min(Math.max(parseInt(item.qty, 10) || 0, 0), 20);
-    if (!m || qty === 0) return;
-    lines.push(`${m.th} (${m.en}) x${qty}`);
-    total += m.price * qty;
+  Object.keys(qtys).forEach(id => {
+    if (!qtys[id]) return;
+    const m = MENU[id];
+    lines.push(`${m.th} (${m.en}) x${qtys[id]}`);
+    total += m.price * qtys[id];
   });
   if (lines.length === 0) return { ok: false, error: 'ยังไม่ได้เลือกเมนู / No drinks selected' };
 
@@ -221,9 +237,9 @@ function handleOrder(order) {
     cache.remove('recent-' + phone);                // busy: nothing saved, so the retry must not be blocked
     return { ok: false, error: BUSY_TEXT };
   }
-
-  // The order is saved. Even if LINE fails here, the customer must see "Order received", not an error
-  // (an error would make them order twice). The order is in the sheet and on the board either way.
+  // The order is saved. Even if LINE or the board fails here, the customer must see "Order received", not an error
+  // (an error would make them order twice). The order is in the sheet either way.
+  bumpBoard();                                      // the tablet board shows it on its next poll
   try {
     pushOrderCard({ id: id, name: name, phone: phone, items: lines, total: total, pickup: pickup, note: note,
                     status: STATUS.new, payment: PAY.atPickup, at: when.at, alert: alert });
@@ -334,13 +350,16 @@ function handleLineEvent(ev) {
 
   // "รับ 12" / "accept 12" / "เสร็จ 12" / "ready 12" / "รับแล้ว 12" / "picked 12" / "ยกเลิก 12" / "cancel 12"
   const cmd = text.match(/^(\S+)\s*#?(\d+)$/);
-  const action = cmd && COMMANDS[cmd[1].toLowerCase()];
+  const action = cmd && hasOwn(COMMANDS, cmd[1].toLowerCase()) && COMMANDS[cmd[1].toLowerCase()];
   if (action) return runAction(ev.replyToken, action, Number(cmd[2]));
 
   if (BOARD_WORDS.includes(text.toLowerCase())) return replyBoard(ev.replyToken, '');
+  if (boardOn() && PAIR_WORDS.includes(text.toLowerCase())) return replyPairCode(ev.replyToken);
+  if (boardOn() && LOGOUT_WORDS.includes(text.toLowerCase().replace(/\s+/g, ' '))) return replyBoardLogout(ev.replyToken);
+  if (text.toLowerCase() === 'board') return replyBoard(ev.replyToken, '');      // no board add-on: "board" shows the LINE board, as before
   if (text === 'สรุป' || text.toLowerCase() === 'summary') return reply(ev.replyToken, buildSummary());
 
-  return reply(ev.replyToken, HELP_TEXT);
+  return reply(ev.replyToken, helpText());
 }
 
 
@@ -393,7 +412,7 @@ function handleRegister(ev, userId, code, admins) {
   props.deleteProperty('REGISTER_CODE');            // one-time code: used up now
   linkRichMenu(userId);                             // the new owner gets the bottom bar too
 
-  return reply(ev.replyToken, 'ลงทะเบียนแล้ว ✓ / Registered ✓\nออเดอร์ใหม่จะแจ้งมาที่นี่ / New orders will arrive here\n\n' + HELP_TEXT);
+  return reply(ev.replyToken, 'ลงทะเบียนแล้ว ✓ / Registered ✓\nออเดอร์ใหม่จะแจ้งมาที่นี่ / New orders will arrive here\n\n' + helpText());
 }
 
 
@@ -471,6 +490,7 @@ function sendStartAlerts() {
     return found;
   });
   if (!due) return;                                   // busy: the next run, 5 minutes later, tries again
+  if (due.length) bumpBoard();
 
   // Step 2, outside the lock: send. If LINE refused every owner (or the network crashed), put the row back to "later"
   // so the next run retries. One crash must not stop the alerts for the other orders, so each one has its own try.
@@ -582,7 +602,9 @@ function withLock(fn) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return null;
   try {
-    return fn();
+    const result = fn();
+    SpreadsheetApp.flush();         // save the sheet changes BEFORE letting the next request in (Google's advice for locks)
+    return result;
   } finally {
     lock.releaseLock();
   }
@@ -677,6 +699,7 @@ function findOrder(id) {
 // Move an order to its next status. Returns { order } on success or { text } with the reason.
 // The lock matters: two quick taps can't both pass the check and both change the row.
 function applyAction(action, id) {
+  if (!isAction(action)) return { text: 'bad request' };
   const result = withLock(() => {
     const found = findOrder(id);
     if (!found) return { text: `ไม่พบออเดอร์ / Order not found #${id}` };
@@ -702,6 +725,7 @@ function applyAction(action, id) {
     }
     return { order: order };
   });
+  if (result && result.order) bumpBoard();           // after the lock: the change is saved by now (LINE and tablet taps both land here)
   return result || { text: BUSY_TEXT };              // busy for 10 s: nothing changed, the owner taps again
 }
 
@@ -889,6 +913,32 @@ function cardButton(label, data, primary, echo) {
   return box;
 }
 
+
+// "accept", "ready", "picked" or "cancel". A plain ACTIONS[x] check is not enough: ACTIONS['__proto__'] and
+// ACTIONS['constructor'] exist on every object, so a crafted request would slip through.
+function isAction(a) {
+  return typeof a === 'string' && hasOwn(ACTIONS, a);
+}
+
+// The board is a paid add-on in Board.gs. A shop without it gets Code.gs alone, so Code.gs never touches
+// a Board.gs name directly: it asks here first. (typeof works on a name that doesn't exist; a plain read would crash.)
+function boardOn() {
+  return typeof BOARD_ON !== 'undefined' && BOARD_ON === true;
+}
+
+// Tell the tablet board something changed. Never throws: the board must never break an order, a tap or an alert.
+function bumpBoard() {
+  if (!boardOn()) return;
+  try {
+    boardChanged();
+  } catch (err) {
+    console.error('Board refresh failed (the board catches up within 60 s)', err);
+  }
+}
+
+function hasOwn(obj, key) {
+  return Object.prototype.hasOwnProperty.call(obj, key);
+}
 
 function getAdmins() {
   return JSON.parse(props.getProperty('ADMIN_IDS') || '[]');
