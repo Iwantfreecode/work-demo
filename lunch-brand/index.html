@@ -601,12 +601,11 @@
     }
     const iso = (d) => d.toISOString().slice(0, 10);
     const weekend = (d) => d.getUTCDay() === 0 || d.getUTCDay() === 6;
-    /* Earliest day: 1 working day ahead (2 for 10+ boxes), one more day after the 15:00 cut-off, never Sat or Sun */
+    /* Earliest day: 1 working day ahead (2 for 10+ boxes), one more day after the 15:00 cut-off. Counts Monday to Friday only. */
     function earliest(qty) {
       const p = bangkokParts(), d = new Date(Date.UTC(+p.year, +p.month - 1, +p.day));
       let lead = qty >= 10 ? 2 : 1; if (Number(p.hour) % 24 >= CUTOFF) lead += 1;
-      d.setUTCDate(d.getUTCDate() + lead);
-      while (weekend(d)) d.setUTCDate(d.getUTCDate() + 1);
+      while (lead > 0) { d.setUTCDate(d.getUTCDate() + 1); if (!weekend(d)) lead--; }
       return d;
     }
     function buildMessage() {
