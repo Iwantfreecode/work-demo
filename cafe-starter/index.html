@@ -91,6 +91,7 @@
     .hero { display: grid; }
     .hero-photo { grid-row: 1; aspect-ratio: 4 / 5; max-height: 72svh; width: 100%;
                   border-radius: 0 0 var(--r-lg) var(--r-lg); corner-shape: var(--corner); }   /* full-bleed: only the bottom is rounded */
+    .hero-photo img { object-position: 68% 50%; }   /* keep the barista's hand in the phone crop */
     .sign { grid-row: 2; margin: -56px 16px 0; padding: 16px 20px; position: relative; width: fit-content;
             border-radius: var(--r-lg); corner-shape: var(--corner);
             box-shadow: inset 0 -6px 0 var(--green), var(--shadow-float); }
@@ -220,7 +221,7 @@
         <div class="sign-sub">โอเลี้ยงถุงผ้า กาแฟสด ตั้งแต่ ๒๕๕๗</div>
       </div>
     </div>
-    <div class="hero-photo"><img src="img/hero.jpg" alt="หน้าเคาน์เตอร์ร้าน กำลังชงกาแฟ" width="1200" height="675" fetchpriority="high"></div>
+    <div class="hero-photo"><img src="img/hero.jpg" alt="บาริสต้ากำลังชงกาแฟที่เคาน์เตอร์ร้าน" width="1600" height="1068" fetchpriority="high"></div>
     <div class="hero-text">
       <h1>กาแฟแก้วเดิม <span class="nb">ทุกเช้า</span></h1>
       <p>โอเลี้ยงชงถุงผ้าแบบร้านกาแฟโบราณ และ<span class="nb">กาแฟสด</span> เดิน 3 นาทีจาก <span class="nb">BTS สนามกีฬาแห่งชาติ</span></p>
@@ -333,15 +334,15 @@
   <footer>
     เหมือนเดิม ซอยเกษมสันต์ 2 ปทุมวัน กรุงเทพฯ
     <div class="credits">เว็บตัวอย่าง ร้าน ชื่อ และเรื่องราวแต่งขึ้น ลิงก์ LINE เป็นบัญชีทดสอบ
-      <!-- One line per photo. TODO: counter photo and jar coffee have no file page yet; their authors are taken from the old credit list (the two names left over), not confirmed -->
-      รูปจาก Wikimedia Commons ปรับสีและครอปแล้ว
+      <!-- One line per photo: what it shows, author linked to the source page, licence. -->
+      รูปปรับสีและครอปแล้ว
       <ul class="credit-list">
-        <li>รูปหน้าเคาน์เตอร์ (บนสุด และรูปตอนแชร์ลิงก์): Shixart1985, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
-        <li>โอเลี้ยง: <a href="https://commons.wikimedia.org/wiki/File:Oliang_%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%A5%E0%B8%B5%E0%B9%89%E0%B8%A2%E0%B8%87_oleang_olieng_Thai_iced_coffee_at_Ayutthaya.jpg">Chainwit.</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
-        <li>กาแฟเย็นแก้วโหล: T.Tseng, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
-        <li>ลาเต้เย็น: <a href="https://commons.wikimedia.org/wiki/File:Chiang_Mai,_Thailand,_Ice_coffee.jpg">Vyacheslav Argenberg</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
-        <li>ลาเต้ร้อน: <a href="https://commons.wikimedia.org/wiki/File:Latte_art_4.jpg">Kim Sanso</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
-        <li>กดผงกาแฟ (ร้านเรา): <a href="https://commons.wikimedia.org/wiki/File:Barista_prepares_espresso_at_coffee_shop.jpg">Shixart1985</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+        <li>รูปหน้าเคาน์เตอร์ (บนสุด และรูปตอนแชร์ลิงก์): <a href="https://commons.wikimedia.org/wiki/File:Coffee_preparation_in_a_modern_cafe_with_steaming_equipment_and_skilled_barista_at_work_during_the_morning_rush_hour.jpg">Shixart1985</a> (Wikimedia Commons), <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+        <li>โอเลี้ยง: <a href="https://commons.wikimedia.org/wiki/File:Oliang_%E0%B9%82%E0%B8%AD%E0%B9%80%E0%B8%A5%E0%B8%B5%E0%B9%89%E0%B8%A2%E0%B8%87_oleang_olieng_Thai_iced_coffee_at_Ayutthaya.jpg">Chainwit.</a> (Wikimedia Commons), <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+        <li>กาแฟเย็นแก้วโหล: <a href="https://www.flickr.com/photos/25977089@N00/34373820544">goblinbox</a> (Flickr), <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
+        <li>ลาเต้เย็น: <a href="https://commons.wikimedia.org/wiki/File:Chiang_Mai,_Thailand,_Ice_coffee.jpg">Vyacheslav Argenberg</a> (Wikimedia Commons), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
+        <li>ลาเต้ร้อน: <a href="https://commons.wikimedia.org/wiki/File:Latte_art_4.jpg">Kim Sanso</a> (Wikimedia Commons), <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+        <li>กดผงกาแฟ (ร้านเรา): <a href="https://commons.wikimedia.org/wiki/File:Barista_prepares_espresso_at_coffee_shop.jpg">Shixart1985</a> (Wikimedia Commons), <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
       </ul>
     </div>
   </footer>
