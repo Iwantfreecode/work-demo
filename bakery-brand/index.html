@@ -274,6 +274,13 @@
     .card .ft button { border-radius: var(--r-sm); corner-shape: var(--corner); }
     .dock { border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); box-shadow: var(--shadow-float); }
     .btn, .bar .line, .bar .go, .send, .qty button, .dock a { transition: transform var(--press) var(--ease-out); }
+    /* Full-width parts get rounded outer corners too, so no hard square edge is left */
+    .demo-strip { border-radius: 0 0 var(--r-sm) var(--r-sm); corner-shape: var(--corner); }
+    .bar { border-radius: 0 0 var(--r-md) var(--r-md); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
+    .hero-photo { border-radius: 0 0 var(--r-lg) var(--r-lg); corner-shape: var(--corner); }
+    footer { border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
+    .hero-photo img, .tone img, .tone::after { border-radius: inherit; }
+    @media (max-width: 759px) { footer { margin-bottom: -1px; } }
 </style>
 </head>
 <body>
