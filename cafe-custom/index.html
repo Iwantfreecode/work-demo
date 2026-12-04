@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="th" data-lang="th" data-mode="full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>เตาเก้า Bakehouse | ขนมปังเตาอิฐ ใกล้วัดโพธิ์ · Brick-oven bread near Wat Pho</title>
+
+  <!-- Link preview for LINE / Facebook. og:image must be a full https:// address, 1200x630. -->
+  <meta name="description" content="Brick-oven sourdough and pastries near Wat Pho, Bangkok. Open Tuesday to Sunday from 06:30. ขนมปังเตาอิฐ ออกเตาทุกเช้า ใกล้วัดโพธิ์ เปิดอังคาร–อาทิตย์ 06:30">
+  <meta property="og:site_name" content="เตาเก้า Bakehouse">
+  <meta property="og:title" content="เตาเก้า Bakehouse · ขนมปังเตาอิฐ ใกล้วัดโพธิ์">
+  <meta property="og:description" content="Brick-oven sourdough and pastries, out of the oven from 08:00 every day except Monday.">
+  <meta property="og:image" content="https://iwantfreecode.github.io/work-demo/cafe-custom/img/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sourdough loaf cooling on a rack">
+  <meta property="og:url" content="https://iwantfreecode.github.io/work-demo/cafe-custom/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#F3ECE2">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%23B8461B'/%3E%3Cpath d='M12 34V24a12 12 0 0 1 24 0v10Z' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+
+  <!-- One family for Thai and English: IBM Plex Sans Thai (free on Google Fonts).
+       Two weights only: 400 and 600. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+
+  <script>document.documentElement.classList.add('js')</script>
+  <style>
+    /* CUSTOM LAYOUT. Colours come from the fictional shop: lime-washed wall, oven glow, night-blue shutters. */
+    :root {
+      --wall:  #F3ECE2;   /* warm plaster */
+      --wall2: #EADFD1;   /* one step darker, for quiet bands */
+      --ink:   #2B2019;
+      --muted: #5E5047;
+      --oven:  #A83F16;   /* oven glow: buttons, active time, one accent */
+      --night: #1E2A38;   /* shutter blue, one dark chapter */
+      --chalk: #BFD2DB;   /* text on night */
+      --line-green: #06C755;   /* LINE's own button colour. Text on it is dark */
+      --hair: rgb(43 32 25 / .14);
+
+      /* spacing scale: 4 8 12 16 24 32 48 64 96 */
+      --r-big: 28;        /* outer corner (unitless, used by the corner script) */
+      --r-btn: 14;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { font-family: "IBM Plex Sans Thai", system-ui, sans-serif; background: var(--wall); color: var(--ink);
+           line-height: 1.6; font-size: 17px; overflow-x: hidden; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--wall2); }
+    a { color: inherit; }
+    h1, h2, h3 { font-weight: 600; line-height: 1.2; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .nb { white-space: nowrap; }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--oven); outline-offset: 2px; }
+    [id] { scroll-margin-top: 112px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding-inline: 16px; }
+    @media (min-width: 760px) { .wrap { padding-inline: 32px; } }
+
+    /* Language switch: every text exists in Thai and English, one is shown */
+    html[data-lang="th"] body [lang="en"], html[data-lang="en"] body [lang="th"] { display: none !important; }
+
+    /* Smooth continuous corners. Fallback is a plain radius; app.js swaps in a squircle path where it can. */
+    .sq { border-radius: calc(var(--r, var(--r-big)) * 1px); overflow: hidden; }
+
+    /* ---------- Demo strip: which package, and the Full / Simple choice ---------- */
+    .demo { background: var(--ink); color: #fff; font-size: 14px; }
+    .demo .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px; min-height: 44px; }
+    .seg { display: inline-flex; background: rgb(255 255 255 / .14); padding: 2px; --r: 12; border-radius: 12px; }
+    .seg button { font: inherit; font-size: 14px; color: inherit; background: none; border: 0; min-height: 40px; min-width: 56px; padding: 0 12px;
+                  border-radius: 10px; cursor: pointer; touch-action: manipulation; transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out); }
+    .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; }
+    .demo a.more { color: #FFD3B8; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+
+    @media (max-width: 759px) { .demo a.more { display: none; } }
+
+    /* ---------- Header ---------- */
+    .top { position: sticky; top: 0; z-index: 30; background: rgb(243 236 226 / .86); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
+           border-bottom: 1px solid var(--hair); }
+    .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; text-decoration: none; }
+    .brand svg { width: 28px; height: 28px; color: var(--oven); }
+    .top .seg { background: rgb(43 32 25 / .08); }
+    .top .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .top nav { display: none; }
+    @media (min-width: 900px) {
+      .top nav { display: flex; gap: 8px; margin-left: auto; margin-right: 16px; }
+      .top nav a { text-decoration: none; padding: 12px; font-size: 15px; color: var(--muted); }
+      .top nav a:hover { color: var(--ink); }
+    }
+
+    /* ---------- Buttons: one primary per view ---------- */
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; text-decoration: none; font-weight: 600;
+           border-radius: calc(var(--r-btn) * 1px); touch-action: manipulation; transition: transform 120ms var(--ease-out), background-color 120ms var(--ease-out); }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary { background: var(--line-green); color: var(--ink); }
+    .btn.plain { border: 1.5px solid rgb(43 32 25 / .3); }
+    @media (hover: hover) and (pointer: fine) { .btn.plain:hover { background: rgb(43 32 25 / .06); } .btn.primary:hover { background: #05b34c; } }
+
+    /* ---------- 1. Hero: one message, one photo, one button ---------- */
+    .hero { padding-top: 48px; }
+    .hero h1 { font-size: clamp(2.4rem, 9vw, 5rem); line-height: 1.12; letter-spacing: -0.01em; max-width: 12em; }
+    .hero h1 em { font-style: normal; color: var(--oven); }
+    .hero .sub { font-size: 1.15rem; color: var(--muted); max-width: 30em; margin-top: 16px; }
+    .hero .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; }
+    .now { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--muted); }
+    .now::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--oven); }
+    .now.is-open { color: #1B6B3A; } .now.is-open::before { background: #1B6B3A; }
+    .hero-photo { margin-top: 48px; aspect-ratio: 4 / 5; max-height: 78svh; width: 100%; }
+    .hero-photo img { transform: scale(1.1); will-change: transform; object-position: 50% 40%; }
+    @media (min-width: 760px) { .hero { padding-top: 96px; } .hero-photo { aspect-ratio: 16 / 9; max-height: 80svh; } }
+    .cap { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+    /* ---------- 2. Day timeline: rail + chapters ---------- */
+    .day { padding-top: 96px; display: grid; gap: 0; }
+    .rail { position: sticky; top: 56px; z-index: 20; background: var(--wall); border-bottom: 1px solid var(--hair); margin-inline: -16px; padding: 0 16px; }
+    .rail ol { list-style: none; display: flex; justify-content: space-between; gap: 4px; }
+    .rail a { display: flex; flex-direction: column; justify-content: center; min-height: 48px; text-decoration: none; padding: 0 8px; font-size: 15px;
+              color: var(--muted); font-variant-numeric: tabular-nums; position: relative; transition: color 250ms var(--ease-out); }
+    .rail a::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 0; height: 3px; background: var(--oven); transform: scaleX(0); transform-origin: left;
+                     transition: transform 250ms var(--ease-move); }
+    .rail a[aria-current="true"] { color: var(--ink); font-weight: 600; }
+    .rail a[aria-current="true"]::after { transform: scaleX(1); }
+    .rail small { display: none; }
+    @media (min-width: 900px) {
+      .day { grid-template-columns: 176px 1fr; gap: 0 48px; }
+      .rail { top: 104px; align-self: start; margin: 0; padding: 0; border: 0; background: none; }
+      .rail ol { flex-direction: column; gap: 0; border-left: 1px solid var(--hair); }
+      .rail a { min-height: 72px; padding-left: 16px; font-size: 22px; }
+      .rail a::after { left: -2px; right: auto; top: 16px; bottom: 16px; width: 3px; height: auto; transform: scaleY(0); transform-origin: top; }
+      .rail a[aria-current="true"]::after { transform: scaleY(1); }
+      .rail small { display: block; font-size: 13px; font-weight: 400; }
+    }
+    .chapter { padding: 64px 0 0; }
+    .chapter .time { font-size: 15px; font-weight: 600; color: var(--oven); font-variant-numeric: tabular-nums; }
+    .chapter h2 { font-size: clamp(1.9rem, 6vw, 3rem); margin-top: 8px; max-width: 14em; }
+    .chapter .lead { font-size: 1.1rem; color: var(--muted); max-width: 32em; margin-top: 16px; }
+    .photo { margin-top: 32px; }
+    .photo.wide { aspect-ratio: 4 / 3; }
+    .pair { display: grid; gap: 16px; margin-top: 32px; }
+    .pair .photo { margin-top: 0; aspect-ratio: 4 / 3; }
+    @media (min-width: 760px) { .pair { grid-template-columns: 1fr 1fr; } .photo.wide { aspect-ratio: 16 / 9; } }
+
+    /* Menu rows: plain list with hairlines, no cards */
+    .menu { margin-top: 32px; border-top: 1px solid var(--hair); }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; padding: 16px 0; border-bottom: 1px solid var(--hair); align-items: baseline; }
+    .row h3 { font-size: 17px; }
+    .row p { grid-column: 1; color: var(--muted); font-size: 15px; max-width: 36em; }
+    .price { grid-column: 2; grid-row: 1; font-weight: 600; font-size: 22px; font-variant-numeric: tabular-nums; display: inline-flex; }
+    .price::before { content: "฿"; font-size: 15px; font-weight: 400; color: var(--muted); align-self: center; margin-right: 2px; }
+    .digit { display: inline-block; height: 1.4em; line-height: 1.4; overflow: hidden; }
+    .digit span { display: block; transition: transform 700ms var(--ease-out); }
+    .digit span b { display: block; font-weight: inherit; height: 1.4em; }
+
+    /* ---------- 3. Visit: the one dark chapter ---------- */
+    .visit { background: var(--night); color: #fff; margin-top: 96px; padding: 64px 0; }
+    .visit .time { color: #FFB68F; }
+    .visit .lead { color: var(--chalk); }
+    .visit-grid { display: grid; gap: 32px; margin-top: 32px; }
+    @media (min-width: 900px) { .visit-grid { grid-template-columns: 1fr 1fr; gap: 64px; } }
+    .visit h2 { font-size: clamp(1.9rem, 6vw, 3rem); margin-top: 8px; }
+    .visit h3 { font-size: 15px; font-weight: 600; color: var(--chalk); margin: 24px 0 8px; }
+    .visit .photo { aspect-ratio: 3 / 2; margin-top: 0; }
+    .map { aspect-ratio: 4 / 3; margin-top: 16px; background: #2C3B4D; }
+    .map iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .hours-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgb(255 255 255 / .16); font-variant-numeric: tabular-nums; }
+    .hours-row.today { font-weight: 600; color: #FFB68F; }
+    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+    .btns .btn { padding: 0 12px; }
+    .btns .primary { grid-column: 1 / -1; }
+    .visit .btn.plain { border-color: rgb(255 255 255 / .4); }
+    @media (hover: hover) and (pointer: fine) { .visit .btn.plain:hover { background: rgb(255 255 255 / .1); } }
+    .visit .now { color: var(--chalk); } .visit .now.is-open { color: #8FE0AE; } .visit .now.is-open::before { background: #8FE0AE; }
+
+    /* ---------- 4. Demo-only: brief, mockup, final, and the package ---------- */
+    .process { padding-top: 96px; }
+    .process h2, .package h2 { font-size: clamp(1.7rem, 5vw, 2.4rem); }
+    .process .lead { color: var(--muted); margin-top: 8px; max-width: 34em; }
+    .steps { display: grid; gap: 24px; margin-top: 32px; }
+    @media (min-width: 900px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 24px; } }
+    .step { background: var(--wall2); padding: 24px; --r: 28; display: flex; flex-direction: column; gap: 16px; }
+    .step h3 { font-size: 15px; color: var(--oven); }
+    .step blockquote { font-size: 17px; }
+    .step blockquote footer { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .step .out { aspect-ratio: 4 / 3; --r: 12; margin-top: auto; }
+    /* Grey wireframe: boxes only, the structure as agreed before any colour */
+    .wire { background: #fff; padding: 12px; display: grid; grid-template-columns: 26% 1fr; gap: 8px; align-content: start; }
+    .wire i { display: block; background: #D9D3CB; border-radius: 4px; }
+    .wire .nav { grid-column: 1 / -1; height: 10px; }
+    .wire .t1 { grid-column: 2; height: 14px; width: 80%; } .wire .t2 { grid-column: 2; height: 14px; width: 55%; }
+    .wire .rl { grid-row: 2 / span 5; height: 100%; background: repeating-linear-gradient(#D9D3CB 0 8px, transparent 8px 22px); }
+    .wire .ph { grid-column: 2; height: 70px; background: #C9C1B7; }
+    .wire .ln { grid-column: 2; height: 8px; width: 90%; }
+    .wire-cap { font-size: 13px; color: var(--muted); }
+
+    .package { max-width: 1056px; width: calc(100% - 32px); margin: 96px auto; padding: 32px 24px; background: var(--wall2); --r: 28; }
+    @media (min-width: 760px) { .package { width: calc(100% - 64px); padding: 48px; } }
+    .package .tag { color: var(--oven); white-space: nowrap; }
+    .package-grid { display: grid; gap: 24px; margin-top: 24px; }
+    @media (min-width: 900px) { .package-grid { grid-template-columns: 1fr 1fr 1fr; gap: 48px; } }
+    .package h3 { font-size: 17px; margin-bottom: 8px; }
+    .package ul { padding-left: 20px; } .package li + li { margin-top: 4px; }
+    .package .small { font-size: 15px; color: var(--muted); margin-top: 24px; }
+
+    footer.site { background: var(--ink); color: #E9E2D9; padding: 32px 16px; font-size: 15px; text-align: center; }
+    footer.site .credits { font-size: 13px; opacity: .85; max-width: 52em; margin: 12px auto 0; }
+
+    /* ---------- Phone: LINE + map bar at the bottom ---------- */
+    .dock { display: none; }
+    @media (max-width: 759px) {
+      .dock { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 40;
+              background: rgb(30 42 56 / .92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); padding: 8px; --r: 20; border-radius: 20px; }
+      .dock a { min-height: 48px; display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; font-weight: 600; font-size: 15px;
+                border-radius: 12px; touch-action: manipulation; }
+      .dock a.primary { background: var(--line-green); color: var(--ink); }
+      body { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+    }
+
+    /* ---------- Scroll motion (only with JavaScript; content is visible without it) ---------- */
+    .js [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out); transition-delay: calc(var(--i, 0) * 50ms); }
+    .js [data-reveal].in { opacity: 1; transform: none; }
+
+    /* Simple version: same content, plainer. No timeline rail, no motion, one column, smaller photos. */
+    html[data-mode="simple"] .rail { display: none; }
+    html[data-mode="simple"] .day { display: block; }
+    html[data-mode="simple"] .hero-photo { aspect-ratio: 16 / 10; }
+    html[data-mode="simple"] .hero-photo img { transform: none; }
+    html[data-mode="simple"] .photo.wide { aspect-ratio: 16 / 10; max-width: 640px; }
+    html[data-mode="simple"] .pair { max-width: 640px; }
+    html[data-mode="simple"] .chapter { padding-top: 48px; }
+    html[data-mode="simple"] .js [data-reveal], html[data-mode="simple"].js [data-reveal] { opacity: 1; transform: none; transition: none; }
+    html[data-mode="simple"] .digit span { transition: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .js [data-reveal] { opacity: 1; transform: none; transition: none; }
+      .hero-photo img { transform: none; }
+      .digit span, .rail a, .rail a::after { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 48 48"><path d="M8 40V26a16 16 0 0 1 32 0v14Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M19 40v-9a5 5 0 0 1 10 0v9" fill="currentColor"/></symbol>
+  </svg>
+
+  <!-- DEMO LABEL (delete for a real client). The Full / Simple choice lives here. -->
+  <aside class="demo" aria-label="Demo">
+    <div class="wrap">
+      <span><span lang="th">ตัวอย่างแพ็กเกจ Custom ฿3,900</span><span lang="en">Custom plan demo, ฿3,900</span></span>
+      <span class="seg" role="group" aria-label="Version">
+        <button type="button" data-mode-btn="full" aria-pressed="true"><span lang="th">เต็ม</span><span lang="en">Full</span></button>
+        <button type="button" data-mode-btn="simple" aria-pressed="false"><span lang="th">แบบง่าย</span><span lang="en">Simple</span></button>
+      </span>
+      <a class="more" href="#package"><span lang="th">ดูว่าได้อะไรบ้าง</span><span lang="en">What you get</span></a>
+    </div>
+  </aside>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg><span>เตาเก้า</span></a>
+      <nav aria-label="Sections"><a href="#t0600">06:00</a><a href="#t0800">08:00</a><a href="#t1000">10:00</a><a href="#t1300">13:00</a><a href="#visit"><span lang="th">มาที่ร้าน</span><span lang="en">Visit</span></a></nav>
+      <span class="seg" role="group" aria-label="Language">
+        <button type="button" data-lang-btn="th" aria-pressed="true">TH</button>
+        <button type="button" data-lang-btn="en" aria-pressed="false">EN</button>
+      </span>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO: one message, one photo, one button -->
+    <section class="hero wrap">
+      <h1 lang="th">ขนมปังเตาอิฐ <em>ออกเตาทุกเช้า</em></h1>
+      <h1 lang="en">Brick-oven bread, <em>out every morning.</em></h1>
+      <p class="sub" lang="th">เตาเก้า เบเกอรี่เล็ก ๆ ใกล้วัดโพธิ์ แป้งหมักข้ามคืน อบด้วยเตาอิฐ</p>
+      <p class="sub" lang="en">A small bakehouse near Wat Pho. Dough rested overnight, baked in a brick oven.</p>
+      <div class="cta">
+        <a class="btn primary" href="https://line.me/R/ti/p/%40318qcicc"><span lang="th">แอดไลน์ ถามร้าน</span><span lang="en">Add us on LINE</span></a>
+        <span class="now" data-now>Tue–Sun 06:30–17:00</span>
+      </div>
+      <figure>
+        <div class="hero-photo sq" data-r="28"><img src="img/loaf.jpg" alt="Sourdough loaf with a deep golden crust, cooling on a rack" width="1500" height="1248" fetchpriority="high"></div>
+      </figure>
+    </section>
+
+    <!-- THE DAY AT THE OVEN: sticky time rail + four chapters, then the visit -->
+    <div class="day wrap">
+      <aside class="rail" aria-label="Timeline">
+        <ol>
+          <li><a href="#t0600" data-t="t0600">06:00<small lang="th">นวดแป้ง</small><small lang="en">Dough</small></a></li>
+          <li><a href="#t0800" data-t="t0800">08:00<small lang="th">ก้อนแรก</small><small lang="en">First loaves</small></a></li>
+          <li><a href="#t1000" data-t="t1000">10:00<small lang="th">เพสทรี</small><small lang="en">Pastries</small></a></li>
+          <li><a href="#t1300" data-t="t1300">13:00<small lang="th">มื้อบ่าย</small><small lang="en">Afternoon</small></a></li>
+          <li><a href="#visit" data-t="visit">17:00<small lang="th">มาที่ร้าน</small><small lang="en">Visit</small></a></li>
+        </ol>
+      </aside>
+
+      <div class="chapters">
+        <!-- 06:00 -->
+        <section class="chapter" id="t0600">
+          <p class="time" data-reveal>06:00</p>
+          <h2 lang="th" data-reveal style="--i:1">แป้งตื่นก่อนเมือง</h2>
+          <h2 lang="en" data-reveal style="--i:1">The dough wakes before the city.</h2>
+          <p class="lead" lang="th" data-reveal style="--i:2">แป้งซาวร์โดว์พักข้ามคืนอย่างน้อย 18 ชั่วโมง ตอนตีหกช่างทำขนมปังเริ่มนวด พับ และปั้นด้วยมือ ไม่ใช้เครื่องผสมกับก้อนใหญ่</p>
+          <p class="lead" lang="en" data-reveal style="--i:2">The sourdough rests overnight, at least 18 hours. At six the bakers start kneading, folding and shaping by hand. No mixer for the big loaves.</p>
+          <figure class="photo wide sq" data-reveal><img src="img/dough.jpg" alt="Hands kneading bread dough on a floured table" width="1500" height="1002" loading="lazy" style="object-position: 40% 60%"></figure>
+        </section>
+
+        <!-- 08:00 -->
+        <section class="chapter" id="t0800">
+          <p class="time" data-reveal>08:00</p>
+          <h2 lang="th" data-reveal style="--i:1">ก้อนแรกออกจากเตา</h2>
+          <h2 lang="en" data-reveal style="--i:1">The first loaves come out.</h2>
+          <p class="lead" lang="th" data-reveal style="--i:2">เปลือกกรอบ เนื้อในนุ่มและเปรี้ยวนิด ๆ เหมาะกับไข่ดาว เนยเค็ม หรือกินเปล่า ๆ ระหว่างเดินชมวัด</p>
+          <p class="lead" lang="en" data-reveal style="--i:2">A crisp crust, a soft and lightly sour crumb. Good with a fried egg, salted butter, or plain on the walk to the temple.</p>
+          <figure class="photo wide sq" data-reveal><img src="img/sliced.jpg" alt="Sourdough loaf cut open, showing the open crumb" width="1500" height="1125" loading="lazy" style="object-position: 50% 60%"></figure>
+          <div class="menu">
+            <div class="row" data-reveal><h3><span lang="th">ซาวร์โดว์ก้อนกลม</span><span lang="en">Country sourdough, whole</span></h3><span class="price" data-price="140">140</span>
+              <p lang="th">แป้งสาลี 80% ข้าวไรย์ 20% ออกเตา 08:00 และ 14:00</p><p lang="en">80% wheat, 20% rye. Out of the oven at 08:00 and 14:00.</p></div>
+            <div class="row" data-reveal><h3><span lang="th">ซาวร์โดว์ครึ่งก้อน</span><span lang="en">Country sourdough, half</span></h3><span class="price" data-price="80">80</span>
+              <p lang="th">สำหรับคนเดินทาง หั่นให้ฟรี</p><p lang="en">For travellers. Sliced free.</p></div>
+          </div>
+        </section>
+
+        <!-- 10:00 -->
+        <section class="chapter" id="t1000">
+          <p class="time" data-reveal>10:00</p>
+          <h2 lang="th" data-reveal style="--i:1">เนยสดเต็มชั้น</h2>
+          <h2 lang="en" data-reveal style="--i:1">Butter, folded in layers.</h2>
+          <p class="lead" lang="th" data-reveal style="--i:2">เพสทรีทำสดทุกเช้า พับแป้งสามรอบ ใช้เนยสด กินคู่กาแฟร้อนที่ชั้นล่าง</p>
+          <p class="lead" lang="en" data-reveal style="--i:2">Pastry made fresh each morning, folded three times with real butter. Best with a hot coffee from the counter.</p>
+          <div class="pair">
+            <figure class="photo sq" data-reveal><img src="img/croissant.jpg" alt="Chocolate and almond croissant on a floral plate" width="1500" height="1130" loading="lazy"></figure>
+            <figure class="photo sq" data-reveal style="--i:1"><img src="img/bun.jpg" alt="Cinnamon bun on an enamel plate beside a coffee" width="1500" height="1125" loading="lazy"></figure>
+          </div>
+          <div class="menu">
+            <div class="row" data-reveal><h3><span lang="th">ครัวซองต์ช็อกโกแลตอัลมอนด์</span><span lang="en">Chocolate almond croissant</span></h3><span class="price" data-price="95">95</span>
+              <p lang="th">ไส้ครีมอัลมอนด์ ราดช็อกโกแลตดาร์ก</p><p lang="en">Almond cream filling, dark chocolate on top.</p></div>
+            <div class="row" data-reveal><h3><span lang="th">ซินนามอนบัน</span><span lang="en">Cinnamon bun</span></h3><span class="price" data-price="85">85</span>
+              <p lang="th">อบในเตาอิฐ หอมอบเชยและน้ำตาลทรายแดง</p><p lang="en">Baked in the brick oven, with cinnamon and brown sugar.</p></div>
+          </div>
+        </section>
+
+        <!-- 13:00 -->
+        <section class="chapter" id="t1300">
+          <p class="time" data-reveal>13:00</p>
+          <h2 lang="th" data-reveal style="--i:1">รสไทยตอนบ่าย</h2>
+          <h2 lang="en" data-reveal style="--i:1">A Thai note for the afternoon.</h2>
+          <p class="lead" lang="th" data-reveal style="--i:2">ขนมปังใบเตยไส้สังขยา หอมกะทิ หวานน้อย สำหรับคนที่เดินจนหิวอีกครั้ง</p>
+          <p class="lead" lang="en" data-reveal style="--i:2">Pandan bread with a coconut custard filling, lightly sweet. For when the walking has made you hungry again.</p>
+          <figure class="photo wide sq" data-reveal><img src="img/pandan.jpg" alt="Three golden pandan buns on a white plate" width="1500" height="1125" loading="lazy"></figure>
+          <div class="menu">
+            <div class="row" data-reveal><h3><span lang="th">ขนมปังใบเตยสังขยา</span><span lang="en">Pandan custard bun</span></h3><span class="price" data-price="55">55</span>
+              <p lang="th">ออกเตา 13:00 หมดแล้วหมดเลย</p><p lang="en">Out of the oven at 13:00, until they sell out.</p></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- VISIT -->
+    <section id="visit" class="visit">
+      <div class="wrap">
+        <p class="time" data-reveal><span lang="th">มาที่ร้าน</span><span lang="en">Visit</span></p>
+        <h2 lang="th" data-reveal style="--i:1">เดินจากวัดโพธิ์ 4 นาที</h2>
+        <h2 lang="en" data-reveal style="--i:1">Four minutes on foot from Wat Pho.</h2>
+        <p class="lead" lang="th" data-reveal style="--i:2">ซอยมหาราช (ที่อยู่สมมติสำหรับเว็บตัวอย่าง) ท่าเรือท่าเตียนอยู่ห่าง 6 นาที</p>
+        <p class="lead" lang="en" data-reveal style="--i:2">Soi Maharat (a made-up address for this demo). The Tha Tien pier is six minutes away.</p>
+        <div class="visit-grid">
+          <div>
+            <figure class="photo sq" data-reveal><img src="img/street.jpg" alt="Temple spires and tiled roofs seen from above, with the Bangkok skyline behind" width="1500" height="1000" loading="lazy"></figure>
+            <!-- Google Maps embed: no API key needed. Change q= to the shop's own place. -->
+            <div class="map sq"><iframe title="Map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=13.7465,100.4927&amp;z=16&amp;hl=en&amp;output=embed"></iframe></div>
+          </div>
+          <div>
+            <p class="now" data-now>Tue–Sun 06:30–17:00</p>
+            <h3><span lang="th">เวลาเปิด</span><span lang="en">Opening hours</span></h3>
+            <div id="hours">
+              <!-- Shown if JavaScript is off; hours.js replaces it -->
+              <div class="hours-row"><span>จันทร์ / Mon</span><span>ปิด / Closed</span></div>
+              <div class="hours-row"><span>อังคาร–อาทิตย์ / Tue–Sun</span><span>06:30–17:00</span></div>
+            </div>
+            <h3><span lang="th">ติดต่อ</span><span lang="en">Get in touch</span></h3>
+            <div class="btns">
+              <a class="btn primary" href="https://line.me/R/ti/p/%40318qcicc"><span lang="th">แอดไลน์ ถามร้าน</span><span lang="en">Add us on LINE</span></a>
+              <a class="btn plain" href="https://www.google.com/maps/search/?api=1&amp;query=13.7465,100.4927"><span lang="th">เปิดแผนที่</span><span lang="en">Open in Maps</span></a>
+              <a class="btn plain" href="https://food.grab.com/th/th/"><span lang="th">สั่ง Grab</span><span lang="en">Order on Grab</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEMO ONLY: how a Custom job runs, brief -> mockup -> final -->
+    <section class="process wrap" id="process">
+      <h2 lang="th">จากโจทย์ ถึงหน้าเว็บจริง</h2><h2 lang="en">From brief, to mockup, to the real page.</h2>
+      <p class="lead" lang="th">แพ็กเกจ Custom เริ่มจากคุยโจทย์ ส่งโครงหน้าให้ดูและแก้ก่อน แล้วค่อยลงสีและเขียนเนื้อหา</p>
+      <p class="lead" lang="en">A Custom job starts with the brief. You see and change the layout first, then colour and copy are added.</p>
+      <div class="steps">
+        <article class="step sq" data-reveal>
+          <h3><span lang="th">1 โจทย์จากร้าน</span><span lang="en">1 The shop's brief</span></h3>
+          <blockquote>
+            <p lang="th">“ลูกค้าส่วนใหญ่เป็นนักท่องเที่ยวที่เดินจากวัดโพธิ์ อยากให้เห็นขนมปังก่อน อ่านเมนูได้เป็นภาษาอังกฤษ และรู้ว่าเปิดไหม”</p>
+            <p lang="en">“Most customers are tourists walking from Wat Pho. Show the bread first, a menu they can read in English, and whether we're open.”</p>
+            <footer lang="th">โจทย์สมมติสำหรับเว็บตัวอย่าง</footer><footer lang="en">Made-up brief for this demo</footer>
+          </blockquote>
+        </article>
+        <article class="step sq" data-reveal style="--i:1">
+          <h3><span lang="th">2 โครงหน้า (ยังไม่มีสี)</span><span lang="en">2 Mockup (no colour yet)</span></h3>
+          <div class="out wire sq" role="img" aria-label="Grey wireframe of the page: header, headline, time rail, big photo">
+            <i class="nav"></i><i class="rl"></i><i class="t1"></i><i class="t2"></i><i class="ph"></i><i class="ln"></i><i class="ln"></i>
+          </div>
+          <p class="wire-cap" lang="th">ตกลงตำแหน่งก่อน แก้ได้ง่าย</p><p class="wire-cap" lang="en">Agree the structure first, when changes are cheap.</p>
+        </article>
+        <article class="step sq" data-reveal style="--i:2">
+          <h3><span lang="th">3 หน้าจริง</span><span lang="en">3 The final page</span></h3>
+          <div class="out sq"><img src="img/final.jpg" alt="Screenshot of the finished page: headline, LINE button and the loaf photo" loading="lazy"></div>
+          <p class="wire-cap" lang="th">หน้าที่คุณเลื่อนดูอยู่ตอนนี้</p><p class="wire-cap" lang="en">The page you are scrolling right now.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- DEMO ONLY: what the package includes -->
+    <section id="package" class="package sq">
+      <h2><span lang="th">แพ็กเกจ Custom</span><span lang="en">Custom plan</span> <span class="tag">฿3,900</span></h2>
+      <p lang="th">เลย์เอาต์ออกแบบเฉพาะร้าน เขียนข้อความไทย/อังกฤษให้ ไม่มีระบบสั่งซื้อ (ระบบสั่งซื้ออยู่แพ็กเกจ Advanced)</p>
+      <p lang="en">A layout designed for your shop, with Thai and English copy written for you. No ordering (ordering is in the Advanced plan).</p>
+      <div class="package-grid">
+        <div>
+          <h3><span lang="th">ได้อะไรบ้าง</span><span lang="en">What you get</span></h3>
+          <ul lang="th"><li>ทุกอย่างของแพ็กเกจ Brand: สี โลโก้ ฟอนต์ สลับไทย/อังกฤษ แก้เมนูจาก Google Sheet</li><li>เลย์เอาต์เฉพาะ ไม่ซ้ำใคร และเอฟเฟกต์ตอนเลื่อน</li><li>เขียนเรื่องราวร้านและคำอธิบายเมนู ไทย/อังกฤษ</li><li>เวอร์ชันแบบง่าย (ปุ่มด้านบน) สำหรับคนที่อยากได้ที่เรียบกว่า</li><li>โดเมนปีแรกรวมแล้ว</li></ul>
+          <ul lang="en"><li>Everything in Brand: colours, logo, fonts, TH/EN switch, menu editing from a Google Sheet</li><li>A one-of-a-kind layout and scroll effects</li><li>Shop story and menu descriptions written in Thai and English</li><li>A Simple version (button at the top) for people who want it plainer</li><li>First-year domain included</li></ul>
+        </div>
+        <div>
+          <h3><span lang="th">ร้านส่งให้</span><span lang="en">You send</span></h3>
+          <ul lang="th"><li>โจทย์: ลูกค้าคือใคร อยากให้เขาทำอะไร</li><li>รูปร้านและสินค้า 10–20 รูป ถ่ายแสงเดียวกัน</li><li>เมนู ราคา เวลาเปิด ที่อยู่ ลิงก์ LINE</li></ul>
+          <ul lang="en"><li>The brief: who your customers are and what you want them to do</li><li>10–20 photos of the shop and products, shot in similar light</li><li>Menu, prices, hours, address, LINE link</li></ul>
+        </div>
+        <div>
+          <h3><span lang="th">เงื่อนไข</span><span lang="en">Terms</span></h3>
+          <ul lang="th"><li>จำนวนวันตามขอบเขตงาน ระบุในใบเสนอราคา</li><li>แก้ได้ไม่จำกัดภายในโจทย์ 30 วัน</li><li>เว็บเป็นของร้าน ไม่มีค่ารายเดือน</li></ul>
+          <ul lang="en"><li>Days depend on the scope, stated in the quote</li><li>Unlimited revisions within the brief for 30 days</li><li>You own it. No monthly fee.</li></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <span lang="th">เตาเก้า Bakehouse · ซอยมหาราช (สมมติ) กรุงเทพฯ</span><span lang="en">Tao Kao Bakehouse · Soi Maharat (fictional), Bangkok</span>
+    <div class="credits" lang="th">เว็บตัวอย่าง ร้าน ชื่อ ที่อยู่ ราคา และเรื่องราวแต่งขึ้น ลิงก์ LINE เป็นบัญชีทดสอบ รูปจาก Wikimedia Commons ดูรายการเต็มใน CREDITS.md</div>
+    <div class="credits" lang="en">Demo site: the shop, name, address, prices and story are fictional. The LINE link is a test account. Photos from Wikimedia Commons: Nutrition, Food Safety &amp; Health (CC0), Andy Li (CC0), Obsidian Soul (CC0), Shixart1985 (CC BY 2.0), Vyacheslav Argenberg (CC BY 4.0). Details in CREDITS.md.</div>
+  </footer>
+
+  <!-- Phone only: always-visible buttons at the bottom -->
+  <nav class="dock" aria-label="Quick buttons">
+    <a href="#t0800"><span lang="th">เมนู</span><span lang="en">Menu</span></a>
+    <a href="#visit"><span lang="th">เวลาเปิด</span><span lang="en">Hours</span></a>
+    <a class="primary" href="https://line.me/R/ti/p/%40318qcicc"><span lang="th">แอดไลน์</span><span lang="en">LINE</span></a>
+  </nav>
+
+  <script src="hours.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
