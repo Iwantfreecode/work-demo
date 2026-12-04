@@ -60,6 +60,7 @@
     .demo-strip { background: var(--ink); color: var(--paper); font-size: 14px; }
     .demo-strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; padding-block: 4px; }
     .demo-strip .picks { display: flex; flex-wrap: wrap; gap: 0 16px; }
+    .demo-strip a[aria-current="page"] { color: var(--ink); background: var(--paper); padding: 0 12px; border-radius: var(--r-sm); corner-shape: var(--corner); }
     .demo-strip a { color: var(--butter-soft); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
 
     /* Sticky bar: section links + the one main button (add on LINE) */
@@ -207,7 +208,7 @@
   <div class="demo-strip">
     <div class="wrap">
       <span>ตัวอย่างเว็บร้านเบเกอรี่ แพ็กเกจ Starter ฿1,500</span>
-      <span class="picks"><a href="#package">ดูว่าได้อะไรบ้าง</a> <a href="../bakery-brand/">ดูแบบ Brand ฿2,500</a></span>
+      <span class="picks"><a href="./" aria-current="page">Starter ฿1,500</a> <a href="../bakery-brand/">Brand ฿2,500</a> <a href="../bakery-custom/">Custom ฿3,900</a> <a href="../bakery-advanced/">Advanced ฿5,900</a></span>
     </div>
   </div>
 
