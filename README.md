@@ -2,6 +2,7 @@
 
 Demo websites for small Thai businesses: a café and a tutor, each in 3 styles.
 
+- `bakery-custom/`: home-bakery demo for the Custom plan (฿3,900). A layout drawn for the shop: browse by occasion (birthdays, gifts, every day), brief → mockup → finished cake strip, a free-days strip (sample data), TH/EN copy with a switch. Orders by LINE chat
 - `bakery-starter/`: home-bakery demo for the Starter plan (฿1,500). Thai only, menu with sizes and prices, "order 3 days ahead" notice, pickup hours with a live status, LINE / LINE MAN / Grab buttons, link preview. Same structure as `cafe-starter/` with the bakery template's own colours
 - `bakery-advanced/`: home-bakery demo, full pre-order version (Advanced plan ฿5,900). Demo mode, nothing is sent: pickup day and time, lead time per item, closed days and blocked dates, daily limit for cakes and boxes, cake options (flavour, text, design link), 50% deposit tracking, and the shop's LINE card steps. Beginner version: `bakery-brand/`
 - `cafe-starter/`: café demo for the Starter plan (฿1,500). Thai only, menu, hours with "open now", Google Maps, LINE / LINE MAN / Grab buttons, link preview
