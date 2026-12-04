@@ -27,6 +27,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=Noto+Serif+Thai:wght@500&display=swap" rel="stylesheet">
 
+  <link rel="stylesheet" href="tokens.css">
   <style>
     /* BAKERY, FULL PRE-ORDER VERSION (Advanced plan). Same look as bakery-advanced/, plus a working pre-order form (demo mode), a LINE shop-side mock and the baker's rules.
        To re-skin for a client: change the colours here, the logo symbol, and the two font names. */
@@ -313,6 +314,29 @@
     @media (max-width: 759px) { .bar .go { display: none; } }
     .bar .go { background: var(--butter); color: var(--ink); text-decoration: none; padding: 8px 16px; font-weight: 600; white-space: nowrap; }
     .dock a.go { background: var(--butter); border-color: var(--butter); color: var(--ink); }
+
+    /* ---------- SHAPE: smooth corners and soft shadows (tokens.css, same as cafe-starter) ---------- */
+    .print { border-radius: var(--r-md); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
+    .print .img { border-radius: var(--r-md-in); corner-shape: var(--corner); }
+    .sign { border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: inset 0 -6px 0 var(--butter), var(--shadow-float); border-bottom: 0; }
+    .board, .promo, .visit, .rules { border-radius: var(--r-lg); corner-shape: var(--corner); }
+    .visit { border-top: 0; box-shadow: var(--shadow-raised); }
+    .package, .compose, .order { border-radius: var(--r-lg); corner-shape: var(--corner); }
+    .order { border-top: 0; box-shadow: var(--shadow-raised); }
+    .compose { box-shadow: var(--shadow-raised); }
+    .btn, .bar .line, .bar .go, .send, .dock a, .picker a, .lang, .lang button, .qty button, .mode button, .seg button,
+    .field input, .field select, .field textarea, .order input, .order select, .order textarea, .hot, .sample {
+      border-radius: var(--r-sm); corner-shape: var(--corner);
+    }
+    .lang { overflow: hidden; }
+    .lang button { border-radius: 0; }
+    .rule, .cakeopts, .deposit, .preview pre, pre { border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .qrbox { border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .phone { border-radius: var(--r-lg); corner-shape: var(--corner); }
+    .card { border-radius: var(--r-md); corner-shape: var(--corner); }
+    .card .ft button { border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .dock { border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); box-shadow: var(--shadow-float); }
+    .btn, .bar .line, .bar .go, .send, .qty button, .dock a { transition: transform var(--press) var(--ease-out); }
 </style>
 </head>
 <body>
