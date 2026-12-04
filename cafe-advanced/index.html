@@ -252,6 +252,13 @@
     .nogp .row.hi { color: #FFD9A8; font-weight: 600; }
     .nogp .small { color: rgb(255 255 255 / .85); margin-top: 12px; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+    .lang { display: inline-flex; }
+    .lang button { min-width: 48px; min-height: 44px; border: 1.5px solid currentColor; background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+    .lang button + button { border-left: 0; }
+    .lang button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+    .bar-r { display: flex; align-items: center; gap: 12px; }
+    .demo-strip .lang button { min-height: 44px; }
   </style>
 </head>
 <body>
@@ -270,13 +277,14 @@
     <div class="wrap">
       <span>ตัวอย่างแพ็กเกจ Advanced ฿5,900 · ลองสั่งจริงในหน้านี้ (โหมดตัวอย่าง ไม่ได้ส่งไปร้านจริง)</span>
       <a href="#package">ดูว่าได้อะไรบ้าง</a>
+      <span class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-lang-btn="th" aria-pressed="true">ไทย</button><button type="button" data-lang-btn="en" aria-pressed="false">EN</button></span>
     </div>
   </div>
 
   <div class="bar">
     <div class="wrap">
       <nav aria-label="ส่วนของหน้า"><a href="#menu">เมนู</a><a href="#line">ฝั่งร้าน</a><a href="#visit">ที่ตั้ง เวลาเปิด</a></nav>
-      <a class="line" href="#order">สั่งล่วงหน้า</a>
+      <span class="bar-r"><span class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-lang-btn="th" aria-pressed="true">ไทย</button><button type="button" data-lang-btn="en" aria-pressed="false">EN</button></span><a class="line" href="#order">สั่งล่วงหน้า</a></span>
     </div>
   </div>
 
@@ -291,10 +299,10 @@
     </div>
     <div class="hero-photo"><img src="img/hero.jpg" alt="หน้าเคาน์เตอร์ร้าน กำลังชงกาแฟ" width="1200" height="675" fetchpriority="high"></div>
     <div class="hero-text">
-      <h1>กาแฟแก้วเดิม <span class="nb">ทุกเช้า</span></h1>
-      <p>โอเลี้ยงชงถุงผ้าแบบร้านกาแฟโบราณ และ<span class="nb">กาแฟสด</span> เดิน 3 นาทีจาก <span class="nb">BTS สนามกีฬาแห่งชาติ</span></p>
+      <h1 data-en-html="The same cup, every morning">กาแฟแก้วเดิม <span class="nb">ทุกเช้า</span></h1>
+      <p data-en-html="Cloth-filter oliang the old-school way, plus fresh coffee. A 3-minute walk from BTS National Stadium.">โอเลี้ยงชงถุงผ้าแบบร้านกาแฟโบราณ และ<span class="nb">กาแฟสด</span> เดิน 3 นาทีจาก <span class="nb">BTS สนามกีฬาแห่งชาติ</span></p>
       <!-- Filled in by hours.js. Without JavaScript it still shows the plain hours. -->
-      <p class="now"><span data-now>จันทร์–ศุกร์ 07:00–16:00 เสาร์ 08:00–14:00</span><a href="#visit">เวลาเปิดและแผนที่</a></p>
+      <p class="now"><span data-now data-dyn>จันทร์–ศุกร์ 07:00–16:00 เสาร์ 08:00–14:00</span><a href="#visit">เวลาเปิดและแผนที่</a></p>
       <p class="hero-cta"><a class="btn primary" href="#order">สั่งล่วงหน้า รับที่ร้าน</a><span class="small">ไม่ต้องต่อคิว จ่ายตอนรับ</span></p>
     </div>
   </header>
@@ -338,24 +346,24 @@
         <button type="button" data-ver="simple" aria-pressed="false">แบบง่าย<small>รับเลยอย่างเดียว ร้านกด 2 ขั้น</small></button>
         <button type="button" data-ver="full" aria-pressed="true">แบบเต็ม<small>สั่งล่วงหน้าได้ ร้านกด 3 ขั้น</small></button>
       </div>
-      <p class="small" id="ver-note"></p>
+      <p class="small" id="ver-note" data-dyn></p>
 
       <form id="form" novalidate>
         <div class="order-grid">
           <div>
             <h3>เลือกเมนู</h3>
-            <div id="o-menu"></div>
+            <div id="o-menu" data-dyn></div>
           </div>
           <div>
             <h3>เวลารับ</h3>
             <div class="seg" role="group" aria-label="เวลารับ">
               <button type="button" id="mode-asap" data-mode="asap" aria-pressed="true">รับเลย<small>ASAP</small></button>
-              <button type="button" id="mode-later" data-mode="later" aria-pressed="false">สั่งล่วงหน้า<small>Order for later</small></button>
+              <button type="button" id="mode-later" data-mode="later" aria-pressed="false"><span data-en="Later">สั่งล่วงหน้า</span><small>Order for later</small></button>
             </div>
-            <div class="hint" id="pickup-hint"></div>
+            <div class="hint" id="pickup-hint" data-dyn></div>
             <div id="later-fields" hidden>
-              <label for="pdate">วันที่</label><select id="pdate"></select>
-              <label for="ptime">เวลา</label><select id="ptime"></select>
+              <label for="pdate">วันที่</label><select id="pdate" data-dyn></select>
+              <label for="ptime">เวลา</label><select id="ptime" data-dyn></select>
             </div>
             <label for="name">ชื่อ</label>
             <input id="name" autocomplete="given-name" maxlength="50" required>
@@ -368,11 +376,11 @@
         </div>
         <div class="error" id="error" role="alert"></div>
         <div class="totalrow">
-          <div><div class="sum"><span id="total">0</span> ฿</div><div class="small" id="count">ยังไม่ได้เลือก</div></div>
+          <div><div class="sum"><span id="total">0</span> ฿</div><div class="small" id="count" data-dyn>ยังไม่ได้เลือก</div></div>
           <button class="send" id="send" disabled>ส่งออเดอร์</button>
         </div>
       </form>
-      <div class="done" id="done" hidden aria-live="polite"></div>
+      <div class="done" id="done" hidden aria-live="polite" data-dyn></div>
     </section>
 
     <!-- ADVANCED 2: what the shop sees in LINE -->
@@ -390,7 +398,7 @@
       </div>
       <div class="phone" aria-label="จำลอง LINE ของร้าน">
         <div class="who">กาแฟเหมือนเดิม · LINE ของร้าน</div>
-        <div id="chat" aria-live="polite"><div class="empty">ยังไม่มีออเดอร์<br>สั่งด้านบนแล้วการ์ดจะขึ้นที่นี่</div></div>
+        <div id="chat" aria-live="polite" data-dyn><div class="empty">ยังไม่มีออเดอร์<br>สั่งด้านบนแล้วการ์ดจะขึ้นที่นี่</div></div>
       </div>
     </section>
 
@@ -418,8 +426,8 @@
       <figure class="print"><div class="img"><img src="img/barista.jpg" alt="กดผงกาแฟลงด้ามชง" loading="lazy"></div></figure>
       <div>
         <h2>เริ่มจากรถเข็นหน้าซอย</h2>
-        <p>ปี 2557 พี่ต้อมขายโอเลี้ยงจากรถเข็นหน้าซอยเกษมสันต์ ลูกค้าเป็นคนทำงานแถวสยามที่แวะ<span class="nb">ทุกเช้า</span></p>
-        <p>วันนี้มีหน้าร้านแล้ว แต่ยังชงด้วยถุงผ้าแบบเดิม หลายคนสั่ง<span class="nb">แก้วเดิม</span>ทุกวัน ชื่อร้านก็มาจากตรงนั้น</p>
+        <p data-en-html="In 2014, P&#39;Tom sold oliang from a cart at the end of Soi Kasemsan. The customers worked around Siam and stopped by every morning.">ปี 2557 พี่ต้อมขายโอเลี้ยงจากรถเข็นหน้าซอยเกษมสันต์ ลูกค้าเป็นคนทำงานแถวสยามที่แวะ<span class="nb">ทุกเช้า</span></p>
+        <p data-en-html="Today there is a shopfront, but the coffee is still made through a cloth filter the old way. Many people order the same cup every day, and that is where the name comes from.">วันนี้มีหน้าร้านแล้ว แต่ยังชงด้วยถุงผ้าแบบเดิม หลายคนสั่ง<span class="nb">แก้วเดิม</span>ทุกวัน ชื่อร้านก็มาจากตรงนั้น</p>
       </div>
     </section>
 
@@ -428,7 +436,7 @@
       <div class="visit-grid">
         <div>
           <h2>มาที่ร้าน</h2>
-          <p>ซอยเกษมสันต์ 2 ปทุมวัน เดิน 3 นาทีจาก <span class="nb">BTS สนามกีฬาแห่งชาติ</span> ทางออก 1</p>
+          <p data-en-html="Soi Kasemsan 2, Pathum Wan. A 3-minute walk from BTS National Stadium, exit 1.">ซอยเกษมสันต์ 2 ปทุมวัน เดิน 3 นาทีจาก <span class="nb">BTS สนามกีฬาแห่งชาติ</span> ทางออก 1</p>
           <!-- Google Maps embed: no API key needed. Change q= to the shop's own place. -->
           <div class="map">
             <iframe title="แผนที่ร้านกาแฟเหมือนเดิม" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
@@ -444,7 +452,7 @@
             <a class="btn wide" href="https://www.google.com/maps/search/?api=1&amp;query=13.7468,100.5296">เปิดใน Google Maps</a>
           </div>
           <h3>เวลาเปิด</h3>
-          <div id="hours">
+          <div id="hours" data-dyn>
             <!-- Shown if JavaScript is off; hours.js replaces it -->
             <div class="hours-row"><span>จันทร์–ศุกร์</span><span>07:00–16:00</span></div>
             <div class="hours-row"><span>เสาร์</span><span>08:00–14:00</span></div>
@@ -498,6 +506,7 @@
     <a class="go" href="#order">สั่งล่วงหน้า</a>
   </nav>
 
+  <script src="lang.js"></script>
   <script src="hours.js"></script>
   <script src="order.js"></script>
 </body>
