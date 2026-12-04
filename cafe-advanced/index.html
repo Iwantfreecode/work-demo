@@ -293,6 +293,10 @@
     .lang button { border: 0; }
     .lang button + button { border-left: 1.5px solid currentColor; }
     .demo-strip .wrap { padding-block: 8px; }
+
+    .real { margin-top: 24px; }
+    .real img { height: auto; border-radius: var(--r-md); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
+    .real figcaption { font-size: 15px; color: var(--muted); margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -429,6 +433,10 @@
         </ol>
         <p class="small" style="margin-top:16px">ลองสั่งด้านบน แล้วกดปุ่มในจอโทรศัพท์นี้ดู นี่คือการ์ดหน้าตาเดียวกับระบบจริง</p>
         <p class="small" style="margin-top:8px">ร้านเลือกได้ว่าจะใช้ขั้น "ยืนยัน" หรือข้าม (แบบง่าย)</p>
+        <figure class="real">
+          <img src="img/line-real.jpg" alt="ภาพจริงจาก LINE ของร้านทดสอบ: รายการออเดอร์ที่ค้างพร้อมปุ่มรับแล้ว และรายการคำสั่ง" width="797" height="584" loading="lazy">
+          <figcaption>ภาพจริงจาก LINE (บัญชีทดสอบ): รายการออเดอร์ที่ค้างและคำสั่งของร้าน</figcaption>
+        </figure>
       </div>
       <div class="phone" aria-label="จำลอง LINE ของร้าน">
         <div class="who">กาแฟเหมือนเดิม · LINE ของร้าน</div>

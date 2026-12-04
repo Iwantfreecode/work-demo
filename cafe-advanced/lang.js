@@ -22,6 +22,7 @@
     'ทุกออเดอร์ลง Google Sheets และมีสรุปยอดรายวันส่งใน LINE': 'Every order is saved in Google Sheets, and a daily summary is sent in LINE.',
     'ลองสั่งด้านบน แล้วกดปุ่มในจอโทรศัพท์นี้ดู นี่คือการ์ดหน้าตาเดียวกับระบบจริง': 'Place an order above, then tap the buttons on this phone. The card looks the same as the real system.',
     'ร้านเลือกได้ว่าจะใช้ขั้น "ยืนยัน" หรือข้าม (แบบง่าย)': 'The shop can use the "Accept" step or skip it (Simple).',
+    'ภาพจริงจาก LINE (บัญชีทดสอบ): รายการออเดอร์ที่ค้างและคำสั่งของร้าน': "A real screenshot from LINE (test account): the active order list and the shop's commands",
     'กาแฟเหมือนเดิม · LINE ของร้าน': "Kafae Muean Doem · the shop's LINE",
     'ออเดอร์ตรงเข้าร้าน ไม่โดนหัก GP': 'Orders go straight to the shop. No GP cut.',
     'ลูกค้าสั่งผ่านเว็บของร้านเอง ไม่ผ่านแอปส่งอาหาร ร้านจึงไม่เสียค่าคอมมิชชันต่อออเดอร์ ตัวอย่างคำนวณ (ตัวเลขสมมติ):': "Customers order on the shop's own site, not through a delivery app, so there is no commission per order. Example (made-up numbers):",
@@ -49,6 +50,7 @@
     'ส่วนของหน้า': 'Page sections', 'หน้าเคาน์เตอร์ร้าน กำลังชงกาแฟ': 'The shop counter, coffee being made', 'โอเลี้ยง': 'Oliang',
     'กาแฟเย็นแก้วโหล': 'Iced coffee in a jar', 'ลาเต้เย็น': 'Iced latte', 'ลาเต้ร้อน': 'Hot latte', 'เลือกแบบที่ร้านใช้': 'Choose the version the shop uses',
     'เวลารับ': 'Pickup', 'เช่น หวานน้อย': 'e.g. less sweet', 'จำลอง LINE ของร้าน': "Simulated LINE chat of the shop",
+    'ภาพจริงจาก LINE ของร้านทดสอบ: รายการออเดอร์ที่ค้างพร้อมปุ่มรับแล้ว และรายการคำสั่ง': 'Real LINE screenshot from the test shop: the active order list with Picked up buttons, and the command list',
     'กดผงกาแฟลงด้ามชง': 'Tamping coffee into the portafilter', 'แผนที่ร้านกาแฟเหมือนเดิม': 'Map of the café', 'ปุ่มลัด': 'Quick buttons',
   };
   const norm = (s) => s.replace(/\s+/g, " ").trim();
