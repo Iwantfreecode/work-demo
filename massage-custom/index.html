@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ruen Sabai Thai Massage | Where does it ache? Chiang Mai Old Town</title>
+
+  <!-- Link preview for LINE / WhatsApp / Facebook. og:image must be a full https:// address, 1200x630. -->
+  <meta name="description" content="Tell us where it aches and we suggest the right Thai massage. Teak house in Chiang Mai Old Town, 5 minutes from Tha Phae Gate. Open every day 10:00–22:00.">
+  <meta property="og:site_name" content="Ruen Sabai Thai Massage · เรือนสบาย">
+  <meta property="og:title" content="Ruen Sabai: where does it ache?">
+  <meta property="og:description" content="Thai, foot, oil and herbal massage in Chiang Mai Old Town. First time? Read the 5 steps. English / ไทย">
+  <meta property="og:image" content="https://iwantfreecode.github.io/work-demo/massage-custom/img/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A therapist massaging a guest's shoulders on a white towel">
+  <meta property="og:url" content="https://iwantfreecode.github.io/work-demo/massage-custom/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="th_TH">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#1F3A2E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%231F3A2E'/%3E%3Cg fill='%23F6F4EE'%3E%3Cpath d='M24 9c5.5 5.5 5.5 14.5 0 20-5.5-5.5-5.5-14.5 0-20z'/%3E%3Cpath d='M8 20c8 0 14.5 4.5 15 12.5-8 0-14.5-4.5-15-12.5zM40 20c-8 0-14.5 4.5-15 12.5 8 0 14.5-4.5 15-12.5z'/%3E%3Crect x='11' y='36' width='26' height='3' rx='1.5'/%3E%3C/g%3E%3C/svg%3E">
+
+  <!-- Taviraj: Thai + Latin serif with strong contrast, for headings only. IBM Plex Sans Thai: plain Thai + Latin body text. Both free on Google Fonts. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Corner, shadow and motion tokens shared by the whole ladder -->
+  <link rel="stylesheet" href="tokens.css">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=Taviraj:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* THAI MASSAGE, CUSTOM PLAN. A layout drawn for this shop: the page is organised around how a tired traveller feels.
+       Art direction: banana-leaf green and rice paper, one clay accent for the main action only, serif headings, hairline rules, photos lead. */
+    :root {
+      --paper:  #F6F4EE;   /* rice paper */
+      --white:  #FFFFFF;
+      --leaf:   #1F3A2E;   /* banana leaf: hero panel, free-times strip, footer */
+      --leaf-2: #2C4D3E;   /* lighter leaf for surfaces on leaf */
+      --leaf-soft: #E3EAE4;/* leaf tint for selected chips */
+      --clay:   #A6461F;   /* the one accent: selected state, small marks (text-safe on paper, 5.4:1) */
+      --clay-soft: #F0C9A8;/* clay on leaf */
+      --ink:    #18211C;
+      --muted:  #4E5A52;
+      --hair:   rgb(24 33 28 / .14);
+      --line-green: #06C755;   /* LINE's own button colour. Text on it is dark: white is only 2.3:1 */
+      --line-ink:   #04612A;
+      --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+    body { font-family: "IBM Plex Sans Thai", sans-serif; background: var(--paper); color: var(--ink); line-height: 1.6; font-size: 17px; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; background: #dcdfd6; }
+    a { color: inherit; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding-inline: 16px; }
+    @media (min-width: 760px) { .wrap { padding-inline: 24px; } }
+    .nb { white-space: nowrap; }
+    h1, h2, h3.serif, .wordmark, .s-name { font-family: "Taviraj", serif; font-weight: 400; line-height: 1.2; text-wrap: balance; }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+    [id] { scroll-margin-top: 72px; }
+    .fine { font-size: 14px; color: var(--muted); }
+
+    /* ---------- demo strip + top bar ---------- */
+    .demo-strip { background: var(--ink); color: #fff; font-size: 14px; border-radius: 0 0 var(--r-sm) var(--r-sm); corner-shape: var(--corner); }
+    .demo-strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; padding-block: 4px; }
+    .picker { display: flex; flex-wrap: wrap; gap: 4px; }
+    .picker a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; font-weight: 600; color: var(--clay-soft); border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .picker a[aria-current="page"] { background: #fff; color: var(--ink); }
+    .bar { position: sticky; top: 0; z-index: 10; background: rgb(246 244 238 / .94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--hair); }
+    .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 60px; }
+    .wordmark { font-size: 1.35rem; text-decoration: none; display: flex; align-items: center; gap: 8px; color: var(--leaf); }
+    .wordmark svg { width: 28px; height: 28px; }
+    .bar nav { display: none; gap: 4px; }
+    .bar nav a { text-decoration: none; padding: 12px 8px; font-size: 16px; color: var(--muted); }
+    @media (min-width: 860px) { .bar nav { display: flex; } }
+    .bar .right { display: flex; align-items: center; gap: 8px; }
+    .lang { display: flex; border: 1px solid var(--hair); border-radius: var(--r-sm); corner-shape: var(--corner); overflow: hidden; }
+    .lang button { font: inherit; font-size: 15px; font-weight: 600; min-width: 44px; min-height: 40px; background: none; color: var(--ink); border: 0; cursor: pointer; touch-action: manipulation; }
+    .lang button[aria-pressed="true"] { background: var(--leaf); color: #fff; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 20px; text-decoration: none; font-weight: 600;
+           border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; transition: transform var(--press) var(--ease-out); border: 1.5px solid var(--leaf); color: var(--leaf); }
+    .btn:active { transform: scale(0.97); }
+    .btn.line { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
+    .bar .btn.line { min-height: 40px; padding: 4px 14px; display: none; }
+    @media (min-width: 560px) { .bar .btn.line { display: inline-flex; } }
+
+    /* ---------- hero: the question, the answer chips, the photo ---------- */
+    .hero { display: grid; gap: 24px; padding: 24px 0 8px; }
+    @media (min-width: 900px) { .hero { grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: stretch; padding-top: 40px; } }
+    .hero-photo { order: 2; border-radius: var(--r-lg); corner-shape: var(--corner); overflow: hidden; aspect-ratio: 16 / 10; box-shadow: var(--shadow-raised); }   /* phone: the question and chips come first */
+    @media (min-width: 900px) { .hero-photo { aspect-ratio: auto; min-height: 520px; order: 2; } }
+    .hero-photo img { object-position: 40% 40%; }
+    .kicker { font-size: 15px; color: var(--muted); }
+    .hero h1 { font-size: clamp(2.3rem, 8vw, 3.6rem); color: var(--leaf); margin-top: 4px; }
+    .hero .lead { margin-top: 12px; max-width: 32em; }
+    .aches { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .aches button {
+      font: inherit; font-size: 16px; min-height: 48px; padding: 8px 16px; cursor: pointer; touch-action: manipulation;
+      background: var(--white); color: var(--ink); border: 1px solid var(--hair); border-radius: var(--r-sm); corner-shape: var(--corner);
+      box-shadow: 0 1px 0 rgb(24 33 28 / .04); transition: transform var(--press) var(--ease-out), background-color 120ms, border-color 120ms;
+    }
+    .aches button:active { transform: scale(0.97); }
+    .aches button[aria-pressed="true"] { background: var(--leaf-soft); border-color: var(--clay); box-shadow: inset 0 0 0 1px var(--clay); }
+    @media (hover: hover) and (pointer: fine) { .aches button:hover { border-color: rgb(24 33 28 / .35); } }
+    .suggest { margin-top: 16px; padding: 20px; background: var(--white); border-radius: var(--r-md); corner-shape: var(--corner); box-shadow: var(--shadow-raised);
+               animation: in 220ms cubic-bezier(0.16, 1, 0.3, 1); transform-origin: 50% 0; }
+    @keyframes in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+    .suggest .s-label { font-size: 14px; color: var(--clay); font-weight: 600; }
+    .s-name { font-size: 1.6rem; color: var(--leaf); margin-top: 2px; }
+    .s-meta { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .s-why { margin-top: 8px; color: var(--muted); }
+    .s-alt { margin-top: 8px; font-size: 15px; }
+    .suggest .btn { margin-top: 16px; width: 100%; }
+    @media (min-width: 560px) { .suggest .btn { width: auto; } }
+    .now { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; font-weight: 600; color: var(--clay); min-height: 44px; }
+    .now::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+    .now.is-open { color: var(--line-ink); }
+
+    /* ---------- free times today (leaf band) ---------- */
+    .free { margin-top: 48px; background: var(--leaf); color: #fff; padding: 28px 20px; border-radius: var(--r-lg); corner-shape: var(--corner); }
+    @media (min-width: 760px) { .free { padding: 32px; } }
+    .free-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; }
+    .free h2 { font-size: 1.8rem; }
+    .free .sample { font-size: 14px; color: var(--clay-soft); font-weight: 600; }
+    .free ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin-top: 16px; }
+    .free li a, .free li > span { display: grid; gap: 2px; padding: 12px 14px; min-height: 64px; text-decoration: none; background: var(--leaf-2);
+      border-radius: var(--r-sm); corner-shape: var(--corner); border: 1px solid rgb(255 255 255 / .14); transition: transform var(--press) var(--ease-out); }
+    .free li a:active { transform: scale(0.97); }
+    .free li b { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+    .free li span span { font-size: 14px; opacity: .88; }
+    .free li.full > span { opacity: .55; }
+    .free .fine { color: rgb(255 255 255 / .78); margin-top: 12px; }
+
+    /* ---------- first time: 5 steps with the tea photo ---------- */
+    .first { display: grid; gap: 32px; padding: 64px 0 24px; }
+    @media (min-width: 900px) { .first { grid-template-columns: 1fr 1.2fr; gap: 56px; align-items: start; } }
+    .first h2, .prices h2, .faq h2, .talk h2, .visit h2 { font-size: clamp(1.8rem, 5vw, 2.4rem); color: var(--leaf); }
+    .first figure { border-radius: var(--r-lg); corner-shape: var(--corner); overflow: hidden; aspect-ratio: 4 / 3; box-shadow: var(--shadow-raised); }
+    @media (min-width: 900px) { .first figure { position: sticky; top: 88px; aspect-ratio: 3 / 4; } }
+    .steps { list-style: none; counter-reset: s; margin-top: 16px; }
+    .steps li { counter-increment: s; display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 16px 0; border-top: 1px solid var(--hair); }
+    .steps li::before { content: counter(s); font-family: "Taviraj", serif; font-size: 1.6rem; color: var(--clay); line-height: 1.2; }
+    .steps strong { display: block; font-size: 1.05rem; }
+    .steps span { color: var(--muted); }
+    .say { display: inline-block; margin-top: 4px; padding: 0 8px; background: var(--white); border: 1px solid var(--hair); border-radius: 8px; font-size: 15px; color: var(--ink); }
+
+    /* ---------- prices, grouped like the shop's wall ---------- */
+    .prices { padding: 40px 0 24px; }
+    .groups { display: grid; gap: 0 48px; margin-top: 16px; }
+    @media (min-width: 760px) { .groups { grid-template-columns: 1fr 1fr; } }
+    .group h3 { font-size: 15px; color: var(--clay); font-weight: 600; margin-top: 24px; }
+    .row { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--hair); }
+    .row .n { font-weight: 600; }
+    .row .d { display: block; font-size: 14px; color: var(--muted); font-weight: 400; }
+    .row .p { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+    .row .p small { font-weight: 400; color: var(--muted); }
+
+    /* ---------- photo band ---------- */
+    .band { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; margin-top: 40px; }
+    .band div { border-radius: var(--r-md); corner-shape: var(--corner); overflow: hidden; aspect-ratio: 3 / 4; }
+    .band div:first-child { aspect-ratio: auto; }
+    @media (max-width: 759px) { .band { grid-template-columns: 1fr 1fr; } .band div:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 9; } }
+
+    /* ---------- tell us before we start: note -> plan -> after (sample) ---------- */
+    .talk { padding: 64px 0 24px; }
+    .talk > p { color: var(--muted); max-width: 40em; margin-top: 8px; }
+    .trio { display: grid; gap: 16px; margin-top: 24px; }
+    @media (min-width: 860px) { .trio { grid-template-columns: repeat(3, 1fr); } }
+    .card { background: var(--white); padding: 20px; border-radius: var(--r-md); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
+    .card .cap { display: block; font-size: 14px; color: var(--clay); font-weight: 600; }
+    .card h3 { font-size: 1.2rem; margin-top: 2px; }
+    .bubble { margin-top: 12px; padding: 12px 14px; background: #E8F6EC; border-radius: 14px 14px 14px 4px; font-size: 15px; }
+    .plan { margin-top: 12px; font-size: 15px; }
+    .plan div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dashed var(--hair); }
+    .plan div span:first-child { color: var(--muted); }
+    .plan div span:last-child { text-align: right; font-weight: 600; }
+    .card ul { margin-top: 12px; padding-left: 20px; font-size: 15px; }
+    .card li + li { margin-top: 4px; }
+
+    /* ---------- FAQ ---------- */
+    .faq { padding: 56px 0 24px; max-width: 760px; }
+    .faq details { border-top: 1px solid var(--hair); }
+    .faq details:last-of-type { border-bottom: 1px solid var(--hair); }
+    .faq summary { cursor: pointer; list-style: none; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-weight: 600; padding: 8px 0; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; font-size: 1.4rem; color: var(--clay); font-weight: 400; transition: transform 200ms var(--ease-move); }
+    .faq details[open] summary::after { transform: rotate(45deg); }
+    .faq details p { padding: 0 0 16px; color: var(--muted); max-width: 40em; }
+
+    /* ---------- visit ---------- */
+    .visit { display: grid; gap: 24px; padding: 56px 0 24px; }
+    @media (min-width: 860px) { .visit { grid-template-columns: 1fr 1fr; gap: 48px; } }
+    .map { aspect-ratio: 4 / 3; border-radius: var(--r-md); corner-shape: var(--corner); overflow: hidden; border: 1px solid var(--hair); background: var(--leaf-soft); }
+    .map iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .driver { margin-top: 12px; padding: 12px 16px; background: var(--white); border-radius: var(--r-sm); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
+    .driver b { display: block; font-size: 14px; color: var(--muted); font-weight: 400; }
+    .driver span { font-size: 1.15rem; font-weight: 600; }
+    .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .hours-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--hair); font-variant-numeric: tabular-nums; }
+    .hours-row.today { color: var(--clay); font-weight: 600; }
+    .visit h3 { font-size: 17px; margin: 24px 0 4px; }
+
+    /* ---------- package (demo only) ---------- */
+    .package { margin: 48px 0 64px; border: 2px dashed rgb(31 58 46 / .5); padding: 24px; background: rgb(255 255 255 / .55); border-radius: var(--r-lg); corner-shape: var(--corner); }
+    .package h2 { color: var(--leaf); font-size: 1.5rem; font-family: "Taviraj", serif; font-weight: 400; }
+    .package .price-tag { color: var(--clay); }
+    .package h3 { font-size: 17px; margin-bottom: 8px; }
+    .package-grid { display: grid; gap: 24px; margin-top: 16px; }
+    @media (min-width: 760px) { .package-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
+    .package ul { padding-left: 20px; }
+    .package li + li { margin-top: 4px; }
+    .package .small { font-size: 15px; color: var(--muted); margin-top: 16px; }
+    .compare { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 15px; }
+    .compare th, .compare td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--hair); }
+    .compare thead th { font-weight: 600; color: var(--leaf); }
+    .compare tbody th { font-weight: 400; color: var(--muted); width: 30%; }
+    .compare td:last-child { font-weight: 600; }
+
+    footer { background: var(--leaf); color: #fff; text-align: center; padding: 32px 16px; font-size: 15px; border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
+    footer svg { width: 36px; height: 36px; margin: 0 auto 8px; display: block; color: var(--clay-soft); }
+    footer .credits { opacity: .88; font-size: 13px; margin-top: 12px; max-width: 48em; margin-inline: auto; }
+    footer .credit-list { list-style: none; margin-top: 4px; }
+
+    /* ---------- phone dock ---------- */
+    .dock { display: none; }
+    @media (max-width: 759px) {
+      .dock { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+              background: var(--leaf); padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+              border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); box-shadow: var(--shadow-float); }
+      .dock a { min-height: 48px; display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; font-weight: 600;
+                border: 1.5px solid rgb(255 255 255 / .4); border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; transition: transform var(--press) var(--ease-out); }
+      .dock a:active { transform: scale(0.97); }
+      .dock a.line { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
+      body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+      footer { margin-bottom: -1px; }
+    }
+  </style>
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 48 48">
+      <g fill="currentColor">
+        <path d="M24 8c6 6 6 16 0 22-6-6-6-16 0-22z"/>
+        <path d="M6 20c9 0 16 5 17 14-9 0-16-5-17-14z" opacity=".85"/>
+        <path d="M42 20c-9 0-16 5-17 14 9 0 16-5 17-14z" opacity=".85"/>
+        <rect x="10" y="37" width="28" height="3" rx="1.5"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <!-- DEMO LABEL + VERSION PICKER (delete for a real client) -->
+  <div class="demo-strip">
+    <div class="wrap">
+      <span data-th="ตัวอย่างเว็บร้านนวด แพ็กเกจ Custom ฿3,900">Sample: massage shop site, Custom plan ฿3,900</span>
+      <div class="picker" role="group" aria-label="Pick a version" data-th-label="เลือกแบบ">
+        <a href="../massage-starter/">Starter ฿1,500</a>
+        <a href="../massage-brand/">Brand ฿2,500</a>
+        <a href="./" aria-current="page">Custom ฿3,900</a>
+        <a href="../massage-advanced/">Advanced ฿5,900</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="wrap">
+      <a class="wordmark" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Ruen Sabai</a>
+      <nav aria-label="Page sections" data-th-label="ส่วนของหน้า">
+        <a href="#free" data-th="เวลาว่าง">Free times</a><a href="#first" data-th="ครั้งแรก">First time</a><a href="#prices" data-th="ราคา">Prices</a><a href="#faq" data-th="คำถาม">Questions</a><a href="#visit" data-th="แผนที่">Find us</a>
+      </nav>
+      <div class="right">
+        <div class="lang" role="group" aria-label="Language / ภาษา">
+          <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+          <button type="button" data-lang="th" aria-pressed="false" lang="th">TH</button>
+        </div>
+        <a class="btn line" href="https://line.me/R/ti/p/%40318qcicc" data-th="จองทางไลน์">Book on LINE</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="wrap" id="top">
+
+    <!-- HERO: the question a tired guest asks, answered in one tap -->
+    <section class="hero" aria-labelledby="h1">
+      <div class="hero-photo"><img src="img/hero.jpg" alt="A therapist massaging a guest's shoulders, the guest resting on a white towel" data-th-alt="หมอนวดกำลังนวดไหล่ลูกค้าที่นอนพักบนผ้าขนหนูสีขาว" width="960" height="640" fetchpriority="high"></div>
+      <div>
+        <p class="kicker" data-th="เรือนสบาย นวดแผนไทย · เมืองเก่าเชียงใหม่ ใกล้ประตูท่าแพ">Ruen Sabai Thai Massage · Chiang Mai Old Town, by Tha Phae Gate</p>
+        <h1 id="h1" data-th="วันนี้เมื่อยตรงไหน?">Where does it ache today?</h1>
+        <p class="lead" data-th="แตะคำตอบ แล้วเราแนะนำการนวดที่เหมาะ พร้อมเวลาและราคา จองทางไลน์ หรือเดินเข้ามาได้เลย">Tap an answer and we suggest the right massage, with the time and price. Book on LINE or just walk in.</p>
+        <div class="aches" role="group" aria-label="Where does it ache?" data-th-label="เมื่อยตรงไหน">
+          <button type="button" data-ache="legs" aria-pressed="false" data-th="ขาและเท้า เดินมาทั้งวัน">Legs and feet, walked all day</button>
+          <button type="button" data-ache="back" aria-pressed="false" data-th="หลัง แบกเป้">Back, from a backpack</button>
+          <button type="button" data-ache="neck" aria-pressed="false" data-th="คอและบ่า หลังนั่งเครื่องบิน">Neck and shoulders, after a flight</button>
+          <button type="button" data-ache="trek" aria-pressed="false" data-th="ทั้งตัว หลังเดินป่า">Everything, after trekking</button>
+          <button type="button" data-ache="relax" aria-pressed="false" data-th="ไม่เจ็บ แค่อยากผ่อนคลาย">Nothing, I just want to relax</button>
+        </div>
+        <div class="suggest" id="suggest" hidden aria-live="polite">
+          <p class="s-label" data-th="เราแนะนำ">We suggest</p>
+          <p class="s-name"></p>
+          <p class="s-meta"></p>
+          <p class="s-why"></p>
+          <p class="s-alt"></p>
+          <a class="btn line s-book" href="https://line.me/R/ti/p/%40318qcicc">Book on LINE</a>
+        </div>
+        <!-- Filled in by hours.js -->
+        <p class="now" data-now>Open every day 10:00–22:00</p>
+      </div>
+    </section>
+
+    <!-- FREE TIMES TODAY. SAMPLE data: in a real job the shop updates a Google Sheet and this strip reads it. -->
+    <section id="free" class="free" aria-labelledby="h-free">
+      <div class="free-head">
+        <h2 id="h-free" data-th="เวลาว่างวันนี้">Free today</h2>
+        <span class="sample" data-th="ข้อมูลตัวอย่าง · 5 เสื่อ 4 เก้าอี้นวดเท้า">Sample data · 5 mats, 4 foot chairs</span>
+      </div>
+      <ul id="free-list"></ul>
+      <p class="fine" id="free-empty" hidden data-th="วันนี้ปิดรับแล้ว พรุ่งนี้เปิด 10:00 ทักไลน์จองล่วงหน้าได้">We are done for today. We open at 10:00 tomorrow; book ahead on LINE.</p>
+      <p class="fine" data-th="แตะเวลาเพื่อเปิดไลน์พร้อมข้อความ ร้านยืนยันให้ ไม่จองก็เดินเข้ามาได้ถ้ามีที่ว่าง">Tap a time to open LINE with the message ready; we confirm it. No booking needed if a mat is free.</p>
+    </section>
+
+    <!-- FIRST TIME AT A THAI MASSAGE: the top doubts of a first-time tourist, answered in order -->
+    <section id="first" class="first" aria-labelledby="h-first">
+      <figure><img src="img/tea.jpg" alt="A glass cup of herbal tea on a woven mat beside fresh leaves" data-th-alt="ชาสมุนไพรในถ้วยแก้ว บนเสื่อสาน ข้างใบไม้สด" loading="lazy" width="960" height="660"></figure>
+      <div>
+        <h2 id="h-first" data-th="นวดไทยครั้งแรก? 5 ขั้นตอน">First Thai massage? Five steps</h2>
+        <ol class="steps">
+          <li><div><strong data-th="ถอดรองเท้าที่ประตู">Leave your shoes at the door</strong><span data-th="เราล้างเท้าให้ด้วยน้ำอุ่นก่อนเริ่ม">We wash your feet in warm water before we start.</span></div></li>
+          <li><div><strong data-th="เปลี่ยนเป็นชุดผ้าฝ้ายของเรา">Change into our cotton clothes</strong><span data-th="นวดไทยใส่ชุดตลอด นวดน้ำมันมีผ้าขนหนูคลุม มีห้องเปลี่ยนชุดและตู้ล็อกเกอร์">Thai massage is done fully dressed. For oil massage you are covered with a towel. Changing room and lockers.</span></div></li>
+          <li><div><strong data-th="บอกได้ว่าเบาหรือแรง ตอนไหนก็ได้">Say soft or strong, any time</strong><span data-th="มีอาการเจ็บหรือตั้งครรภ์ บอกก่อนเริ่ม">Tell us about injuries or pregnancy before we start.</span> <span class="say" lang="th">เบา ๆ (bao bao) · แรง ๆ (raeng raeng)</span></div></li>
+          <li><div><strong data-th="นอนพัก แล้วรับชาตะไคร้">Rest, then a cup of lemongrass tea</strong><span data-th="ไม่ต้องรีบ ดื่มน้ำเยอะ ๆ ในวันนั้น">No rush. Drink plenty of water that day.</span></div></li>
+          <li><div><strong data-th="จ่ายที่เคาน์เตอร์ ทิปตามสมัครใจ">Pay at the desk, tip if you like</strong><span data-th="เงินสด QR หรือบัตร ทิปไม่บังคับ ถ้าให้ ส่วนใหญ่ 50–100 บาทให้หมอนวดโดยตรง">Cash, Thai QR or card. Tipping is up to you; most guests give 50–100 baht to the therapist.</span></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- PRICES, grouped like the shop's wall -->
+    <section id="prices" class="prices" aria-labelledby="h-prices">
+      <h2 id="h-prices" data-th="ราคา (บาทต่อคน)">Prices (THB per person)</h2>
+      <div class="groups">
+        <div class="group">
+          <h3 data-th="นวดไทย ใส่ชุด">Thai massage, fully dressed</h3>
+          <div class="row"><span class="n"><span data-th="นวดไทย">Thai massage</span><span class="d" data-th="60 / 90 / 120 นาที">60 / 90 / 120 min</span></span><span class="p">300 / 450 / 600</span></div>
+          <div class="row"><span class="n"><span data-th="นวดประคบสมุนไพร">Herbal compress</span><span class="d" data-th="90 นาที นวดไทยกับลูกประคบอุ่น">90 min, Thai massage with warm herb balls</span></span><span class="p">750</span></div>
+          <div class="row"><span class="n"><span data-th="นวดคอ บ่า ไหล่ หลัง">Neck, back and shoulders</span><span class="d" data-th="30 / 60 นาที">30 / 60 min</span></span><span class="p">200 / 350</span></div>
+          <h3 data-th="เท้า">Feet</h3>
+          <div class="row"><span class="n"><span data-th="นวดเท้า แช่เท้าน้ำอุ่น">Foot massage with a warm soak</span><span class="d" data-th="60 นาที บนเก้าอี้เอน">60 min, in a reclining chair</span></span><span class="p">300</span></div>
+          <div class="row"><span class="n"><span data-th="นวดไทยและนวดเท้า">Thai and foot combo</span><span class="d" data-th="120 นาที อย่างละชั่วโมง">120 min, one hour of each</span></span><span class="p">550</span></div>
+        </div>
+        <div class="group">
+          <h3 data-th="น้ำมัน มีผ้าขนหนูคลุม">Oil, covered with a towel</h3>
+          <div class="row"><span class="n"><span data-th="นวดน้ำมัน">Oil massage</span><span class="d" data-th="60 / 90 นาที">60 / 90 min</span></span><span class="p">450 / 650</span></div>
+          <div class="row"><span class="n"><span data-th="นวดน้ำมันอโรมา">Aroma oil massage</span><span class="d" data-th="90 นาที ตะไคร้ มะลิ หรือลาเวนเดอร์">90 min, lemongrass, jasmine or lavender</span></span><span class="p">700</span></div>
+          <h3 data-th="ศีรษะ">Head</h3>
+          <div class="row"><span class="n"><span data-th="นวดศีรษะและหน้า">Head and face</span><span class="d" data-th="30 นาที">30 min</span></span><span class="p">200</span></div>
+          <p class="fine" style="margin-top:16px" data-th="มาสองคนนวดห้องเดียวกันได้ (ห้องคู่มี 1 ห้อง) ราคาเท่ากัน ไม่มีค่าบริการเพิ่ม">Two of you can have the massage side by side (we have one couple room). Same prices, no service charge.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="band" role="group" aria-label="Inside the shop" data-th-label="ในร้าน">
+      <div><img src="img/bamboo.jpg" alt="Bamboo growing against a wooden wall" data-th-alt="กอไผ่ข้างผนังไม้" loading="lazy" width="960" height="636"></div>
+      <div><img src="img/frangipani.jpg" alt="White and yellow frangipani flowers among dark leaves" data-th-alt="ดอกลีลาวดีสีขาวเหลืองท่ามกลางใบไม้" loading="lazy" width="960" height="1705"></div>
+      <div><img src="img/head.jpg" alt="A guest lying on her back while a therapist massages her temples" data-th-alt="ลูกค้านอนหงาย หมอนวดนวดขมับให้" loading="lazy" width="960" height="640" style="object-position: 60% 50%"></div>
+    </div>
+
+    <!-- TELL US BEFORE WE START: a sample guest note, the therapist's plan, and what to do after. Written for this demo. -->
+    <section id="talk" class="talk" aria-labelledby="h-talk">
+      <h2 id="h-talk" data-th="บอกเราก่อนเริ่ม แล้วเราวางแผนให้">Tell us before we start, and we plan it with you</h2>
+      <p data-th="ทุกคนได้คุยกับหมอนวด 2 นาทีก่อนเริ่ม นี่คือตัวอย่างหนึ่งคน">Every guest gets a two-minute talk with the therapist first. Here is one example.</p>
+      <div class="trio">
+        <article class="card">
+          <span class="cap" data-th="1. ข้อความของลูกค้า">1. The guest's note</span>
+          <h3 class="serif" data-th="ส่งมาทางไลน์">Sent on LINE</h3>
+          <p class="bubble" data-th="“เดินขึ้นดอยสุเทพเมื่อวาน น่องตึงมาก นวดไทยครั้งแรก ขอเบา ๆ ก่อน เข่าซ้ายเคยเจ็บ”">“Hiked up Doi Suthep yesterday, calves are very tight. First Thai massage, soft please. My left knee was injured once.”</p>
+        </article>
+        <article class="card">
+          <span class="cap" data-th="2. แผนของหมอนวด">2. The therapist's plan</span>
+          <h3 class="serif" data-th="ป้านวล 90 นาที">Pa Nuan, 90 minutes</h3>
+          <div class="plan">
+            <div><span data-th="การนวด">Massage</span><span data-th="นวดไทย">Thai massage</span></div>
+            <div><span data-th="แรงกด">Pressure</span><span data-th="เบา แล้วถามอีกครั้งตอน 20 นาที">Soft, ask again at 20 min</span></div>
+            <div><span data-th="เน้น">Focus</span><span data-th="น่อง ต้นขา หลังล่าง">Calves, thighs, lower back</span></div>
+            <div><span data-th="เลี่ยง">Avoid</span><span data-th="ไม่กดและไม่ยืดเข่าซ้าย">No pressure or stretch on the left knee</span></div>
+          </div>
+        </article>
+        <article class="card">
+          <span class="cap" data-th="3. หลังนวด">3. After</span>
+          <h3 class="serif" data-th="สิ่งที่บอกลูกค้า">What we tell the guest</h3>
+          <ul>
+            <li data-th="ดื่มน้ำเยอะ ๆ คืนนี้">Drink plenty of water tonight</li>
+            <li data-th="พรุ่งนี้ยังเมื่อยนิดหน่อยได้ เป็นเรื่องปกติ">A little soreness tomorrow is normal</li>
+            <li data-th="ก่อนเดินเขาวันต่อไป นวดเท้า 60 นาทีช่วยได้">Before the next hike, a 60-minute foot massage helps</li>
+          </ul>
+        </article>
+      </div>
+      <p class="fine" style="margin-top:12px" data-th="ข้อความและแผนเป็นตัวอย่างเขียนขึ้นสำหรับเว็บตัวอย่าง">Sample note and plan, written for this demo.</p>
+    </section>
+
+    <!-- FAQ: plain questions and answers (also good for Google) -->
+    <section id="faq" class="faq" aria-labelledby="h-faq">
+      <h2 id="h-faq" data-th="คำถามที่พบบ่อย">Questions guests ask</h2>
+      <details><summary data-th="ต้องจองไหม">Do I need to book?</summary><p data-th="ไม่ต้อง เดินเข้ามาได้ถ้ามีที่ว่าง ช่วง 17:00–21:00 คนเยอะ จองก่อนจะได้ไม่ต้องรอ มากัน 3 คนขึ้นไปจองล่วงหน้าดีที่สุด">No. Walk in when a mat is free. 17:00–21:00 is busy, so book then to avoid waiting. Groups of 3 or more: please book ahead.</p></details>
+      <details><summary data-th="นวดไทยเจ็บไหม">Does Thai massage hurt?</summary><p data-th="ไม่ควรเจ็บ อาจรู้สึกตึงตอนยืด บอก “เบา” ได้ตลอด หมอนวดจะเบาลงทันที">It should not. Stretches can feel tight. Say “soft” at any time and the therapist eases off straight away.</p></details>
+      <details><summary data-th="ต้องใส่ชุดอะไร">What should I wear?</summary><p data-th="อะไรก็ได้ เรามีชุดผ้าฝ้ายหลวม ๆ ให้เปลี่ยน ของมีค่าเก็บในล็อกเกอร์ได้">Anything. We give you loose cotton clothes to change into, and a locker for your things.</p></details>
+      <details><summary data-th="มาสองคนนวดพร้อมกันได้ไหม">Can two of us be together?</summary><p data-th="ได้ เรามีห้องคู่ 1 ห้อง และนวดเท้าเรียงกันได้ 4 ที่ ห้องคู่ควรจองล่วงหน้า">Yes. We have one couple room, and four foot chairs side by side. Book the couple room ahead.</p></details>
+      <details><summary data-th="ขอหมอนวดผู้หญิงได้ไหม">Can I ask for a female therapist?</summary><p data-th="ได้ หมอนวด 6 ใน 7 คนเป็นผู้หญิง เขียนในข้อความไลน์ได้เลย">Yes. Six of our seven therapists are women. Just say so in your LINE message.</p></details>
+      <details><summary data-th="ตั้งครรภ์นวดได้ไหม">I am pregnant. Can I have a massage?</summary><p data-th="บอกเราก่อน เราทำนวดเท้าและคอบ่าไหล่แบบเบาได้หลังตั้งครรภ์ 3 เดือน ไม่ทำนวดไทยเต็มตัวและประคบร้อน">Please tell us first. After the first three months we offer gentle foot and neck-and-shoulder massage. No full Thai massage or hot compress.</p></details>
+      <details><summary data-th="จ่ายบัตรได้ไหม ต้องให้ทิปไหม">Can I pay by card? Should I tip?</summary><p data-th="จ่ายได้ทั้งเงินสด QR และบัตร ไม่มีค่าธรรมเนียมเพิ่ม ทิปตามสมัครใจ ส่วนใหญ่ 50–100 บาท">Cash, Thai QR or card, no extra fee. Tipping is up to you; most guests give 50–100 baht.</p></details>
+      <details><summary data-th="เด็กนวดได้ไหม">Do you massage children?</summary><p data-th="เด็กอายุ 12 ปีขึ้นไป นวดเท้าหรือนวดไทยแบบเบาได้ โดยมีผู้ใหญ่อยู่ในห้อง">From 12 years old, foot massage or gentle Thai massage, with a parent in the room.</p></details>
+    </section>
+
+    <!-- VISIT -->
+    <section id="visit" class="visit" aria-labelledby="h-visit">
+      <div>
+        <h2 id="h-visit" data-th="มาที่ร้าน">Find us</h2>
+        <p data-th="ถนนราชดำเนิน ซอย 5 เมืองเก่า เชียงใหม่ เดินจากประตูท่าแพไปทางตะวันตก 5 นาที เรือนไม้สักหลังที่มีกอไผ่หน้าบ้าน">Ratchadamnoen Soi 5, Old Town, Chiang Mai. 5 minutes' walk west from Tha Phae Gate: the teak house with bamboo out front.</p>
+        <p class="driver"><b data-th="ที่อยู่สำหรับคนขับ">Show the driver</b><span lang="th">ร้านนวดเรือนสบาย ถนนราชดำเนิน ซอย 5</span></p>
+        <div class="btns">
+          <a class="btn line" href="https://line.me/R/ti/p/%40318qcicc" data-th="แอดไลน์ร้าน">Add us on LINE</a>
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=18.7878,98.9905" data-th="เปิดใน Google Maps">Open in Google Maps</a>
+        </div>
+        <h3 data-th="เวลาเปิด">Opening hours</h3>
+        <div id="hours"><div class="hours-row"><span>Every day</span><span>10:00–22:00</span></div></div>
+      </div>
+      <div class="map">
+        <iframe title="Map to Ruen Sabai Thai Massage" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          src="https://maps.google.com/maps?q=18.7878,98.9905&amp;z=17&amp;hl=en&amp;output=embed"></iframe>
+      </div>
+    </section>
+
+    <!-- WHAT THIS VERSION INCLUDES (demo only, delete for a real client) -->
+    <section id="package" class="package">
+      <h2><span data-th="เว็บร้านนวด แพ็กเกจ Custom">Massage shop site, Custom plan</span> <span class="price-tag nb">฿3,900</span></h2>
+      <p data-th="โครงหน้าที่ออกแบบเพื่อร้านคุณ พร้อมข้อความอังกฤษและไทยที่เราเขียนให้ เราส่งภาพร่างให้ดูก่อน แล้วค่อยสร้าง">A layout drawn for your shop, with English and Thai copy written for you. We show a mockup first, then build.</p>
+      <table class="compare">
+        <thead><tr><th scope="col"></th><th scope="col">Brand ฿2,500</th><th scope="col">Custom ฿3,900</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-th="หน้าตา">Layout</th><td data-th="แบบของเรา ใส่สีของร้าน">Our template in your colours</td><td data-th="ออกแบบให้ร้านคุณโดยเฉพาะ">Drawn for your shop</td></tr>
+          <tr><th scope="row" data-th="ข้อความ">Copy</th><td data-th="ร้านส่งมา เราจัดวาง">You send it, we place it</td><td data-th="เราเขียนให้ ทั้งอังกฤษและไทย">We write it, English and Thai</td></tr>
+          <tr><th scope="row" data-th="ช่วยลูกค้าเลือก">Helps guests choose</th><td data-th="ไม่มี">No</td><td data-th="“เมื่อยตรงไหน” แนะนำการนวด ขั้นตอนครั้งแรก คำถามที่พบบ่อย">“Where does it ache?”, first-timer steps, FAQ</td></tr>
+          <tr><th scope="row" data-th="เวลาว่าง">Free times</th><td data-th="ไม่มี">Not shown</td><td data-th="แถบเวลาว่างวันนี้ ร้านอัปเดตในตาราง">Today's strip, from a sheet you update</td></tr>
+          <tr><th scope="row" data-th="โดเมน">Domain</th><td data-th="ร้านจ่ายเอง (ประมาณ 400–600 บาทต่อปี)">You pay (about ฿400–600 a year)</td><td data-th="รวมปีแรก">First year included</td></tr>
+          <tr><th scope="row" data-th="ขั้นตอน">Process</th><td data-th="สร้างแล้วแก้ไข">Build, then revisions</td><td data-th="โจทย์ ภาพร่าง อนุมัติ แล้วจึงสร้าง">Brief, mockup, approval, then build</td></tr>
+        </tbody>
+      </table>
+      <div class="package-grid">
+        <div>
+          <h3 data-th="ได้อะไรบ้าง">What you get</h3>
+          <ul>
+            <li data-th="โครงหน้าที่ออกแบบให้ร้าน ใช้ดีบนมือถือก่อน">A layout drawn for your shop, phone first</li>
+            <li data-th="ข้อความอังกฤษและไทยที่เราเขียนให้ (เพิ่มจีนหรือภาษาอื่นได้ ถามราคาในแชท)">English and Thai copy written for you (Chinese or another language: ask for a quote)</li>
+            <li data-th="“เมื่อยตรงไหน” ขั้นตอนนวดครั้งแรก ราคาแยกกลุ่ม คำถามที่พบบ่อย">“Where does it ache?”, first-timer steps, grouped prices, FAQ</li>
+            <li data-th="เวลาว่างวันนี้ แตะแล้วจองทางไลน์">Today's free times, tap to book on LINE</li>
+            <li data-th="ภาพร่างให้ร้านอนุมัติก่อนสร้าง">A mockup you approve before we build</li>
+          </ul>
+        </div>
+        <div>
+          <h3 data-th="ร้านส่งให้">You send us</h3>
+          <ul>
+            <li data-th="โลโก้ รูปร้าน ห้องนวด และหมอนวด">Logo, photos of the shop, rooms and therapists</li>
+            <li data-th="การนวด ราคา เวลา กติกา (ตั้งครรภ์ เด็ก ห้องคู่)">Massages, prices, times, rules (pregnancy, children, couple room)</li>
+            <li data-th="คุยสั้น ๆ เรื่องร้าน เพื่อเขียนข้อความ">A short chat about your shop, for the copy</li>
+          </ul>
+        </div>
+      </div>
+      <p class="small" data-th="หน้านี้จองผ่านแชทไลน์ ร้านยังยืนยันเวลาเอง ถ้าอยากให้หน้าเว็บให้เลือกเฉพาะเวลาที่ว่างจริง จองคู่ได้ และเก็บตารางเสื่อกับหมอนวดให้ ดูแบบ Advanced ระยะเวลาส่งงานตามขอบเขต ระบุในใบเสนอราคา แก้ได้ไม่จำกัดภายในขอบเขตงาน 30 วันหลังส่งมอบแก้บั๊กฟรี เว็บเป็นของร้าน ไม่มีค่ารายเดือน">This page books by LINE chat: you still confirm each time by hand. A page that only offers times that are really free, handles couples, and keeps the mats and therapists' day for you is the Advanced plan. Delivery time depends on scope and is in the quote. Unlimited revisions within the brief, 30 days of free bug fixes. You own the site, no monthly fee.</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <svg aria-hidden="true"><use href="#mark"/></svg>
+    <div data-th="เรือนสบาย นวดแผนไทย ถนนราชดำเนิน ซอย 5 เมืองเก่า เชียงใหม่">Ruen Sabai Thai Massage · Ratchadamnoen Soi 5, Old Town, Chiang Mai</div>
+    <div class="credits"><span data-th="เว็บตัวอย่าง ร้าน ชื่อ เรื่องราว ข้อความลูกค้า เวลาว่าง และกติกาแต่งขึ้น ลิงก์ LINE เป็นบัญชีทดสอบ แผนที่ชี้ย่านเมืองเก่า ไม่ใช่ร้านจริง รูปทุกรูป CC0 (สาธารณสมบัติ) ปรับขนาดเท่านั้น">Sample site. The shop, names, story, guest note, free times and rules are made up. The LINE link is a test account and the map shows the Old Town, not a real shop. Photos: all CC0 (public domain), resized only.</span>
+      <ul class="credit-list">
+        <li><span data-th="ภาพนวด (บนสุด รูปตอนแชร์ลิงก์ ศีรษะ)">Massage photos (top, link preview, head)</span>: <a href="https://stocksnap.io/photo/woman-massage-VH22RVC5UT">Authentic Stock</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+        <li><span data-th="ชาสมุนไพร">Herbal tea</span>: <a href="https://stocksnap.io/photo/tea-herbaltea-UASWOBMBJ0">Marina Pershina</a>, CC0</li>
+        <li><span data-th="กอไผ่">Bamboo</span>: <a href="https://stocksnap.io/photo/wood-bamboo-FE8CC21C13">Jay Mantri</a>, CC0</li>
+        <li><span data-th="ดอกลีลาวดี">Frangipani</span>: <a href="https://wordpress.org/photos/photo/6336a05f4d/">Faisal Ahammad</a>, CC0</li>
+        <li><a href="img/CREDITS.md" data-th="รายการเต็มพร้อมลิงก์ทุกรูป">Full list with every source link</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- Phone only: always-visible buttons at the bottom -->
+  <nav class="dock" aria-label="Quick buttons" data-th-label="ปุ่มลัด">
+    <a href="#prices" data-th="ราคา">Prices</a>
+    <a href="#free" data-th="เวลาว่าง">Free times</a>
+    <a class="line" href="https://line.me/R/ti/p/%40318qcicc" data-th="จองทางไลน์">Book on LINE</a>
+  </nav>
+
+  <script src="hours.js"></script>
+  <script src="lang.js"></script>
+  <script src="custom.js"></script>
+</body>
+</html>
