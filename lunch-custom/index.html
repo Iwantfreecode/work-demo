@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ครัวมะลิ | ข้าวกล่องส่งออฟฟิศ เมนูเปลี่ยนทุกวัน บางซื่อ</title>
+  <meta name="description" content="Krua Mali: lunch boxes for offices in Bang Sue, Bangkok, with a menu that changes every weekday. ข้าวกล่องเมนูเปลี่ยนทุกวัน สั่งล่วงหน้า">
+  <meta property="og:site_name" content="Krua Mali · ครัวมะลิ">
+  <meta property="og:title" content="Krua Mali · ครัวมะลิ">
+  <meta property="og:description" content="ข้าวกล่องเมนูเปลี่ยนทุกวัน · A different lunch box every weekday">
+  <meta property="og:image" content="https://iwantfreecode.github.io/work-demo/lunch-custom/img/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Krua Mali">
+  <meta property="og:url" content="https://iwantfreecode.github.io/work-demo/lunch-custom/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#1F5A43">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='24' fill='%231F5A43'/%3E%3Ccircle cx='24' cy='24' r='9' fill='%23F2B632'/%3E%3C/svg%3E">
+  <!-- Mitr: rounded Thai display font. IBM Plex Sans Thai: plain Thai + Latin body text. Both free on Google Fonts. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Corner, shadow and motion tokens shared by the whole ladder -->
+  <link rel="stylesheet" href="tokens.css">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=Mitr:wght@400&display=swap" rel="stylesheet">
+  <style>
+    /* CUSTOM PLAN. A layout drawn for this shop: the menu changes every weekday, so the page is a week board, then shows how a team lunch plan is agreed.
+       Same brand family as lunch-brand (leaf green, marigold, Mitr), different page structure. */
+    :root {
+      --wall:   #F6F9F2;
+      --leaf:  #1F5A43;
+      --leaf-deep: #123B2B;
+      --marigold: #F2B632;
+      --marigold-soft: #F6D277;
+      --ink:    #16261D;
+      --muted:  #4C6055;
+      --paper:  #FFFFFF;
+      --line-green: #06C755;
+      --hair: rgb(31 90 67 / .16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+    body { font-family: "IBM Plex Sans Thai", sans-serif; background: var(--wall); color: var(--ink); line-height: 1.65; font-size: 17px; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; background: #e3e9dc; }
+    a { color: inherit; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding-inline: 16px; }
+    @media (min-width: 760px) { .wrap { padding-inline: 32px; } }
+    .nb { white-space: nowrap; }
+    h1, h2, h3, .serif { font-family: "Mitr", sans-serif; font-weight: 400; line-height: 1.3; }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
+    [id] { scroll-margin-top: 112px; }
+    .tone { position: relative; overflow: hidden; }
+    .tone::after { content: ""; position: absolute; inset: 0; background: var(--leaf); mix-blend-mode: soft-light; opacity: .07; pointer-events: none; }
+
+    /* demo strip (demo only) */
+    .demo-strip { background: var(--ink); color: var(--paper); font-size: 14px; }
+    .demo-strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; padding-block: 4px; }
+    .mode { display: flex; align-items: center; gap: 4px; }
+    .mode a, .mode button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font: inherit; font-weight: 600; color: var(--marigold-soft); text-decoration: none; background: none; border: 0; cursor: pointer; border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; }
+    .mode a[aria-current="page"] { background: var(--paper); color: var(--ink); }
+
+    /* top bar: wordmark, occasion chips that follow the page, language, LINE */
+    .top { position: sticky; top: 0; z-index: 10; background: rgb(246 249 242 / .92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--hair); }
+    .top .wrap { display: flex; align-items: center; gap: 12px; min-height: 60px; }
+    .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; margin-right: auto; }
+    .brand svg { width: 32px; height: 32px; color: var(--leaf); }
+    .brand b { font-family: "Mitr", sans-serif; font-weight: 400; font-size: 1.25rem; color: var(--leaf); }
+    .brand b { white-space: nowrap; }
+    @media (max-width: 899px) { .top .cta { display: none; } }
+    .chips { display: none; gap: 4px; }
+    @media (min-width: 900px) { .chips { display: flex; } }
+    .chips a { text-decoration: none; padding: 8px 16px; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; font-size: 15px; border-radius: 999px; transition: background 120ms var(--ease-out), color 120ms var(--ease-out); }
+    .chips a[aria-current="true"] { background: var(--leaf); color: var(--paper); }
+    .lang { display: flex; border: 1.5px solid var(--leaf); border-radius: var(--r-sm); corner-shape: var(--corner); overflow: hidden; }
+    .lang button { font: inherit; font-size: 15px; font-weight: 600; min-width: 48px; min-height: 40px; background: none; color: var(--leaf); border: 0; cursor: pointer; touch-action: manipulation; }
+    .lang button[aria-pressed="true"] { background: var(--leaf); color: var(--paper); }
+    .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 20px; background: var(--line-green); color: var(--ink); font-weight: 600; text-decoration: none; border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; transition: transform var(--press) var(--ease-out); white-space: nowrap; }
+    .cta:active, .btn:active { transform: scale(.97); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 20px; border: 1.5px solid var(--leaf); color: var(--leaf); font-weight: 600; text-decoration: none; border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; transition: transform var(--press) var(--ease-out); }
+    .btn.solid { background: var(--leaf); color: var(--paper); }
+
+    /* hero: headline left, one tall photo right */
+    .hero { display: grid; gap: 32px; padding: 32px 0 64px; align-items: center; }
+    @media (min-width: 900px) { .hero { grid-template-columns: 1.05fr .95fr; gap: 64px; padding: 64px 0 96px; } }
+    .hero h1 { font-size: clamp(2.2rem, 7.5vw, 3.9rem); color: var(--leaf-deep); text-wrap: balance; }
+    .hero p.lead { margin-top: 16px; max-width: 30em; font-size: 1.1rem; }
+    .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .now { margin-top: 16px; font-weight: 600; color: var(--leaf); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+    .now::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+    .hero-photo { aspect-ratio: 4 / 5; border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-float); }
+    .hero-photo img { object-position: 50% 45%; }
+    @media (min-width: 900px) { .hero-photo { aspect-ratio: 4 / 5; max-height: 78svh; } }
+
+    /* occasion chapters: big photo one side, items on hairline rows the other, sides swap */
+    .chapter { display: grid; gap: 24px; padding: 48px 0; border-top: 1px solid var(--hair); align-items: center; }
+    @media (min-width: 900px) { .chapter { grid-template-columns: 7fr 5fr; gap: 64px; padding: 80px 0; } .chapter.flip { grid-template-columns: 5fr 7fr; } .chapter.flip .photos { order: 2; } }
+    .chapter .kicker { font-weight: 600; color: var(--leaf); font-size: 15px; }
+    .chapter h2 { font-size: clamp(1.8rem, 5vw, 2.7rem); color: var(--leaf-deep); margin-top: 4px; }
+    .chapter p.about { margin-top: 12px; max-width: 28em; }
+    .rows { margin-top: 20px; }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; padding: 12px 0; border-top: 1px solid var(--hair); }
+    .row:last-child { border-bottom: 1px solid var(--hair); }
+    .row .nm { font-weight: 600; }
+    .row .lead-days { grid-column: 1; font-size: 14px; color: var(--muted); }
+    .row .pr { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 600; font-size: 1.35rem; color: var(--leaf); font-variant-numeric: tabular-nums; }
+    .row .pr::after { content: " ฿"; font-family: "IBM Plex Sans Thai", sans-serif; font-size: 15px; color: var(--muted); }
+    .row.out .nm, .row.out .pr { opacity: .5; }
+    .row.out .pr { text-decoration: line-through; }
+    .tagx { display: inline-block; margin-left: 8px; padding: 0 8px; font-size: 13px; font-weight: 600; background: var(--marigold); color: var(--ink); border-radius: 6px; vertical-align: 2px; }
+    .photos { display: grid; gap: 12px; }
+    .photos .big { aspect-ratio: 4 / 3; border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
+    .photos.pair { grid-template-columns: 1fr 1fr; }
+    .photos.pair .big { aspect-ratio: 4 / 5; }
+    .photos.pair .big:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+    .photos figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+
+    /* from idea to cake: brief, mockup, final */
+    .path { background: var(--leaf-deep); color: var(--paper); border-radius: var(--r-lg); corner-shape: var(--corner); padding: 40px 20px; margin-top: 16px; }
+    @media (min-width: 760px) { .path { padding: 64px 48px; } }
+    .path h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); }
+    .path .sub { opacity: .9; max-width: 34em; margin-top: 8px; }
+    .steps { display: grid; gap: 16px; margin-top: 32px; }
+    @media (min-width: 900px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 24px; } }
+    .step { background: var(--paper); color: var(--ink); border-radius: var(--r-md); corner-shape: var(--corner); padding: 8px; display: grid; gap: 0; align-content: start; }
+    .step .cap { padding: 12px 12px 8px; }
+    .step .cap b { display: block; font-family: "Mitr", sans-serif; font-weight: 400; font-size: 1.2rem; color: var(--leaf); }
+    .step .cap span { font-size: 15px; color: var(--muted); }
+    .step .body { margin: 0 4px 4px; border-radius: var(--r-md-in); corner-shape: var(--corner); overflow: hidden; }
+    .step { grid-template-rows: auto 1fr; }
+    .step .photo { min-height: 200px; }
+    .step .photo img { position: absolute; inset: 0; }
+    .spec { background: var(--wall); padding: 16px; font-size: 15px; min-height: 100%; }
+    .spec dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+    .spec dt { color: var(--muted); }
+    .spec dd { font-weight: 600; }
+    .spec .stamp { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgb(31 90 67 / .4); font-size: 14px; color: var(--muted); }
+    .path .note { margin-top: 20px; font-size: 15px; opacity: .88; max-width: 40em; }
+
+    /* free days */
+    .days { padding: 80px 0 24px; }
+    .days h2 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); color: var(--leaf-deep); }
+    .days .sample { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--leaf); border: 1.5px solid var(--leaf); padding: 0 8px; border-radius: 6px; }
+    .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 20px; }
+    .day { text-align: center; padding: 8px 0 10px; background: var(--paper); border-radius: var(--r-sm); corner-shape: var(--corner); box-shadow: var(--shadow-raised); font-variant-numeric: tabular-nums; }
+    .day small { display: block; font-size: 12px; color: var(--muted); }
+    .day b { display: block; font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 600; font-weight: 400; font-size: 1.15rem; }
+    .day i { display: block; font-style: normal; font-size: 12px; font-weight: 600; }
+    .day.free i { color: #1E6B3A; }
+    .day.few i { color: #8A5A00; }
+    .day.full, .day.closed { background: transparent; box-shadow: inset 0 0 0 1px var(--hair); color: var(--muted); }
+    .day.full i, .day.closed i { color: var(--muted); font-weight: 400; }
+    .legend { margin-top: 12px; font-size: 14px; color: var(--muted); }
+
+    /* reviews (sample) */
+    .quotes { display: grid; gap: 0; margin-top: 16px; }
+    @media (min-width: 760px) { .quotes { grid-template-columns: repeat(3, 1fr); gap: 32px; } }
+    .quotes figure { padding: 16px 0; border-top: 1px solid var(--hair); }
+    .quotes blockquote { font-family: "Mitr", sans-serif; font-size: 1.15rem; line-height: 1.55; }
+    .quotes figcaption { margin-top: 8px; font-size: 15px; color: var(--muted); }
+    .reviews { padding: 48px 0 24px; }
+    .reviews h2 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); color: var(--leaf-deep); }
+    .reviews .sample { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--leaf); border: 1.5px solid var(--leaf); padding: 0 8px; border-radius: 6px; }
+
+    /* closing: order + pickup */
+    .close { margin-top: 56px; background: var(--paper); border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-raised); padding: 32px 20px; display: grid; gap: 32px; }
+    @media (min-width: 760px) { .close { grid-template-columns: 1fr 1fr; gap: 56px; padding: 48px; } }
+    .close h2 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); color: var(--leaf-deep); }
+    .close h3 { font-size: 1.05rem; margin: 20px 0 8px; font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 600; }
+    .close p + p { margin-top: 8px; }
+    .hours-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgb(0 0 0 / .08); font-variant-numeric: tabular-nums; }
+    .hours-row.today { color: var(--leaf); font-weight: 600; }
+    .btns { display: grid; gap: 8px; margin-top: 16px; }
+
+    /* what this package includes (demo only) */
+    .package { margin: 48px 0 64px; border: 2px dashed rgb(31 90 67 / .5); padding: 24px; background: rgb(255 255 255 / .55); border-radius: var(--r-lg); corner-shape: var(--corner); }
+    .package h2 { color: var(--leaf); font-size: 1.5rem; }
+    .package h3 { font-size: 17px; margin: 0 0 8px; font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 600; }
+    .package .price-tag { color: var(--leaf); }
+    .package-grid { display: grid; gap: 24px; margin-top: 16px; }
+    @media (min-width: 760px) { .package-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
+    .package ul { padding-left: 20px; }
+    .package li + li { margin-top: 4px; }
+    .package .small { font-size: 15px; color: var(--muted); margin-top: 16px; }
+    .compare { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 15px; }
+    .compare th, .compare td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--hair); }
+    .compare thead th { color: var(--leaf); }
+    .compare tbody th { font-weight: 400; color: var(--muted); width: 28%; }
+    .compare td:last-child { font-weight: 600; }
+    .pkg-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+    footer { margin-top: 64px; background: var(--leaf); color: var(--paper); text-align: center; padding: 40px 16px; font-size: 15px; border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
+    footer svg { width: 36px; height: 36px; color: var(--marigold-soft); margin: 0 auto 8px; display: block; }
+    footer .credits { opacity: .9; font-size: 13px; margin-top: 12px; max-width: 46em; margin-inline: auto; }
+    footer .credit-list { list-style: none; margin-top: 4px; }
+    footer .credit-list a { color: inherit; }
+
+    /* phone dock */
+    .dock { display: none; }
+    @media (max-width: 899px) {
+      .dock { display: grid; grid-template-columns: 1fr 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--leaf); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); gap: 8px; box-shadow: var(--shadow-float); border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
+      .dock a { min-height: 48px; display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; font-weight: 600; border: 1.5px solid rgb(255 255 255 / .5); border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; }
+      .dock a.go { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
+      body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+    }
+  
+    /* week board: weekday tabs swap one big featured dish */
+    .week { padding: 8px 0 64px; }
+    .week h2 { font-size: clamp(1.8rem, 5vw, 2.7rem); color: var(--leaf-deep); }
+    .week .about { margin-top: 8px; max-width: 34em; }
+    .tabs { display: flex; gap: 8px; margin-top: 24px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: 1 0 auto; min-width: 64px; min-height: 52px; padding: 4px 16px; font: inherit; font-weight: 600; color: var(--leaf); background: var(--paper); border: 0; cursor: pointer; text-align: center; line-height: 1.2;
+           border-radius: var(--r-sm); corner-shape: var(--corner); box-shadow: inset 0 0 0 1px var(--hair); touch-action: manipulation; transition: transform var(--press) var(--ease-out), background 120ms var(--ease-out), color 120ms var(--ease-out); }
+    .tab small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+    .tab:active { transform: scale(.97); }
+    .tab[aria-selected="true"] { background: var(--leaf); color: var(--paper); box-shadow: none; }
+    .tab[aria-selected="true"] small { color: var(--leaf-soft, #CFE3D6); }
+    .panel { display: grid; gap: 24px; margin-top: 16px; background: var(--paper); border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-raised); padding: 8px; align-items: center; }
+    @media (min-width: 900px) { .panel { grid-template-columns: 7fr 5fr; gap: 48px; } }
+    .panel .shot { aspect-ratio: 4 / 3; border-radius: calc(var(--r-lg-in)); corner-shape: var(--corner); }
+    .panel .txt { padding: 8px 16px 20px; }
+    @media (min-width: 900px) { .panel .txt { padding: 24px 24px 24px 0; } }
+    .panel .when { font-weight: 600; color: var(--leaf); font-size: 15px; }
+    .panel h3 { font-size: clamp(1.6rem, 4vw, 2.2rem); color: var(--leaf-deep); margin-top: 4px; }
+    .panel .desc { margin-top: 8px; max-width: 28em; }
+    .panel .cost { margin-top: 16px; display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
+    .panel .cost b { font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 600; font-weight: 400; font-size: 2rem; color: var(--leaf); }
+    .panel .cost span { color: var(--muted); }
+    .panel .cutoff { margin-top: 12px; padding: 8px 12px; background: var(--wall); border-radius: var(--r-sm); corner-shape: var(--corner); font-size: 15px; box-shadow: inset 4px 0 0 var(--marigold); }
+    .panel .actions { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .always { padding: 24px 0 8px; display: grid; gap: 24px; }
+    @media (min-width: 900px) { .always { grid-template-columns: 5fr 7fr; gap: 64px; } }
+    .always h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); color: var(--leaf-deep); }
+    .strip.two { grid-template-columns: repeat(7, 1fr); }
+</style>
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 48 48">
+      <rect x="5" y="11" width="38" height="28" rx="6" fill="currentColor"/>
+      <g fill="#F6F9F2"><rect x="10" y="16" width="12" height="18" rx="3"/><rect x="26" y="16" width="12" height="7" rx="3"/><rect x="26" y="27" width="12" height="7" rx="3"/></g>
+    </symbol>
+  </svg>
+
+  <!-- DEMO LABEL + LADDER LINKS (delete for a real client) -->
+  <div class="demo-strip">
+    <div class="wrap">
+      <span data-en="Sample: Custom lunch box site ฿3,900">ตัวอย่างเว็บร้านข้าวกล่อง แพ็กเกจ Custom ฿3,900</span>
+      <div class="mode" role="group" aria-label="เลือกแบบ" data-en-label="Pick a version">
+        <a href="../lunch-starter/">Starter ฿1,500</a>
+        <a href="../lunch-brand/">Brand ฿2,500</a>
+        <a href="./" aria-current="page">Custom ฿3,900</a>
+        <a href="../lunch-advanced/">Advanced ฿5,900</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="top">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="Krua Mali"><svg aria-hidden="true"><use href="#mark"/></svg><b>Krua Mali</b></a>
+      <nav class="chips" aria-label="ส่วนของหน้า" data-en-label="Page sections">
+        <a href="#week" data-en="This week">สัปดาห์นี้</a><a href="#always" data-en="Every day">ทุกวัน</a><a href="#process" data-en="Team plan">แผนสำหรับทีม</a><a href="#days" data-en="Boxes left">กล่องที่เหลือ</a><a href="#visit" data-en="Pickup">รับของ</a>
+      </nav>
+      <div class="lang" role="group" aria-label="ภาษา / Language">
+        <button type="button" data-lang="th" aria-pressed="true" lang="th">TH</button>
+        <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+      </div>
+      <a class="cta" href="https://line.me/R/ti/p/%40318qcicc" data-en="Order on LINE">สั่งทางไลน์</a>
+    </div>
+  </div>
+
+  <main class="wrap" id="top">
+
+    <!-- HERO -->
+    <header class="hero">
+      <div>
+        <h1 data-en="A different lunch box every weekday.">ข้าวกล่องเมนูใหม่ทุกวันทำการ</h1>
+        <p class="lead" data-en="Cooked in the morning in Bang Sue, one order at a time. Pick today's box below, or tell us about your team and we plan the whole week with you.">ทำตอนเช้าที่บางซื่อ ทีละออเดอร์ เลือกเมนูของวันด้านล่าง หรือบอกเราว่าทีมคุณมีกี่คน เราวางแผนทั้งสัปดาห์ให้</p>
+        <div class="actions">
+          <a class="cta" href="https://line.me/R/ti/p/%40318qcicc" data-en="Tell us your team on LINE">ทักไลน์บอกเรื่องทีมของคุณ</a>
+          <a class="btn" href="#process" data-en="See the team plan">ดูแผนสำหรับทีม</a>
+        </div>
+        <p class="now" data-now>จันทร์–ศุกร์ 10:00–14:00</p>
+      </div>
+      <figure class="hero-photo tone"><img src="img/hero.jpg" alt="ข้าวกล่องแบ่งช่อง มีข้าวสวย ผลไม้ และกับข้าวหลายอย่าง" data-en-alt="A compartment lunch box with rice, fruit and several side dishes" width="1600" height="1202" fetchpriority="high"></figure>
+    </header>
+
+    <!-- WEEK BOARD: the menu changes each weekday. Tap a day. -->
+    <section id="week" class="week" aria-labelledby="h-week">
+      <h2 id="h-week" data-en="This week's lunch box">กล่องข้าวประจำสัปดาห์นี้</h2>
+      <p class="about" data-en="One main box per weekday. Tap a day to see it. Order by 15:00 the day before." >กล่องหลักวันละอย่าง แตะวันที่ต้องการเพื่อดู สั่งก่อน 15:00 ของวันก่อนหน้า</p>
+      <div class="tabs" role="tablist" id="tabs" aria-label="วันในสัปดาห์" data-en-label="Weekday"></div>
+      <div class="panel" role="tabpanel" id="panel" aria-live="polite">
+        <div class="shot tone"><img id="p-img" src="img/khaomangai.jpg" alt="" width="1600" height="1200"></div>
+        <div class="txt">
+          <p class="when" id="p-when"></p>
+          <h3 id="p-name"></h3>
+          <p class="desc" id="p-desc"></p>
+          <p class="cost"><b id="p-price"></b><span id="p-unit"></span></p>
+          <p class="cutoff" id="p-cut"></p>
+          <div class="actions"><a class="cta" id="p-line" href="https://line.me/R/ti/p/%40318qcicc" data-en="Order this day on LINE">สั่งวันนี้ทางไลน์</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EVERY DAY: items that are always available -->
+    <section id="always" class="always" aria-labelledby="h-always">
+      <div>
+        <p class="kicker" style="font-weight:600;color:var(--leaf);font-size:15px" data-en="Always on the menu">มีทุกวัน</p>
+        <h2 id="h-always" data-en="Add to any box" style="margin-top:4px">เพิ่มกับกล่องไหนก็ได้</h2>
+        <p style="margin-top:12px;max-width:28em" data-en="Soup, fruit and drinks are made every day. Change a dish or leave something out? Tell us in the chat.">ซุป ผลไม้ และน้ำ มีทุกวัน อยากเปลี่ยนเมนูหรือไม่ใส่อะไร บอกในแชท</p>
+      </div>
+      <div class="rows" id="rows-always"></div>
+    </section>
+
+    <!-- FROM YOUR TEAM TO THE PLAN: brief, plan, first delivery -->
+    <section id="process" class="path" aria-labelledby="h-process">
+      <h2 id="h-process" data-en="From your team to a weekly plan">จากทีมของคุณ ถึงแผนข้าวกล่องรายสัปดาห์</h2>
+      <p class="sub" data-en="An office plan is agreed in three steps, so lunch is settled before the first delivery.">แผนสำหรับออฟฟิศตกลงกัน 3 ขั้น เพื่อมื้อเที่ยงเรียบร้อยก่อนส่งวันแรก</p>
+      <div class="steps">
+        <div class="step">
+          <div class="cap"><b data-en="1. Your brief">1. โจทย์ของคุณ</b><span data-en="You tell us in LINE:">คุณบอกเราในไลน์:</span></div>
+          <div class="body spec">
+            <dl>
+              <dt data-en="Team">ทีม</dt><dd data-en="18 people">18 คน</dd>
+              <dt data-en="Days">วัน</dt><dd data-en="Mon to Fri">จันทร์–ศุกร์</dd>
+              <dt data-en="Arrive by">ส่งถึง</dt><dd data-en="11:30, building A, floor 5">11:30 ตึก A ชั้น 5</dd>
+              <dt data-en="Diet">ข้อจำกัด</dt><dd data-en="No pork for 2 people">2 คนไม่ทานหมู</dd>
+              <dt data-en="Budget">งบ</dt><dd data-en="Up to 75 baht a box">ไม่เกิน 75 บาทต่อกล่อง</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="step">
+          <div class="cap"><b data-en="2. Our plan">2. แผนจากเรา</b><span data-en="We send a week to approve:">เราส่งแผน 1 สัปดาห์ให้คุณอนุมัติ:</span></div>
+          <div class="body spec">
+            <dl>
+              <dt data-en="Mon">จ.</dt><dd data-en="Chicken rice, 60">ข้าวมันไก่ 60</dd>
+              <dt data-en="Tue">อ.</dt><dd data-en="Stir-fried chicken on rice, 65">ไก่ผัดผักราดข้าว 65</dd>
+              <dt data-en="Wed">พ.</dt><dd data-en="Prawn fried rice, 75">ข้าวผัดกุ้ง 75</dd>
+              <dt data-en="Thu">พฤ.</dt><dd data-en="Fried egg rice, 55">ข้าวไข่ดาว 55</dd>
+              <dt data-en="Fri">ศ.</dt><dd data-en="Chicken rice, 60">ข้าวมันไก่ 60</dd>
+              <dt data-en="Week">สัปดาห์</dt><dd data-en="18 x 315 = 5,670 baht">18 × 315 = 5,670 บาท</dd>
+            </dl>
+            <p class="stamp" data-en="Reply “OK” and the plan starts next Monday. One round of changes included.">ตอบ “ตกลง” แผนเริ่มวันจันทร์หน้า แก้ได้ 1 รอบ</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="cap"><b data-en="3. The first delivery">3. กล่องแรกที่ส่งถึง</b><span data-en="At 11:30, on the desk:">11:30 ถึงโต๊ะ:</span></div>
+          <div class="body photo tone"><img src="img/box2.jpg" alt="ข้าวกล่องมีข้าว ไก่ทอด ผัก ไข่ต้ม และถ้วยขนม" data-en-alt="A meal box with rice, fried chicken, vegetables, a boiled egg and a cup of dessert" loading="lazy" width="1600" height="884"></div>
+        </div>
+      </div>
+      <p class="note" data-en="Sample brief and plan, written for this demo. The last photo is a stand-in for a real delivery.">ใบโจทย์และแผนเป็นตัวอย่างเขียนขึ้นสำหรับเว็บตัวอย่าง รูปสุดท้ายเป็นรูปแทนกล่องที่ส่งจริง</p>
+    </section>
+
+    <!-- BOXES LEFT (sample data, drawn from today's date) -->
+    <section id="days" class="days" aria-labelledby="h-days">
+      <h2 id="h-days" data-en="Boxes left, next two weeks" >กล่องที่เหลือ 2 สัปดาห์ข้างหน้า</h2>
+      <span class="sample" data-en="Sample availability, made up for this demo">ตัวอย่างจำนวนกล่อง แต่งขึ้นเพื่อสาธิต</span>
+      <div class="strip" id="strip"></div>
+      <p class="legend" data-en="We cook at most 60 boxes a day. A big team order fills a day, so tell us your day early and we confirm it on LINE.">เราทำไม่เกิน 60 กล่องต่อวัน ทีมใหญ่สั่งทีเดียวก็เต็มได้ บอกวันของคุณล่วงหน้า เราจะยืนยันในไลน์</p>
+    </section>
+
+    <!-- REVIEWS (sample text) -->
+    <section id="reviews" class="reviews" aria-labelledby="h-rev">
+      <h2 id="h-rev" data-en="What customers say">เสียงจากลูกค้า</h2>
+      <span class="sample" data-en="Sample reviews, written for this demo">ตัวอย่างรีวิว แต่งขึ้นเพื่อสาธิต</span>
+      <div class="quotes">
+        <figure><blockquote data-en="“She sent a plan for the whole week first, so I could show my boss the cost.”">“ส่งแผนทั้งสัปดาห์มาให้ก่อน เลยเอาไปให้หัวหน้าดูค่าใช้จ่ายได้”</blockquote><figcaption data-en="Sample customer A">ลูกค้าตัวอย่าง A</figcaption></figure>
+        <figure><blockquote data-en="“A new box each day, so nobody in the office complains about repeats.”">“เมนูเปลี่ยนทุกวัน ที่ออฟฟิศเลยไม่มีใครบ่นว่าซ้ำ”</blockquote><figcaption data-en="Sample customer B">ลูกค้าตัวอย่าง B</figcaption></figure>
+        <figure><blockquote data-en="“They remembered the two people who do not eat pork.”">“จำได้ว่าสองคนไม่ทานหมู ไม่ต้องบอกซ้ำ”</blockquote><figcaption data-en="Sample customer C">ลูกค้าตัวอย่าง C</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ORDER + PICKUP -->
+    <section id="visit" class="close" aria-labelledby="h-visit">
+      <div>
+        <h2 id="h-visit" data-en="Ready when you are">พร้อมเมื่อคุณพร้อม</h2>
+        <p data-en="Order by 15:00 for the next working day. 10 boxes or more: 2 days ahead. Pickup at our kitchen door in Bang Sue, and we send the pin once your order is confirmed.">สั่งก่อน 15:00 รับวันทำการถัดไป 10 กล่องขึ้นไปสั่งก่อน 2 วัน รับที่หน้าครัวเรา บางซื่อ ส่งพิกัดให้หลังยืนยันออเดอร์</p>
+        <p data-en="Want it delivered to your office? Book a Grab or LINE MAN rider to our door. You pay the rider directly.">ให้ส่งถึงออฟฟิศ? เรียกไรเดอร์ Grab หรือ LINE MAN มารับที่หน้าครัวเรา ค่าส่งจ่ายกับไรเดอร์เอง</p>
+        <div class="btns">
+          <a class="cta" href="https://line.me/R/ti/p/%40318qcicc" data-en="Order on LINE">สั่งทางไลน์</a>
+          <a class="btn" href="https://lineman.line.me/" data-en="Book a LINE MAN rider">เรียก LINE MAN</a>
+          <a class="btn" href="https://food.grab.com/th/th/" data-en="Book a Grab rider">เรียก Grab</a>
+        </div>
+      </div>
+      <div>
+        <h3 data-en="Pickup hours">เวลารับของ</h3>
+        <div id="hours">
+          <div class="hours-row"><span>จันทร์–ศุกร์</span><span>10:00–14:00</span></div>
+          <div class="hours-row"><span>เสาร์–อาทิตย์</span><span>ปิด</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT THIS PACKAGE INCLUDES (demo only, delete for a real client) -->
+    <section id="package" class="package">
+      <h2><span data-en="Custom plan">แพ็กเกจ Custom</span> <span class="price-tag nb">฿3,900</span></h2>
+      <p data-en="A layout drawn for your shop, with Thai and English copy written for you. We show a mockup first, then build.">โครงหน้าที่ออกแบบเพื่อร้านคุณ พร้อมข้อความไทยและอังกฤษที่เราเขียนให้ เราส่งภาพร่างให้ดูก่อน แล้วค่อยสร้าง</p>
+      <table class="compare">
+        <thead><tr><th scope="col"></th><th scope="col">Brand ฿2,500</th><th scope="col">Custom ฿3,900</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-en="Layout">โครงหน้า</th><td data-en="Our ready layout, your colours">โครงสำเร็จรูปของเรา ใส่สีของร้าน</td><td data-en="Drawn for your shop and how you sell">ออกแบบใหม่ให้เข้ากับร้านและวิธีขายของคุณ</td></tr>
+          <tr><th scope="row" data-en="Copy">ข้อความ</th><td data-en="You write it">ร้านเขียนเอง</td><td data-en="We write the Thai and English">เราเขียนให้ทั้งไทยและอังกฤษ</td></tr>
+          <tr><th scope="row" data-en="Process">ขั้นตอน</th><td data-en="Build, then revisions">สร้างแล้วแก้ไข</td><td data-en="Brief, mockup, approval, then build">โจทย์ ภาพร่าง อนุมัติ แล้วจึงสร้าง</td></tr>
+          <tr><th scope="row" data-en="Domain">โดเมน</th><td data-en="You pay (about ฿400–600 a year)">ร้านจ่ายเอง (ประมาณ 400–600 บาทต่อปี)</td><td data-en="First year included">รวมปีแรก</td></tr>
+          <tr><th scope="row" data-en="Delivery">ส่งงาน</th><td data-en="5–7 days">5–7 วัน</td><td data-en="Depends on scope, stated in the quote">ตามขอบเขตงาน ระบุในใบเสนอราคา</td></tr>
+        </tbody>
+      </table>
+      <div class="pkg-links">
+        <a class="btn" href="../lunch-brand/" data-en="See Brand">ดูแบบ Brand</a>
+        <a class="btn" href="../lunch-advanced/" data-en="See Advanced (pre-order)">ดูแบบ Advanced (สั่งล่วงหน้า)</a>
+      </div>
+      <div class="package-grid">
+        <div>
+          <h3 data-en="What you get">ได้อะไรบ้าง</h3>
+          <ul>
+            <li data-en="A layout made for your shop (this one is a week board, because the menu changes every day)">โครงหน้าที่ทำให้ร้านคุณโดยเฉพาะ (หน้านี้เป็นตารางสัปดาห์ เพราะเมนูเปลี่ยนทุกวัน)</li>
+            <li data-en="Thai and English copy, written by us, with a language switch">ข้อความไทยและอังกฤษที่เราเขียนให้ มีปุ่มสลับภาษา</li>
+            <li data-en="A mockup you approve before we build">ภาพร่างให้คุณอนุมัติก่อนสร้าง</li>
+            <li data-en="Menu and prices, edited in a Google Sheet">เมนู ราคา แก้ใน Google Sheet</li>
+            <li data-en="Your first-year domain included">โดเมนปีแรกรวมในราคา</li>
+          </ul>
+        </div>
+        <div>
+          <h3 data-en="You send us">ร้านส่งให้</h3>
+          <ul>
+            <li data-en="Your story, weekly menu, prices, order cut-off, pickup hours">เรื่องราวร้าน เมนูประจำสัปดาห์ ราคา เวลาตัดรอบสั่ง เวลารับของ</li>
+            <li data-en="10–15 photos of your own lunch boxes">รูปข้าวกล่องของร้านเอง 10–15 รูป</li>
+            <li data-en="Your logo and colours, or we draw from your boxes and stickers">โลโก้และสีของร้าน หรือเราเลือกจากกล่องและสติกเกอร์</li>
+            <li data-en="Your LINE link">ลิงก์ LINE ของร้าน</li>
+          </ul>
+        </div>
+      </div>
+      <p class="small" data-en="This page takes orders by LINE chat. Choosing the day, boxes and cut-off on the page is the Advanced plan. Unlimited revisions within the brief for 30 days. You own the site, no monthly fee.">หน้านี้รับออเดอร์ทางแชทไลน์ ส่วนการเลือกวัน จำนวนกล่อง และเวลาตัดรอบบนหน้าเว็บอยู่ในแพ็กเกจ Advanced แก้ได้ไม่จำกัดภายในขอบเขตงาน 30 วัน เว็บเป็นของร้าน ไม่มีค่ารายเดือน</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <svg aria-hidden="true"><use href="#mark"/></svg>
+    <div data-en="Krua Mali · Bang Sue, Bangkok">ครัวมะลิ บางซื่อ กรุงเทพฯ</div>
+    <div class="credits">
+      <span data-en="Demo website. The shop, name, story, reviews, brief and box counts are made up. The LINE link is a test account. Photos are CC0 (public domain) from the WordPress Photo Directory, resized and lightly toned:">เว็บตัวอย่าง ร้าน ชื่อ เรื่องราว รีวิว ใบโจทย์ และจำนวนกล่องแต่งขึ้น ลิงก์ LINE เป็นบัญชีทดสอบ ทุกรูป CC0 (สาธารณสมบัติ) จาก WordPress Photo Directory ปรับขนาดและโทนสีเล็กน้อย:</span>
+      <ul class="credit-list">
+        <li>Lunch box: <a href="https://wordpress.org/photos/photo/78163ef3f2/">Raju Alam</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+        <li>Chicken rice: <a href="https://wordpress.org/photos/photo/23264a8f1c/">KafleG</a>, CC0</li>
+        <li>Stir-fried chicken on rice, fried egg rice: <a href="https://wordpress.org/photos/photo/67269d9d89/">Faisal Ahammad</a> (<a href="https://wordpress.org/photos/photo/22365b8ced/">egg rice</a>), CC0</li>
+        <li>Fried rice: <a href="https://wordpress.org/photos/photo/60663eeff3/">RL WEB WORK</a>, CC0</li>
+        <li>Compartment box, soup set: <a href="https://wordpress.org/photos/photo/89363f1e1a/">Michelle Frechette</a>, <a href="https://wordpress.org/photos/photo/961655753b/">KafleG</a>, CC0</li>
+        <li>Meal box: <a href="https://wordpress.org/photos/photo/5166a67dde/">Noelia Segura</a>, CC0</li>
+      </ul>
+    </div>
+  </footer>
+
+  <nav class="dock" aria-label="ปุ่มลัด" data-en-label="Quick buttons">
+    <a href="#week" data-en="This week">สัปดาห์นี้</a>
+    <a class="go" href="https://line.me/R/ti/p/%40318qcicc" data-en="Order on LINE">สั่งทางไลน์</a>
+  </nav>
+
+  <script src="hours.js"></script>
+  <script>
+    /* ---------- the weekday menu. Edit here (a real job reads it from a Google Sheet) ---------- */
+    const WEEK = [
+      { d: 1, th: "ข้าวมันไก่", en: "Chicken rice (khao man gai)", price: 60, img: "khaomangai.jpg",
+        dth: "ไก่ลวกนุ่ม ข้าวหุงน้ำซุป น้ำจิ้มสูตรของร้าน และแตงกวา", den: "Soft poached chicken, rice cooked in the broth, our dipping sauce and cucumber.",
+        ath: "ข้าวมันไก่ เนื้อไก่ลวกหั่นบนข้าว มีน้ำจิ้มและแตงกวา", aen: "Chicken rice: sliced poached chicken on rice with dipping sauce and cucumber" },
+      { d: 2, th: "ไก่ผัดผักราดข้าว", en: "Stir-fried chicken and vegetables on rice", price: 65, img: "stirfry.jpg",
+        dth: "ไก่ผัดซอสกับผักสด ราดบนข้าวสวยร้อน มีแตงกวาเคียง", den: "Chicken stir-fried in sauce with fresh vegetables, on hot rice, with cucumber.",
+        ath: "ไก่ผัดผักราดข้าว มีแตงกวาข้างจาน", aen: "Stir-fried chicken and vegetables on rice with cucumber" },
+      { d: 3, th: "ข้าวผัดกุ้ง", en: "Prawn fried rice", price: 75, img: "friedrice.jpg",
+        dth: "ข้าวผัดไฟแรง กุ้งตัวโต ไข่ และผัก มีมะนาวและพริกน้ำปลา", den: "Wok-fried rice with prawns, egg and vegetables, with lime and chilli fish sauce.",
+        ath: "ข้าวผัดกุ้งบนจานขาว", aen: "Prawn fried rice on a white plate" },
+      { d: 4, th: "ข้าวไข่ดาว กับข้าวประจำวัน", en: "Fried egg rice with today's side", price: 55, img: "eggrice.jpg",
+        dth: "ไข่ดาวสุกกำลังดี กับข้าวห่อใบตองประจำวัน (ถามในแชทว่าวันนี้คืออะไร)", den: "A fried egg on rice with the day's wrapped side dish (ask in the chat what it is today).",
+        ath: "ข้าวไข่ดาวในกล่องพลาสติกใส มีกับข้าวห่อใส่ข้างกัน", aen: "Fried egg on rice in a clear plastic box, with a wrapped side dish" },
+      { d: 5, th: "ชุดกับข้าว 3 อย่าง แบ่งช่อง", en: "Three-dish box", price: 85, img: "bkk.jpg",
+        dth: "ข้าวสวย กับข้าวสามอย่างที่เปลี่ยนทุกวันศุกร์ แบ่งช่องไม่ให้ซอสปนกัน", den: "Rice and three side dishes that change every Friday, in compartments so the sauces do not mix.",
+        ath: "ข้าวกล่องแบ่งช่อง มีข้าว เต้าหู้ ปลาย่าง และกับข้าว", aen: "A compartment lunch box with rice, tofu, grilled fish and side dishes" },
+    ];
+    const ALWAYS = [
+      { th: "ชุดซุป ข้าว ผักลวก", en: "Soup, rice and blanched vegetables", price: 70, tag: ["ใหม่", "New"] },
+      { th: "ชุดผลไม้ตามฤดู ถ้วยเล็ก", en: "Seasonal fruit cup", price: 30 },
+      { th: "น้ำดื่ม", en: "Drinking water", price: 10 },
+      { th: "ชุดแกงเขียวหวานไก่", en: "Green curry chicken set", price: 80, out: true },
+    ];
+    const WD_TH = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"], WD_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    const WS_TH = ["อา.", "จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส."], WS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    let lang = "th", day = null;
+    const T = (th, en) => (lang === "en" ? en : th);
+    const $ = (id) => document.getElementById(id);
+    function bangkokToday() {
+      const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+      return Date.UTC(+p.year, +p.month - 1, +p.day);
+    }
+    // First open tab: today if it is a weekday, otherwise Monday
+    const todayDow = new Date(bangkokToday()).getUTCDay();
+    day = todayDow >= 1 && todayDow <= 5 ? todayDow : 1;
+
+    function renderTabs() {
+      const tabs = $("tabs");
+      tabs.replaceChildren(...WEEK.map((w) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "tab"; b.role = "tab"; b.id = "tab-" + w.d; b.dataset.d = w.d;
+        b.setAttribute("aria-selected", String(w.d === day)); b.setAttribute("aria-controls", "panel"); b.tabIndex = w.d === day ? 0 : -1;
+        b.textContent = T(WS_TH[w.d], WS_EN[w.d]);
+        const s = document.createElement("small"); s.textContent = w.price + " ฿"; b.append(s);
+        return b;
+      }));
+    }
+    function renderPanel() {
+      const w = WEEK.find((x) => x.d === day);
+      $("panel").setAttribute("aria-labelledby", "tab-" + day);
+      const img = $("p-img"); img.src = "img/" + w.img; img.alt = T(w.ath, w.aen);
+      $("p-when").textContent = T("วัน" + WD_TH[day], WD_EN[day]);
+      $("p-name").textContent = T(w.th, w.en);
+      $("p-desc").textContent = T(w.dth, w.den);
+      $("p-price").textContent = w.price; $("p-unit").textContent = T("บาทต่อกล่อง", "baht a box");
+      $("p-cut").textContent = T(`สั่งก่อน 15:00 ของวัน${WD_TH[day === 1 ? 0 : day - 1] === "อาทิตย์" ? "ศุกร์" : WD_TH[day - 1]}ก่อนหน้า (10 กล่องขึ้นไปสั่งก่อน 2 วัน)`,
+        `Order by 15:00 the working day before (10 boxes or more: 2 days ahead)`);
+      const msg = T(`สั่งข้าวกล่องวัน${WD_TH[day]}: ${w.th}`, `I would like to order for ${WD_EN[day]}: ${w.en}`);
+      $("p-line").href = "https://line.me/R/oaMessage/%40318qcicc/?" + encodeURIComponent(msg);
+    }
+    function selectDay(d, focus) {
+      day = d; renderTabs(); renderPanel();
+      if (focus) $("tab-" + d).focus();
+    }
+    $("tabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) selectDay(+b.dataset.d, false); });
+    $("tabs").addEventListener("keydown", (e) => {
+      const i = WEEK.findIndex((w) => w.d === day);
+      const n = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? WEEK.length - 1 : null;
+      if (n === null) return;
+      e.preventDefault(); selectDay(WEEK[(n + WEEK.length) % WEEK.length].d, true);
+    });
+
+    function renderAlways() {
+      $("rows-always").replaceChildren(...ALWAYS.map((m) => {
+        const row = document.createElement("div"); row.className = "row" + (m.out ? " out" : "");
+        const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = T(m.th, m.en);
+        const tag = m.out ? T("หมด", "Sold out") : m.tag ? T(m.tag[0], m.tag[1]) : null;
+        if (tag) { const t = document.createElement("span"); t.className = "tagx"; t.textContent = tag; nm.append(t); }
+        const ld = document.createElement("span"); ld.className = "lead-days"; ld.textContent = T("มีทุกวันทำการ", "Every working day");
+        const pr = document.createElement("span"); pr.className = "pr"; pr.textContent = m.price;
+        row.append(nm, ld, pr); return row;
+      }));
+    }
+
+    /* ---------- boxes left: next 14 days from today (Bangkok), made-up availability, 60 boxes a day ---------- */
+    const LEFT = [42, 15, 0, 28, 9, 60, 33, 4, 0, 51];
+    function renderDays() {
+      const start = bangkokToday(), out = [];
+      for (let i = 1; i <= 14; i++) {
+        const d = new Date(start + i * 86400000), w = d.getUTCDay(), dd = d.getUTCDate();
+        const closed = w === 0 || w === 6, left = LEFT[(Math.floor(start / 86400000) + i) % LEFT.length];
+        const cls = closed ? "closed" : left === 0 ? "full" : left < 15 ? "few" : "free";
+        const label = closed ? T("ปิด", "closed") : left === 0 ? T("เต็ม", "full") : T(`เหลือ ${left}`, `${left} left`);
+        const el = document.createElement("div"); el.className = "day " + cls;
+        const s = document.createElement("small"); s.textContent = T(WS_TH[w], WS_EN[w]);
+        const b = document.createElement("b"); b.textContent = dd;
+        const t = document.createElement("i"); t.textContent = label;
+        el.append(s, b, t); out.push(el);
+      }
+      $("strip").replaceChildren(...out);
+    }
+
+    /* ---------- TH / EN switch (Thai in the HTML, English in data-en) ---------- */
+    const TITLE = { th: document.title, en: "Krua Mali | A different lunch box every weekday, Bang Sue" };
+    function setLang(next) {
+      lang = next === "en" ? "en" : "th";
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-en]").forEach((el) => {
+        if (!("th" in el.dataset)) el.dataset.th = el.innerHTML;
+        el.innerHTML = lang === "en" ? el.dataset.en : el.dataset.th;
+      });
+      document.querySelectorAll("[data-en-alt]").forEach((el) => {
+        if (!("thAlt" in el.dataset)) el.dataset.thAlt = el.alt;
+        el.alt = lang === "en" ? el.dataset.enAlt : el.dataset.thAlt;
+      });
+      document.querySelectorAll("[data-en-label]").forEach((el) => {
+        if (!("thLabel" in el.dataset)) el.dataset.thLabel = el.getAttribute("aria-label");
+        el.setAttribute("aria-label", lang === "en" ? el.dataset.enLabel : el.dataset.thLabel);
+      });
+      document.title = TITLE[lang];
+      document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+      renderHours(lang); renderTabs(); renderPanel(); renderAlways(); renderDays();
+      try { localStorage.setItem("lang", lang); } catch (e) {}
+    }
+    document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
+    /* ---------- chips follow the section in view ---------- */
+    const chips = [...document.querySelectorAll(".chips a")];
+    const targets = chips.map((a) => document.querySelector(a.getAttribute("href")));
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) chips.forEach((a, i) => a.setAttribute("aria-current", String(targets[i] === e.target)));
+      }), { rootMargin: "-35% 0px -55% 0px" });
+      targets.forEach((t) => t && io.observe(t));
+    }
+
+    let saved = "th";
+    try { saved = localStorage.getItem("lang") === "en" ? "en" : "th"; } catch (e) {}
+    setLang(saved);
+  </script>
+</body>
+</html>
