@@ -1,0 +1,10 @@
+name_th,name_en,minutes,price,from,tag,available
+ตัดผมชาย,"Men's haircut",40,200,,best,yes
+ตัดผมชาย สระ,"Men's haircut and wash",60,280,,,yes
+ตัดผมเด็ก ไม่เกิน 12 ปี,"Kids' haircut (under 12)",30,150,,,yes
+โกนหนวด แต่งหนวด,"Shave or beard trim",30,150,,,yes
+ตัดผมหญิง สระ ไดร์,"Women's cut, wash and blow-dry",60,450,,,yes
+สระ ไดร์,"Wash and blow-dry",45,250,,,yes
+ทำสีทั้งหัว,"Full colour",150,1500,yes,,yes
+ดัดผม,"Perm",180,1800,yes,new,yes
+ทรีตเมนต์บำรุงผม,"Hair treatment",45,500,,,no
