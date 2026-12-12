@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ปลายนิ้ว เนลสตูดิโอ | ทำเล็บเจล ต่อเล็บ สปามือเท้า ใกล้ BTS สะพานควาย</title>
+
+  <!-- Link preview for LINE / Facebook. og:image must be a full https:// address, 1200x630. -->
+  <meta name="description" content="ร้านทำเล็บเล็กๆ ใกล้ BTS สะพานควาย ทาสีเจล ต่อเล็บ เพ้นท์ลาย สปามือและเท้า จองคิวทางไลน์ ปิดวันอังคาร">
+  <meta property="og:site_name" content="ปลายนิ้ว เนลสตูดิโอ">
+  <meta property="og:title" content="ปลายนิ้ว เนลสตูดิโอ ทำเล็บ ใกล้ BTS สะพานควาย">
+  <meta property="og:description" content="ทาสีเจล ต่อเล็บ เพ้นท์ลาย สปามือเท้า จองคิวทางไลน์">
+  <meta property="og:image" content="https://iwantfreecode.github.io/work-demo/nails-starter/img/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="มุมทำเล็บเท้า เก้าอี้สีน้ำเงินสองตัวกับอ่างแช่เท้า">
+  <meta property="og:url" content="https://iwantfreecode.github.io/work-demo/nails-starter/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="th_TH">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#C4451C">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='24' fill='%23C4451C'/%3E%3Crect x='19' y='8' width='10' height='12' rx='2' fill='%23F3C14B'/%3E%3Crect x='13' y='20' width='22' height='20' rx='6' fill='%23F3C14B'/%3E%3C/svg%3E">
+
+  <!-- Chonburi: Thai display font that looks like a hand-painted shop sign.
+       Sarabun: plain Thai body text. Both free on Google Fonts. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Corner, shadow and motion tokens shared by the whole ladder -->
+  <link rel="stylesheet" href="tokens.css">
+  <link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* NAIL STUDIO STARTER TEMPLATE. Same template colours as the café, bakery, lunch box and salon Starter. These colours are the template's own and stay the same
+       for every Starter client. Client colours are a Brand-plan feature. */
+    :root {
+      --cream: #FBF4E4;   /* warm wall */
+      --chilli:  #C4451C;   /* signboard chilli */
+      --trim: #2E3B2A;   /* dark green trim */
+      --ink:   #1B1A14;
+      --muted: #524C3E;
+      --paper: #FFFFFF;
+      --marigold: #F3C14B;  /* prices and links on dark */
+      --line-green: #06C755;   /* LINE's own button colour. Text on it is dark: white is only 2.3:1 */
+      --line-ink:   #04612A;   /* darker LINE green for small text on light */
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body { font-family: "Sarabun", sans-serif; background: var(--cream); color: var(--ink); line-height: 1.6; font-size: 17px; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; background: #e9e0cc; }
+    a { color: inherit; }
+    .wrap { max-width: 1000px; margin: 0 auto; padding-inline: 16px; }
+    @media (min-width: 760px) { .wrap { padding-inline: 24px; } }
+    .nb { white-space: nowrap; }     /* keeps a Thai phrase from breaking in the middle */
+    h1, h2, .sign-name { font-family: "Chonburi", serif; font-weight: 400; line-height: 1.3; }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    [id] { scroll-margin-top: 64px; }
+
+    /* ---------- 0. Demo label: says which package this page shows ---------- */
+    .demo-strip { background: var(--ink); color: var(--paper); font-size: 14px; }
+    .demo-strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; padding-block: 4px; }
+    .demo-strip .picks { display: flex; flex-wrap: wrap; gap: 0 16px; }
+    .demo-strip a[aria-current="page"] { color: var(--ink); background: var(--paper); padding: 0 12px; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .demo-strip a { color: var(--marigold); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+
+    /* Sticky bar: section links + the one main button (add on LINE) */
+    .bar { background: var(--trim); color: var(--paper); position: sticky; top: 0; z-index: 10; }
+    .bar .wrap { display: flex; justify-content: space-between; align-items: center; height: 56px; gap: 12px; }
+    .bar nav { display: flex; gap: 4px; }
+    .bar nav a { text-decoration: none; padding: 12px 8px; font-size: 16px; }
+    .bar .line { background: var(--line-green); color: var(--ink); text-decoration: none; padding: 8px 16px; border-radius: var(--r-sm); corner-shape: var(--corner); transition: transform var(--press) var(--ease-out); font-weight: 600; white-space: nowrap; }
+
+    /* ---------- 1-2. Hero: signboard, big photo, today's status ---------- */
+    .print { background: var(--paper); padding: 8px 8px 12px; border-radius: var(--r-md); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
+    .print .img { aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--r-md-in); corner-shape: var(--corner); }
+    .print figcaption { font-size: 14px; color: var(--muted); padding: 8px 4px 0; }
+    .sign { background: var(--chilli); color: var(--paper); display: flex; align-items: center; gap: 12px; }
+    .sign svg { width: 44px; height: 44px; flex: none; }
+    .sign-name { font-family: "Chonburi", serif; font-size: 2.4rem; line-height: 1.1; }
+    .sign-sub { font-size: 15px; opacity: .9; }
+    .hero-photo { aspect-ratio: 4 / 3; overflow: hidden; }
+    .rule { margin-top: 16px; max-width: 34em; padding: 12px 16px; background: var(--paper); border-radius: var(--r-sm); corner-shape: var(--corner); box-shadow: inset 4px 0 0 var(--marigold), var(--shadow-raised); font-size: 15px; }
+    .hero h1 { font-size: clamp(1.9rem, 7vw, 2.8rem); color: var(--trim); }
+    .hero-text p { max-width: 34em; margin-top: 8px; }
+    .now {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 16px;
+      font-weight: 600; color: var(--chilli); min-height: 44px;
+    }
+    .now span { display: inline-flex; align-items: center; gap: 8px; }
+    .now span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+    .now.is-open { color: var(--line-ink); }
+    .now a { color: var(--muted); font-weight: 400; display: inline-flex; align-items: center; min-height: 44px; }
+
+    /* Signboard hangs over the bottom of the photo, like a shop front */
+    .hero { display: grid; }
+    .hero-photo { grid-row: 1; aspect-ratio: 4 / 5; max-height: 72svh; width: 100%;
+                  border-radius: 0 0 var(--r-lg) var(--r-lg); corner-shape: var(--corner); }   /* full-bleed: only the bottom is rounded */
+    .hero-photo img { object-position: 50% 40%; }
+    .sign { grid-row: 2; margin: -56px 16px 0; padding: 16px 20px; position: relative; width: fit-content;
+            border-radius: var(--r-lg); corner-shape: var(--corner);
+            box-shadow: inset 0 -6px 0 var(--trim), var(--shadow-float); }
+    .hero-text { grid-row: 3; padding: 24px 16px 8px; }
+    @media (min-width: 760px) {
+      .hero-photo { aspect-ratio: 21 / 9; max-height: 70svh; }
+      .sign { margin: -72px 0 0 max(24px, calc(50% - 476px)); padding: 20px 28px; }
+      .sign-name { font-size: 3.4rem; }
+      .hero-text { width: min(1000px, 100%); margin: 0 auto; padding: 24px 24px 8px; }
+    }
+
+    /* ---------- 3. Wall menu board ---------- */
+    .board { margin: 40px 0 0; background: var(--trim); color: var(--paper); padding: 32px 24px; border-radius: var(--r-lg); corner-shape: var(--corner); }
+    .board h2 { font-size: 1.9rem; text-align: center; }
+    .board .note { text-align: center; opacity: .85; font-size: 15px; margin-bottom: 24px; }
+    .board-grid { display: grid; gap: 0 48px; }
+    @media (min-width: 760px) { .board-grid { grid-template-columns: 1fr 1fr; } }
+    .item { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px dashed rgb(255 255 255 / .3); }
+    .item .name { font-weight: 600; font-size: 1.08rem; }
+    .item .dur { display: block; font-weight: 400; font-size: 14px; opacity: .8; }
+    .item .price { margin-left: auto; font-family: "Chonburi", serif; font-size: 1.3rem; color: var(--marigold); font-variant-numeric: tabular-nums; }
+    .item .price::after { content: " ฿"; font-family: "Sarabun", sans-serif; font-size: 15px; opacity: .8; }
+    .hot { background: var(--chilli); font-size: 13px; font-weight: 600; padding: 0 8px; border-radius: 6px; margin-left: 8px; vertical-align: 2px; }
+
+    /* Work photos pinned under the board like snapshots */
+    .snaps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 24px; }
+    @media (min-width: 760px) { .snaps { grid-template-columns: repeat(4, 1fr); } }
+    .snaps .print .img { aspect-ratio: 4 / 5; }
+    .snaps .print:nth-child(odd)  { transform: rotate(-1.2deg); }
+    .snaps .print:nth-child(even) { transform: rotate(1deg); }
+    .snaps figcaption { color: var(--ink); font-weight: 600; }
+
+    /* ---------- 4. Story ---------- */
+    .story { display: grid; gap: 24px; align-items: center; padding: 64px 0 48px; }
+    @media (min-width: 760px) { .story { grid-template-columns: 1fr 1fr; gap: 48px; } }
+    .story h2 { color: var(--chilli); font-size: 1.8rem; margin-bottom: 8px; }
+    .story p + p { margin-top: 12px; }
+    .story .print .img { aspect-ratio: 4 / 3; }
+
+    /* ---------- 5. Visit: map, buttons, hours ---------- */
+    .visit { background: var(--paper); padding: 32px 24px; border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
+    .visit h2 { color: var(--trim); font-size: 1.7rem; margin-bottom: 8px; }
+    .visit h3 { font-size: 17px; margin: 24px 0 8px; }
+    .visit-grid { display: grid; gap: 32px; }
+    @media (min-width: 760px) { .visit-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
+    .map { aspect-ratio: 4 / 3; margin-top: 16px; background: var(--cream); border: 1px solid rgb(0 0 0 / .08); border-radius: var(--r-md); corner-shape: var(--corner); overflow: hidden; }
+    .map iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .btn {
+      display: flex; align-items: center; justify-content: center; min-height: 48px; text-align: center;
+      text-decoration: none; padding: 8px 12px; border: 1.5px solid var(--trim); color: var(--trim); font-weight: 600;
+      border-radius: var(--r-sm); corner-shape: var(--corner);
+      touch-action: manipulation; transition: transform var(--press) var(--ease-out);
+    }
+    .btn:active, .bar .line:active { transform: scale(0.97); }
+    .btn.line { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
+    .btn.line, .btn.wide { grid-column: 1 / -1; }
+    .hours-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgb(0 0 0 / .08); font-variant-numeric: tabular-nums; }
+    .hours-row.today { color: var(--chilli); font-weight: 600; }
+
+    /* ---------- 6. What this package includes (demo only, removed for a real shop) ---------- */
+    .package { margin: 48px 0 64px; border: 2px dashed rgb(46 59 42 / .5); padding: 24px; background: rgb(255 255 255 / .5); border-radius: var(--r-lg); corner-shape: var(--corner); }
+    .package h2 { color: var(--trim); font-size: 1.5rem; }
+    .package .price-tag { font-family: "Chonburi", serif; color: var(--chilli); }
+    .package-grid { display: grid; gap: 24px; margin-top: 16px; }
+    @media (min-width: 760px) { .package-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
+    .package h3 { font-size: 17px; margin-bottom: 8px; }
+    .package ul { padding-left: 20px; }
+    .package li + li { margin-top: 4px; }
+    .package .small { font-size: 15px; color: var(--muted); margin-top: 16px; }
+
+    footer { background: var(--chilli); color: var(--paper); text-align: center; padding: 32px 16px; font-size: 15px;
+             border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }   /* full-bleed: only the top is rounded */
+    footer .credits { opacity: .85; font-size: 13px; margin-top: 12px; max-width: 46em; margin-inline: auto; }
+    footer .credit-list { list-style: none; margin-top: 4px; }
+    footer .credit-list a { color: inherit; }
+
+    /* ---------- Phone: LINE + map bar fixed at the bottom, in thumb reach ---------- */
+    .dock { display: none; }
+    @media (max-width: 759px) {
+      .bar { display: none; }                    /* the dock below replaces it on phones */
+      .dock {
+        display: grid; grid-template-columns: 1fr 1fr 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+        background: var(--trim); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); gap: 8px;
+        box-shadow: var(--shadow-float); border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner);
+      }
+      .dock a { min-height: 48px; display: flex; align-items: center; justify-content: center; color: #fff;
+                text-decoration: none; font-weight: 600; border: 1.5px solid rgb(255 255 255 / .4); touch-action: manipulation;
+                border-radius: var(--r-sm); corner-shape: var(--corner); transition: transform var(--press) var(--ease-out); }
+      .dock a:active { transform: scale(0.97); }
+      .dock a.line { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
+      body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+    }
+    .item .price small { font-family: "Sarabun", sans-serif; font-size: 14px; opacity: .85; }
+    .item { align-items: center; }
+    .from-note { margin-top: 20px; padding: 12px 16px; background: rgb(255 255 255 / .08); border-radius: var(--r-sm); corner-shape: var(--corner); font-size: 15px; }
+    .from-note strong { color: var(--marigold); }
+  </style>
+</head>
+
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 48 48">
+      <!-- A nail polish bottle -->
+      <g fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round">
+        <rect x="18" y="4" width="12" height="14" rx="2"/>
+        <rect x="10" y="18" width="28" height="26" rx="8"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <!-- DEMO LABEL (delete for a real client) -->
+  <div class="demo-strip">
+    <div class="wrap">
+      <span>ตัวอย่างเว็บร้านทำเล็บ แพ็กเกจ Starter ฿1,500</span>
+      <span class="picks"><a href="./" aria-current="page">Starter ฿1,500</a> <a href="../nails-brand/">Brand ฿2,500</a> <a href="../nails-custom/">Custom ฿3,900</a> <a href="../nails-advanced/">Advanced ฿5,900</a></span>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="wrap">
+      <nav aria-label="ส่วนของหน้า"><a href="#menu">บริการ</a><a href="#story">ร้านเรา</a><a href="#visit">แผนที่ เวลา</a></nav>
+      <a class="line" href="https://line.me/R/ti/p/%40318qcicc">จองคิวทางไลน์</a>
+    </div>
+  </div>
+
+  <!-- HERO: signboard + big photo + today's status -->
+  <header class="hero">
+    <div class="sign">
+      <svg aria-hidden="true"><use href="#mark"/></svg>
+      <div>
+        <div class="sign-name">ปลายนิ้ว</div>
+        <div class="sign-sub">เนลสตูดิโอ ใกล้ BTS สะพานควาย</div>
+      </div>
+    </div>
+    <div class="hero-photo"><img src="img/hero.jpg" alt="มุมทำเล็บเท้า เก้าอี้สีน้ำเงินสองตัวกับอ่างแช่เท้าสีขาว ม่านสีชมพู" width="1600" height="1200" fetchpriority="high"></div>
+    <div class="hero-text">
+      <h1>ทำเล็บกับช่างประจำ <span class="nb">ไม่ต้องรอคิว</span></h1>
+      <p>ร้านทำเล็บเล็กๆ ช่าง 3 คน ใกล้ <span class="nb">BTS สะพานควาย</span> ทาสีเจล ต่อเล็บ เพ้นท์ลาย และสปามือเท้า</p>
+      <p class="rule">ทักไลน์บอกบริการ วัน และเวลาที่สะดวก ส่งรูปลายที่ชอบมาได้เลย ร้านตอบยืนยันคิวและประเมินราคาให้ก่อน</p>
+      <!-- Filled in by hours.js. Without JavaScript it still shows the plain hours. -->
+      <p class="now"><span data-now>ทุกวัน 10:00–20:00 ปิดวันอังคาร</span><a href="#visit">เวลาเปิด</a></p>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- SERVICE BOARD: edit names, times and prices here -->
+    <section id="menu" class="board">
+      <h2>บริการและราคา</h2>
+      <p class="note">ราคาเป็นบาท เวลาโดยประมาณ</p>
+      <div class="board-grid">
+        <div>
+          <div class="item"><span class="name">ทาสีเจลมือ สีพื้น<span class="hot">ขายดี</span><span class="dur">1 ชั่วโมง</span></span><span class="price"><small>เริ่ม </small>350</span></div>
+          <div class="item"><span class="name">ต่อเล็บ PVC พร้อมทาสีเจล<span class="dur">2 ชั่วโมง</span></span><span class="price"><small>เริ่ม </small>800</span></div>
+          <div class="item"><span class="name">ต่อเล็บเจล<span class="dur">2 ชั่วโมงครึ่ง</span></span><span class="price"><small>เริ่ม </small>1,200</span></div>
+          <div class="item"><span class="name">ตัดแต่งเล็บ ดูแลหนัง<span class="dur">30 นาที</span></span><span class="price"><small>เริ่ม </small>200</span></div>
+          <div class="item"><span class="name">เพ้นท์ลาย ติดอะไหล่<span class="dur">ต่อนิ้ว</span></span><span class="price"><small>เริ่ม </small>30</span></div>
+        </div>
+        <div>
+          <div class="item"><span class="name">ทาสีเจลเท้า สีพื้น<span class="dur">1 ชั่วโมง</span></span><span class="price"><small>เริ่ม </small>400</span></div>
+          <div class="item"><span class="name">สปามือ<span class="dur">45 นาที</span></span><span class="price"><small>เริ่ม </small>350</span></div>
+          <div class="item"><span class="name">สปาเท้า<span class="dur">1 ชั่วโมง</span></span><span class="price"><small>เริ่ม </small>450</span></div>
+          <div class="item"><span class="name">ถอดสีเจลเดิม<span class="dur">20 นาที</span></span><span class="price"><small>เริ่ม </small>100</span></div>
+          <div class="item"><span class="name">ถอดเล็บต่อเดิม<span class="dur">30 นาที</span></span><span class="price"><small>เริ่ม </small>200</span></div>
+        </div>
+      </div>
+      <!-- Price note: nail prices move with length, design and nail condition -->
+      <p class="from-note"><strong>ราคาที่เห็นเป็นราคาเริ่มต้น</strong> ราคาจริงขึ้นกับความยาว ลาย และสภาพเล็บ ส่งรูปลายมาทางไลน์ ช่างประเมินราคาให้ก่อน และแจ้งอีกครั้งก่อนเริ่มทำทุกครั้ง</p>
+    </section>
+
+    <div class="snaps">
+      <figure class="print"><div class="img"><img src="img/red.jpg" alt="มือทาเล็บสีแดงเข้ม ชูสองนิ้วหน้าผนังสีครีม" loading="lazy" width="960" height="1200"></div><figcaption>ทาสีเจล</figcaption></figure>
+      <figure class="print"><div class="img"><img src="img/tips.jpg" alt="เล็บยาวปลายขาวแบบเฟรนช์ หน้าใบเฟิร์นสีเขียว" loading="lazy" width="960" height="1200"></div><figcaption>ต่อเล็บ</figcaption></figure>
+      <figure class="print"><div class="img"><img src="img/pressons.jpg" alt="เล็บปลอมทรงอัลมอนด์สิบชิ้น สีนู้ด ชมพู เทาฟ้า มีหัวใจสีทอง" loading="lazy" width="960" height="1200"></div><figcaption>เพ้นท์ลาย</figcaption></figure>
+      <figure class="print"><div class="img"><img src="img/purple.jpg" alt="เล็บสีพลัมเข้ม สวมแหวนและสร้อยข้อมือลูกปัด" loading="lazy" width="960" height="1200"></div><figcaption>สีเข้มขายดี</figcaption></figure>
+    </div>
+
+    <!-- STORY -->
+    <section id="story" class="story">
+      <figure class="print"><div class="img"><img src="img/hand.jpg" alt="มือวางบนผ้าขาว เล็บสั้นธรรมชาติ ตัดแต่งเรียบร้อย" loading="lazy" width="960" height="720"></div></figure>
+      <div>
+        <h2>ร้านเล็ก ใส่ใจเล็บจริง</h2>
+        <p>พี่แนนเปิดร้านในซอยพหลโยธิน 7 มาตั้งแต่ปี 2562 ตอนนี้มีช่าง 3 คน ลูกค้าส่วนใหญ่เป็นคนทำงานแถวอารีย์และสะพานควายที่มาเติมเล็บทุก 3–4 สัปดาห์</p>
+        <p>เราถอดเจลเก่าอย่างเบามือ ไม่ขูดหน้าเล็บ และใช้ตะไบใหม่กับลูกค้าทุกคน จองทางไลน์จะได้<span class="nb">ไม่ต้องนั่งรอ</span></p>
+      </div>
+    </section>
+
+    <!-- VISIT: map, buttons, hours -->
+    <section id="visit" class="visit">
+      <div class="visit-grid">
+        <div>
+          <h2>มาที่ร้าน</h2>
+          <p>ซอยพหลโยธิน 7 พญาไท กรุงเทพฯ เดินจาก <span class="nb">BTS สะพานควาย</span> ทางออก 2 ประมาณ 4 นาที</p>
+          <div class="map">
+            <iframe title="แผนที่ร้านปลายนิ้ว เนลสตูดิโอ" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="https://maps.google.com/maps?q=13.7937,100.5497&amp;z=17&amp;hl=th&amp;output=embed"></iframe>
+          </div>
+        </div>
+        <div>
+          <h3>จองคิวและติดต่อ</h3>
+          <div class="btns">
+            <a class="btn line" href="https://line.me/R/ti/p/%40318qcicc">จองคิวทางไลน์</a>
+            <a class="btn wide" href="https://www.google.com/maps/search/?api=1&amp;query=13.7937,100.5497">เปิดใน Google Maps</a>
+          </div>
+          <h3>เวลาเปิด</h3>
+          <div id="hours">
+            <!-- Shown if JavaScript is off; hours.js replaces it -->
+            <div class="hours-row"><span>พุธ–จันทร์</span><span>10:00–20:00</span></div>
+            <div class="hours-row"><span>อังคาร</span><span>ปิด</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT THIS PACKAGE INCLUDES (demo only, delete for a real client) -->
+    <section id="package" class="package">
+      <h2>แพ็กเกจ Starter <span class="price-tag nb">฿1,500</span></h2>
+      <p>หน้านี้คือสิ่งที่ร้านได้ ใช้แบบเว็บสำเร็จรูปนี้ ใส่ข้อมูลและรูปของร้านเอง ลูกค้าจองคิวโดยทักไลน์ ร้านตอบเอง</p>
+      <div class="package-grid">
+        <div>
+          <h3>ได้อะไรบ้าง</h3>
+          <ul>
+            <li>เว็บ 1 หน้า ภาษาไทย ใช้ดีบนมือถือ</li>
+            <li>บริการพร้อมราคาเริ่มต้นและเวลาที่ใช้ รูปผลงาน</li>
+            <li>บรรทัดบอกลูกค้าว่าราคาจริงขึ้นกับความยาวและลาย</li>
+            <li>เวลาเปิด บอกว่าตอนนี้ร้านเปิดไหม และวันหยุดประจำ</li>
+            <li>แผนที่ร้าน ปุ่มจองคิวทางไลน์ ปุ่มเปิด Google Maps</li>
+            <li>ส่งลิงก์ในไลน์แล้วขึ้นรูปและชื่อร้าน</li>
+          </ul>
+        </div>
+        <div>
+          <h3>ร้านส่งให้</h3>
+          <ul>
+            <li>ชื่อร้าน บริการ ราคา เวลาที่ใช้ เวลาเปิด วันหยุด</li>
+            <li>รูปร้านและรูปผลงานเล็บ 5–10 รูป</li>
+            <li>ลิงก์ LINE ของร้าน และหมุด Google Maps</li>
+          </ul>
+          <p class="small">ส่งงานใน 3–5 วัน แก้ได้ไม่จำกัดภายในขอบเขตงาน 30 วันหลังส่งมอบแก้บั๊กฟรี เว็บเป็นของร้าน ไม่มีค่ารายเดือน
+            ไม่รวมโดเมน (ประมาณ 400–600 บาทต่อปี ร้านจ่ายเอง ช่วยตั้งค่าให้ฟรี) ถ้าอยากให้ลูกค้าเลือกช่าง วัน และเวลาว่างเองบนหน้าเว็บ ดูแบบ Advanced</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    ปลายนิ้ว เนลสตูดิโอ ซอยพหลโยธิน 7 พญาไท กรุงเทพฯ
+    <div class="credits">เว็บตัวอย่าง ร้าน ชื่อ และเรื่องราวแต่งขึ้น ลิงก์ LINE เป็นบัญชีทดสอบ แผนที่ชี้ย่านสะพานควาย ไม่ใช่ร้านจริง
+      รูปไม่ได้ถ่ายที่ร้านในกรุงเทพฯ ปรับขนาดและสีเท่านั้น ทุกรูป <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a> (สาธารณสมบัติ) จาก WordPress Photo Directory
+      <ul class="credit-list">
+        <li>มุมทำเล็บเท้า (บนสุด และรูปตอนแชร์ลิงก์): <a href="https://wordpress.org/photos/photo/27868db7d1/">Alina Kakshapati</a></li>
+        <li>เล็บสีแดง: <a href="https://wordpress.org/photos/photo/85968d22cb/">Alina Kakshapati</a></li>
+        <li>เล็บปลายขาว: <a href="https://wordpress.org/photos/photo/7606a14304/">Manjil Aryal</a></li>
+        <li>เล็บปลอมสิบชิ้น: <a href="https://wordpress.org/photos/photo/6568a5abf0/">jhanvigajjar22</a></li>
+        <li>เล็บสีพลัม: <a href="https://wordpress.org/photos/photo/866a2272ab/">Susmita Kamal</a></li>
+        <li>มือบนผ้าขาว: <a href="https://wordpress.org/photos/photo/63469b4293/">elidev123</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- Phone only: always-visible buttons at the bottom -->
+  <nav class="dock" aria-label="ปุ่มลัด">
+    <a href="#menu">บริการ</a>
+    <a href="https://www.google.com/maps/search/?api=1&amp;query=13.7937,100.5497">แผนที่</a>
+    <a class="line" href="https://line.me/R/ti/p/%40318qcicc">จองคิว</a>
+  </nav>
+
+  <script src="hours.js"></script>
+</body>
+</html>
