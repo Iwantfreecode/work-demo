@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Khwan Nam Coffee | From the first coffee to the temple lights</title>
+
+  <meta name="description" content="A riverside café facing Wat Arun, open from 08:00 to 20:00. Morning coffee before the crowds, air-con in the heat, sunset on the roof, then the temple lights up. 3 minutes from Wat Pho.">
+  <meta property="og:site_name" content="Khwan Nam Coffee">
+  <meta property="og:title" content="Khwan Nam Coffee: a day by the river, facing Wat Arun">
+  <meta property="og:description" content="Morning coffee, afternoon air-con, sunset on the roof. 3 minutes from Wat Pho.">
+  <meta property="og:image" content="https://iwantfreecode.github.io/work-demo/rivercafe-custom/img/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The sun low behind the towers of Wat Arun">
+  <meta property="og:url" content="https://iwantfreecode.github.io/work-demo/rivercafe-custom/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="th_TH">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#F6EFE2">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='14' fill='%23C4521D'/%3E%3Ccircle cx='24' cy='27' r='10' fill='%23FBE3C4'/%3E%3Crect y='27' width='48' height='21' fill='%23C4521D'/%3E%3Cpath d='M8 33h32M13 38h22' stroke='%23FBE3C4' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+
+  <!-- Fahkwang: Thai + Latin display face with a hand-lettered, old-poster feel. Noto Sans Thai: calm body text in both scripts. Both free on Google Fonts. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="tokens.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fahkwang:wght@500;600&family=Noto+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* CUSTOM LAYOUT for a riverside café. The page is one day, from 08:00 to 20:00:
+       the background colour moves from morning cream to sunset orange to night blue as you scroll,
+       and a small sun moves along an arc to show where in the day you are.
+       Colours per part of the day live in [data-phase] below; custom.js sets data-phase on <body>. */
+    :root {
+      --bg: #F6EFE2; --fg: #1D2A2E; --muted: #55605F; --card: #FFFFFF; --accent: #B0471A; --accent-soft: #F3C9A1;
+      --river: #1F4E5A; --hair: rgb(29 42 46 / .14);
+      --line-green: #06C755; --wa-green: #25D366;
+    }
+    body[data-phase="morning"]   { --bg: #F6EFE2; --fg: #1D2A2E; --muted: #55605F; --card: #FFFFFF; --accent: #9A5A10; }
+    body[data-phase="afternoon"] { --bg: #E9F0EC; --fg: #16302F; --muted: #4C5E5B; --card: #FFFFFF; --accent: #1F6A6E; }
+    body[data-phase="sunset"]    { --bg: #F5D1AE; --fg: #3A1608; --muted: #6A3A22; --card: #FFF6EC; --accent: #A63C12; }
+    body[data-phase="night"]     { --bg: #121C33; --fg: #F3E9D8; --muted: #BFC3CF; --card: #1C2A48; --accent: #F2C46B; --hair: rgb(243 233 216 / .18); }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    html, body { overflow-x: clip; }
+    body { font-family: "Noto Sans Thai", sans-serif; font-size: 17px; line-height: 1.65; background: var(--bg); color: var(--fg);
+           transition: background-color 900ms ease, color 900ms ease; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } body, * { transition: none !important; animation: none !important; } }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; background: rgb(0 0 0 / .08); }
+    a { color: inherit; }
+    h1, h2, h3, .display { font-family: "Fahkwang", serif; font-weight: 600; line-height: 1.2; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding-inline: 16px; }
+    @media (min-width: 760px) { .wrap { padding-inline: 32px; } }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    [id] { scroll-margin-top: 72px; }
+    .nb { white-space: nowrap; }
+    .sq { border-radius: var(--r-lg); corner-shape: var(--corner); }
+
+    /* ---------- Demo strip + top bar ---------- */
+    .demo-strip { background: #111; color: #fff; font-size: 14px; }
+    .demo-strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; padding-block: 4px; }
+    .picker { display: flex; flex-wrap: wrap; gap: 4px; }
+    .picker a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; font-weight: 600; color: #F3C9A1; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .picker a[aria-current="page"] { background: #fff; color: #111; }
+    .top { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+           transition: background-color 900ms ease; border-bottom: 1px solid var(--hair); }
+    .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 60px; }
+    .brand { font-family: "Fahkwang", serif; font-weight: 600; font-size: 1.25rem; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+    .brand svg { width: 28px; height: 28px; color: var(--accent); }
+    .top nav { display: none; gap: 4px; }
+    @media (min-width: 900px) { .top nav { display: flex; } }
+    .top nav a { text-decoration: none; padding: 12px 8px; font-size: 15px; }
+    .lang { display: flex; border: 1.5px solid var(--hair); border-radius: var(--r-sm); corner-shape: var(--corner); overflow: hidden; }
+    .lang button { font: inherit; font-size: 14px; font-weight: 600; min-width: 46px; min-height: 40px; background: none; color: inherit; border: 0; cursor: pointer; }
+    .lang button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+    /* ---------- Sun clock: a small arc fixed at the side (bottom-right on phones) ---------- */
+    .clock { position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 25; width: 120px; padding: 8px 10px 6px; text-align: center;
+             background: color-mix(in srgb, var(--card) 92%, transparent); color: var(--fg); box-shadow: var(--shadow-float); font-size: 12px; line-height: 1.3;
+             border-radius: var(--r-md); corner-shape: var(--corner); transition: background-color 900ms ease, opacity 300ms; pointer-events: none; opacity: 0; }
+    .clock.show { opacity: 1; }
+    .clock svg { width: 100%; height: 48px; display: block; overflow: visible; }
+    .clock .arc { stroke: var(--muted); stroke-dasharray: 3 4; fill: none; stroke-width: 1.5; }
+    .clock .ground { stroke: var(--fg); stroke-width: 1.5; }
+    .clock .sun { fill: var(--accent); transition: cx 600ms var(--ease-out), cy 600ms var(--ease-out); }
+    .clock b { display: block; font-size: 14px; font-variant-numeric: tabular-nums; }
+    @media (min-width: 900px) { .clock { bottom: 24px; right: 24px; width: 140px; } }
+    /* Phone: the clock sits small in the top bar, so it never covers text */
+    @media (max-width: 759px) {
+      .clock { top: 10px; bottom: auto; right: 118px; width: auto; z-index: 35;
+               display: flex; align-items: center; gap: 6px; padding: 4px 8px; box-shadow: var(--shadow-raised); }
+      .clock svg { width: 36px; height: 20px; }
+      .brand { font-size: 1.1rem; }
+      .clock b { font-size: 13px; }
+      .clock span { display: none; }
+    }
+
+    /* ---------- Hero ---------- */
+    .hero { padding-block: 40px 24px; display: grid; gap: 24px; }
+    .hero-grid { display: grid; gap: 24px; align-items: center; }
+    .hero-grid > div { display: grid; gap: 20px; }
+    .hero-photo { aspect-ratio: 16 / 10; overflow: hidden; box-shadow: var(--shadow-float); }
+    .hero-photo img { object-position: 50% 45%; }
+    @media (min-width: 900px) { .hero-grid { grid-template-columns: 1.15fr .85fr; gap: 48px; } .hero-photo { aspect-ratio: 4 / 5; } }
+    .hero .kicker { font-size: 15px; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
+    .hero h1 { font-size: clamp(2.2rem, 9vw, 4.6rem); max-width: 12em; text-wrap: balance; }
+    .hero p.lead { max-width: 34em; font-size: 1.1rem; color: var(--muted); }
+    .today-box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--hair); overflow: hidden; max-width: 640px; box-shadow: var(--shadow-raised); }
+    .today-box div { background: var(--card); padding: 12px; }
+    .today-box span { display: block; font-size: 13px; color: var(--muted); }
+    .today-box b { font-family: "Fahkwang", serif; font-size: 1.5rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .hero .cta { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 20px; font-weight: 600; text-decoration: none;
+           border: 1.5px solid currentColor; border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; transition: transform var(--press) var(--ease-out); }
+    .btn:active { transform: scale(.97); }
+    .btn.line { background: var(--line-green); border-color: var(--line-green); color: #111; }
+    .btn.wa { background: var(--wa-green); border-color: var(--wa-green); color: #111; }
+    .btn.solid { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+    .now-line { font-weight: 600; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; }
+    .now-line::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+    .now-line.is-open { color: #1E7A44; }
+    body[data-phase="night"] .now-line.is-open { color: #7EE0A1; }
+
+    /* ---------- The four parts of the day ---------- */
+    .part { padding-block: 72px; display: grid; gap: 24px; align-items: center; }
+    @media (min-width: 900px) { .part { grid-template-columns: 1.15fr 1fr; gap: 56px; } .part.flip > figure { order: 2; } }
+    .part figure { position: relative; }
+    .part .big { aspect-ratio: 4 / 3; overflow: hidden; box-shadow: var(--shadow-float); }
+    .part .small { position: absolute; width: 38%; aspect-ratio: 4 / 5; right: 8px; bottom: -32px; overflow: hidden; border: 6px solid var(--card);
+                   box-shadow: var(--shadow-float); border-radius: var(--r-md); corner-shape: var(--corner); transition: border-color 900ms ease; }
+    .part.flip .small { right: auto; left: 8px; }
+    @media (min-width: 900px) { .part .small { right: -24px; } .part.flip .small { left: -24px; } }
+    .time { font-family: "Fahkwang", serif; font-size: clamp(3rem, 12vw, 5.5rem); line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; opacity: .9; }
+    .part h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin-top: 8px; }
+    .part p { margin-top: 12px; max-width: 32em; }
+    .picks { list-style: none; margin-top: 20px; border-top: 1px solid var(--hair); max-width: 30em; }
+    .picks li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
+    .picks li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+    .picks li small { display: block; font-size: 14px; color: var(--muted); }
+    .part .note { font-size: 15px; color: var(--muted); }
+    .part.sunset .big { aspect-ratio: 16 / 10; }
+    @media (min-width: 900px) { .part.sunset { grid-template-columns: 1fr; } .part.sunset .big { aspect-ratio: 21 / 9; } .part.sunset .text { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; } }
+
+    /* Best seat: the roof drawn from above */
+    .seat { margin-top: 20px; background: var(--card); padding: 16px; box-shadow: var(--shadow-raised); transition: background-color 900ms ease; }
+    .seat svg { width: 100%; height: auto; display: block; }
+    .seat .tip { font-size: 15px; margin-top: 8px; }
+    .seat .tip b { color: var(--accent); }
+
+    /* ---------- Walking map ---------- */
+    .walk { padding-block: 72px; }
+    .walk h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); }
+    .walk > .wrap > p { color: var(--muted); max-width: 34em; margin-top: 8px; }
+    .walk-grid { display: grid; gap: 24px; margin-top: 24px; }
+    @media (min-width: 900px) { .walk-grid { grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: start; } }
+    .mapbox { background: var(--card); padding: 12px; box-shadow: var(--shadow-raised); transition: background-color 900ms ease; }
+    .mapbox svg { width: 100%; height: auto; display: block; }
+    .routes { display: grid; gap: 8px; }
+    .routes button { font: inherit; text-align: left; background: var(--card); color: var(--fg); border: 1.5px solid var(--hair); padding: 12px 16px; cursor: pointer; display: grid; gap: 2px;
+                     border-radius: var(--r-md); corner-shape: var(--corner); transition: border-color 200ms, transform var(--press) var(--ease-out); min-height: 56px; }
+    .routes button:active { transform: scale(.98); }
+    .routes button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+    .routes b { font-size: 1.05rem; }
+    .routes span { font-size: 15px; color: var(--muted); }
+    .driver { margin-top: 16px; padding: 12px 16px; border: 1.5px dashed var(--hair); border-radius: var(--r-md); corner-shape: var(--corner); }
+    .driver b { display: block; font-size: 1.15rem; }
+    #route-path { transition: d 400ms; }
+    .rt { opacity: .0; transition: opacity 300ms; }
+    .rt.on { opacity: 1; }
+
+    /* ---------- FAQ ---------- */
+    .faq { padding-block: 24px 72px; }
+    .faq h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); }
+    .faq-list { margin-top: 16px; max-width: 46em; border-top: 1px solid var(--hair); }
+    .faq details { border-bottom: 1px solid var(--hair); }
+    .faq summary { cursor: pointer; min-height: 56px; display: flex; align-items: center; font-weight: 600; list-style: none; gap: 12px; }
+    .faq summary::after { content: "+"; margin-left: auto; font-size: 1.4rem; color: var(--accent); }
+    .faq details[open] summary::after { content: "–"; }
+    .faq details p { padding: 0 0 16px; color: var(--muted); }
+
+    /* ---------- Visit ---------- */
+    .visit { padding: 32px 24px; background: var(--card); box-shadow: var(--shadow-raised); display: grid; gap: 24px; transition: background-color 900ms ease; }
+    @media (min-width: 900px) { .visit { grid-template-columns: 1fr 1fr; padding: 40px; gap: 48px; } }
+    .visit h2 { font-size: 1.8rem; }
+    .visit .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+    .hours-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--hair); font-variant-numeric: tabular-nums; }
+    .hours-row.today { color: var(--accent); font-weight: 600; }
+
+    /* ---------- Demo only: brief, mockup, final, package (always on the light theme) ---------- */
+    .demo-zone { background: #F6EFE2; color: #1D2A2E; padding: 72px 0 24px; margin-top: 72px; --muted: #55605F; --accent: #B0471A; --hair: rgb(29 42 46 / .14); }
+    .demo-zone h2 { font-size: clamp(1.7rem, 5vw, 2.4rem); }
+    .demo-zone .lead { color: var(--muted); margin-top: 8px; max-width: 34em; }
+    .steps { display: grid; gap: 24px; margin-top: 32px; }
+    @media (min-width: 900px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+    .step { background: #fff; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: var(--shadow-raised); }
+    .step h3 { font-size: 15px; color: var(--accent); font-family: "Noto Sans Thai", sans-serif; }
+    .step blockquote footer { font-size: 13px; color: var(--muted); margin-top: 8px; }
+    .step .out { aspect-ratio: 4 / 3; margin-top: auto; overflow: hidden; border-radius: var(--r-sm); corner-shape: var(--corner); border: 1px solid var(--hair); }
+    .step .out img { object-position: 50% 0; }
+    .wire { background: #fff; padding: 12px; display: grid; gap: 8px; align-content: start; }
+    .wire i { display: block; background: #D9D3CB; border-radius: 4px; }
+    .wire .nav { height: 10px; } .wire .t1 { height: 16px; width: 70%; } .wire .t2 { height: 16px; width: 45%; }
+    .wire .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .wire .row i { height: 24px; }
+    .wire .ph { height: 56px; background: #C9C1B7; } .wire .ln { height: 8px; width: 85%; }
+    .wire-cap { font-size: 13px; color: var(--muted); }
+    .package { margin: 48px 0 72px; padding: 32px 24px; background: #fff; border: 2px dashed rgb(29 42 46 / .4); }
+    @media (min-width: 760px) { .package { padding: 40px; } }
+    .package h2 .tag { color: var(--accent); white-space: nowrap; }
+    .package-grid { display: grid; gap: 24px; margin-top: 16px; }
+    @media (min-width: 900px) { .package-grid { grid-template-columns: 1fr 1fr 1fr; gap: 40px; } }
+    .package h3 { font-size: 17px; margin-bottom: 8px; font-family: "Noto Sans Thai", sans-serif; }
+    .package ul { padding-left: 20px; } .package li + li { margin-top: 4px; }
+
+    footer.site { background: #121C33; color: #E9E2D9; padding: 32px 16px calc(32px + 64px); font-size: 15px; text-align: center; }
+    @media (min-width: 760px) { footer.site { padding-bottom: 32px; } }
+    footer.site .credits { font-size: 13px; opacity: .85; max-width: 52em; margin: 12px auto 0; }
+    footer.site ul { list-style: none; }
+
+    /* ---------- Phone: chat + map bar at the bottom ---------- */
+    .dock { display: none; }
+    @media (max-width: 759px) {
+      .dock { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 40;
+              background: rgb(18 28 51 / .92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); padding: 8px; border-radius: var(--r-lg); corner-shape: var(--corner); }
+      .dock a { min-height: 48px; display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; font-weight: 600; border: 1.5px solid rgb(255 255 255 / .35);
+                border-radius: var(--r-sm); corner-shape: var(--corner); }
+      .dock a.line { background: var(--line-green); border-color: var(--line-green); color: #111; }
+      .dock a.wa { background: var(--wa-green); border-color: var(--wa-green); color: #111; }
+    }
+
+    /* Reveal on scroll (only when motion is fine) */
+    @media (prefers-reduced-motion: no-preference) {
+      [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); }
+      [data-reveal].in { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body data-phase="morning">
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 48 48">
+      <path d="M13 27a11 11 0 0 1 22 0z" fill="currentColor"/>
+      <path d="M6 32h36M12 38h24" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <!-- DEMO LABEL + VERSION PICKER (delete for a real client) -->
+  <div class="demo-strip">
+    <div class="wrap">
+      <span data-th="ตัวอย่างเว็บคาเฟ่ย่านท่องเที่ยว แพ็กเกจ Custom ฿3,900">Sample: tourist café site, Custom plan ฿3,900</span>
+      <div class="picker" role="group" aria-label="Pick a version" data-th-label="เลือกแบบ">
+        <a href="../rivercafe-starter/">Starter ฿1,500</a>
+        <a href="../rivercafe-brand/">Brand ฿2,500</a>
+        <a href="./" aria-current="page">Custom ฿3,900</a>
+        <a href="../rivercafe-advanced/">Advanced ฿5,900</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="top">
+    <div class="wrap">
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Khwan Nam</a>
+      <nav aria-label="Page sections" data-th-label="ส่วนของหน้า">
+        <a href="#morning" data-th="เช้า">Morning</a><a href="#afternoon" data-th="บ่าย">Afternoon</a><a href="#sunset" data-th="พระอาทิตย์ตก">Sunset</a><a href="#night" data-th="ค่ำ">Night</a><a href="#walk" data-th="วิธีมา">Getting here</a>
+      </nav>
+      <div class="lang" role="group" aria-label="Language / ภาษา">
+        <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+        <button type="button" data-lang="th" aria-pressed="false" lang="th">TH</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sun clock: decoration that follows the scroll. Screen readers skip it; the times are in the text. -->
+  <div class="clock" aria-hidden="true">
+    <svg viewBox="0 0 120 52"><path class="arc" d="M8 46 A52 40 0 0 1 112 46"/><line class="ground" x1="2" y1="46" x2="118" y2="46"/><circle class="sun" id="clock-sun" cx="8" cy="46" r="7"/></svg>
+    <b id="clock-time">08:00</b><span id="clock-label">Morning</span>
+  </div>
+
+  <main id="top">
+    <header class="hero wrap">
+     <div class="hero-grid">
+     <div>
+      <p class="kicker" data-th="คาเฟ่ริมเจ้าพระยา ตรงข้ามวัดอรุณ · ท่าเตียน กรุงเทพฯ">Riverside café facing Wat Arun · Tha Tien, Bangkok</p>
+      <h1 data-th="ตั้งแต่กาแฟแก้วแรก จนวัดอรุณเปิดไฟ">From the first coffee to the temple lights</h1>
+      <p class="lead" data-th="เราเปิด 08:00–20:00 ทุกวัน แม่น้ำหน้าร้านเปลี่ยนไปทั้งวัน เลื่อนลงไปดูว่าช่วงไหนเหมาะกับคุณ">We are open 08:00–20:00 every day, and the river in front of us changes all day long. Scroll down to see which part of the day suits you.</p>
+      <div class="today-box sq" aria-live="polite">
+        <div><span data-th="ตอนนี้">Right now</span><b id="t-now">–</b></div>
+        <div><span data-th="พระอาทิตย์ตกวันนี้">Sunset today</span><b id="t-sunset">18:00</b></div>
+        <div><span data-th="มาก่อนเวลานี้ ได้ที่ริมราว">For a rail seat, come by</span><b id="t-come">17:15</b></div>
+      </div>
+      <p class="now-line" data-now>Open every day 08:00–20:00</p>
+      <div class="cta">
+        <a class="btn solid" href="#sunset" data-th="ดูมุมพระอาทิตย์ตก">See the sunset seat</a>
+        <a class="btn line" href="https://line.me/R/ti/p/%40318qcicc" data-th="ทักไลน์">Chat on LINE</a>
+      </div>
+     </div>
+      <figure class="hero-photo sq"><img src="img/hero.jpg" alt="Wat Arun lit up gold at night" data-th-alt="วัดอรุณเปิดไฟสีทองยามค่ำคืน" width="1000" height="1250" fetchpriority="high"></figure>
+     </div>
+    </header>
+
+    <!-- 08:00 MORNING -->
+    <section class="part wrap" id="morning" data-phase="morning">
+      <figure data-reveal>
+        <div class="big sq"><img src="img/morning.jpg" alt="The wide Chao Phraya seen from above on a bright morning, boats and the city behind" data-th-alt="แม่น้ำเจ้าพระยายามเช้ามองจากที่สูง มีเรือและเมืองอยู่ด้านหลัง" width="1400" height="933" loading="lazy"></div>
+        <div class="small"><img src="img/toast.jpg" alt="Avocado toast, fruit and a milky coffee on a wooden table" data-th-alt="ขนมปังอะโวคาโด ผลไม้ และกาแฟใส่นมบนโต๊ะไม้" width="800" height="1000" loading="lazy"></div>
+      </figure>
+      <div class="text" data-reveal>
+        <p class="time">08:00</p>
+        <h2 data-th="ก่อนทัวร์มา">Before the tour groups</h2>
+        <p data-th="วัดโพธิ์เปิด 08:00 คนยังน้อย แดดยังอ่อน เริ่มวันที่นี่ ดาดฟ้ายังเย็น เรือด่วนเริ่มวิ่ง และครัวซองต์เพิ่งออกจากเตา">Wat Pho opens at 08:00 and the crowds come later. Start here while the roof is still cool, the express boats are starting up and the croissants are just out of the oven.</p>
+        <ul class="picks">
+          <li><span data-th="ครัวซองต์เนยสด<small>อบใหม่ทุกเช้า</small>">Butter croissant<small>Baked every morning</small></span><span>85 ฿</span></li>
+          <li><span data-th="ลาเต้ร้อน<small>เมล็ดคั่วที่เชียงราย</small>">Hot latte<small>Beans roasted in Chiang Rai</small></span><span>90 ฿</span></li>
+          <li><span data-th="ขนมปังอะโวคาโด<small>วีแกน</small>">Avocado toast<small>Vegan</small></span><span>180 ฿</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 12:00 AFTERNOON -->
+    <section class="part wrap flip" id="afternoon" data-phase="afternoon">
+      <figure data-reveal>
+        <div class="big sq"><img src="img/afternoon.jpg" alt="An iced coffee with foam on a wooden table in a cool, quiet café" data-th-alt="กาแฟเย็นบนโต๊ะไม้ในร้านที่เย็นและเงียบ" width="1000" height="1250" loading="lazy" style="object-position: 50% 60%"></div>
+        <div class="small"><img src="img/tea.jpg" alt="A tall iced tea with a straw on a table in a garden" data-th-alt="ชาเย็นแก้วสูงบนโต๊ะในสวน" width="800" height="1000" loading="lazy"></div>
+      </figure>
+      <div class="text" data-reveal>
+        <p class="time">12:00</p>
+        <h2 data-th="หลบร้อน">Hide from the heat</h2>
+        <p data-th="เที่ยงถึงบ่ายสามแดดแรงที่สุด ห้องชั้นล่างเปิดแอร์ มีปลั๊กและ Wi‑Fi นั่งพักขาหลังเดินวัด ชาร์จมือถือ แล้วค่อยไปต่อ">From midday to 15:00 the sun is at its strongest. The ground floor has air-con, plugs and Wi‑Fi: rest your feet after the temples, charge your phone, then carry on.</p>
+        <ul class="picks">
+          <li><span data-th="กาแฟมะพร้าวน้ำหอม<small>เอสเปรสโซ่บนน้ำมะพร้าวอ่อน</small>">Coconut iced coffee<small>Espresso over young coconut water</small></span><span>130 ฿</span></li>
+          <li><span data-th="น้ำอัญชันมะนาว<small>ไม่มีคาเฟอีน คนแล้วเปลี่ยนสี</small>">Butterfly pea lemonade<small>No caffeine, changes colour when you stir</small></span><span>100 ฿</span></li>
+          <li><span data-th="ข้าวเหนียวมะม่วง<small>วีแกน</small>">Mango sticky rice<small>Vegan</small></span><span>150 ฿</span></li>
+        </ul>
+        <p class="note" data-th="ไม่หวานมากใช่ไหม บอก “หวานน้อย” ได้ทุกแก้ว">Too sweet? Say "wan noi" (less sweet) with any drink.</p>
+      </div>
+    </section>
+
+    <!-- SUNSET -->
+    <section class="part wrap sunset" id="sunset" data-phase="sunset">
+      <figure data-reveal>
+        <div class="big sq"><img src="img/sunset.jpg" alt="The sun low and bright behind the towers of Wat Arun" data-th-alt="ดวงอาทิตย์ต่ำอยู่หลังพระปรางค์วัดอรุณ" width="1600" height="920" loading="lazy" style="object-position: 50% 45%"></div>
+      </figure>
+      <div class="text" data-reveal>
+        <div>
+          <p class="time" id="sunset-time">17:50</p>
+          <h2 data-th="ดาดฟ้ากลายเป็นสีส้ม">The roof turns orange</h2>
+          <p data-th="วัดอรุณอยู่ฝั่งตะวันตกของแม่น้ำ พระอาทิตย์จึงตกหลังพระปรางค์พอดี จากดาดฟ้าเราเห็นแบบเต็ม ๆ มาก่อนพระอาทิตย์ตกราว 40 นาที เพื่อได้โต๊ะริมราว">Wat Arun stands on the west bank, so the sun goes down right behind its towers. Our roof sees all of it. Come about 40 minutes before sunset for a table at the rail.</p>
+          <ul class="picks">
+            <li><span data-th="เอสเปรสโซ่โทนิคมะนาว<small>เย็น ไม่หวาน</small>">Espresso tonic with lime<small>Cold and not sweet</small></span><span>120 ฿</span></li>
+            <li><span data-th="ชาไทยเย็น<small>แก้วสีส้ม เข้ากับท้องฟ้า</small>">Iced Thai tea<small>The orange one, matches the sky</small></span><span>90 ฿</span></li>
+          </ul>
+        </div>
+        <div class="seat sq">
+          <!-- The roof from above: river at the top, rail tables along it -->
+          <svg viewBox="0 0 320 190" role="img" aria-labelledby="seat-t" data-th-label="ผังดาดฟ้า">
+            <title id="seat-t">Roof plan: river and Wat Arun at the top, 8 rail tables along the edge, more tables behind</title>
+            <rect x="0" y="0" width="320" height="44" fill="#1F4E5A" opacity=".85"/>
+            <text x="12" y="27" fill="#fff" font-size="12" font-family="Noto Sans Thai, sans-serif" data-svg-th="แม่น้ำ · วัดอรุณฝั่งตรงข้าม ↑">River · Wat Arun across ↑</text>
+            <circle cx="280" cy="20" r="10" fill="#F2B46B"/>
+            <rect x="8" y="52" width="304" height="4" rx="2" fill="currentColor" opacity=".6"/>
+            <g fill="#B0471A">
+              <rect x="16" y="64" width="28" height="18" rx="5"/><rect x="54" y="64" width="28" height="18" rx="5"/><rect x="92" y="64" width="28" height="18" rx="5"/><rect x="130" y="64" width="28" height="18" rx="5"/>
+              <rect x="168" y="64" width="28" height="18" rx="5"/><rect x="206" y="64" width="28" height="18" rx="5"/><rect x="244" y="64" width="28" height="18" rx="5"/><rect x="282" y="64" width="28" height="18" rx="5"/>
+            </g>
+            <g fill="currentColor" opacity=".35">
+              <circle cx="40" cy="118" r="13"/><circle cx="100" cy="118" r="13"/><circle cx="160" cy="118" r="13"/><circle cx="220" cy="118" r="13"/>
+              <circle cx="70" cy="156" r="13"/><circle cx="130" cy="156" r="13"/><circle cx="190" cy="156" r="13"/>
+            </g>
+            <rect x="252" y="104" width="60" height="70" rx="6" fill="none" stroke="currentColor" stroke-dasharray="4 3" opacity=".6"/>
+            <text x="282" y="143" text-anchor="middle" fill="currentColor" font-size="11" font-family="Noto Sans Thai, sans-serif" data-svg-th="บาร์">Bar</text>
+          </svg>
+          <p class="tip" id="seat-tip">Orange tables: the 8 rail seats. Come by <b>17:10</b> today.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- NIGHT -->
+    <section class="part wrap" id="night" data-phase="night">
+      <figure data-reveal>
+        <div class="big sq"><img src="img/night.jpg" alt="The Chao Phraya at night with the lights of tall buildings on the water" data-th-alt="แม่น้ำเจ้าพระยายามค่ำ แสงไฟตึกสะท้อนบนน้ำ" width="1400" height="933" loading="lazy"></div>
+        <div class="small"><img src="img/prang.jpg" alt="Looking up at the carved top of a Wat Arun tower" data-th-alt="มองขึ้นไปที่ยอดพระปรางค์วัดอรุณ" width="800" height="1000" loading="lazy"></div>
+      </figure>
+      <div class="text" data-reveal>
+        <p class="time">19:00</p>
+        <h2 data-th="วัดอรุณเปิดไฟ">Wat Arun lights up</h2>
+        <p data-th="หลังพระอาทิตย์ตกไม่นาน วัดเปิดไฟสีทอง เรือดินเนอร์เริ่มล่อง เราเปิดถึงสองทุ่ม สั่งรอบสุดท้าย 19:30 จากท่าเตียนมีเรือและแท็กซี่กลับโรงแรมได้สะดวก">Soon after sunset the temple is lit in gold and the dinner boats start to pass. We are open until 20:00, last orders 19:30. Boats and taxis leave from Tha Tien to take you back to your hotel.</p>
+        <ul class="picks">
+          <li><span data-th="ไอศกรีมกะทิ<small>โรยถั่วลิสงคั่ว (มีถั่ว)</small>">Coconut ice cream<small>With roasted peanuts (nuts)</small></span><span>80 ฿</span></li>
+          <li><span data-th="ชามะนาวมินต์<small>วีแกน</small>">Iced lemon tea with mint<small>Vegan</small></span><span>70 ฿</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- WALKING MAP -->
+    <section class="walk" id="walk" data-phase="night">
+      <div class="wrap">
+        <h2 data-th="วิธีมาที่ร้าน">Getting here</h2>
+        <p data-th="เราอยู่ในซอยเล็ก Google Maps บางทีพาวน เลือกจุดที่คุณอยู่ แล้วเดินตามเส้น">We are in a small lane and map apps sometimes go round in circles. Pick where you are and follow the line.</p>
+        <div class="walk-grid">
+          <div class="mapbox sq">
+            <svg viewBox="0 0 360 300" role="img" aria-labelledby="map-t" id="walkmap">
+              <title id="map-t">Drawn map: the river on the left with Wat Arun on the far bank; on this side Tha Tien pier, the café and Wat Pho to the east across Maharat Road</title>
+              <rect x="0" y="0" width="360" height="300" fill="#EFE8DA"/>
+              <path d="M0 0 H118 C102 90 132 190 112 300 H0 Z" fill="#7FA8B0"/>
+              <text x="40" y="270" fill="#0E2E36" font-size="12" font-family="Noto Sans Thai, sans-serif" transform="rotate(-84 40 270)" data-svg-th="แม่น้ำเจ้าพระยา">Chao Phraya River</text>
+              <!-- Wat Arun (far bank) -->
+              <g transform="translate(36 40)"><path d="M14 0 L20 22 H8 Z M6 22 H22 L25 34 H3 Z" fill="#8A5A2B"/></g>
+              <text x="12" y="92" fill="#0E2E36" font-size="12" font-weight="600" font-family="Noto Sans Thai, sans-serif" data-svg-th="วัดอรุณ">Wat Arun</text>
+              <!-- Maharat Road -->
+              <rect x="212" y="0" width="16" height="300" fill="#fff"/>
+              <text x="224" y="292" fill="#55605F" font-size="11" font-family="Noto Sans Thai, sans-serif" transform="rotate(-90 224 292)" data-svg-th="ถนนมหาราช">Maharat Road</text>
+              <!-- Soi Tha Tien -->
+              <rect x="116" y="146" width="100" height="10" fill="#fff"/>
+              <text x="168" y="172" fill="#55605F" font-size="10" font-family="Noto Sans Thai, sans-serif" data-svg-th="ซอยท่าเตียน">Soi Tha Tien</text>
+              <!-- Wat Pho -->
+              <rect x="246" y="96" width="100" height="120" rx="8" fill="#D9C7A0"/>
+              <text x="296" y="160" text-anchor="middle" fill="#3A2A10" font-size="13" font-weight="600" font-family="Noto Sans Thai, sans-serif" data-svg-th="วัดโพธิ์">Wat Pho</text>
+              <!-- Pier -->
+              <rect x="100" y="170" width="26" height="12" rx="2" fill="#1F4E5A"/>
+              <text x="132" y="200" fill="#1F4E5A" font-size="11" font-weight="600" font-family="Noto Sans Thai, sans-serif" data-svg-th="ท่าเตียน N8">Tha Tien pier N8</text>
+              <!-- Ferry line -->
+              <path d="M54 82 C80 120 96 150 106 172" stroke="#1F4E5A" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+              <text x="66" y="128" fill="#0E2E36" font-size="10" font-family="Noto Sans Thai, sans-serif" data-svg-th="เรือข้ามฟาก">ferry</text>
+              <!-- Routes (one shown at a time) -->
+              <path class="rt" data-route="pho" d="M262 156 H220 V151 H150" stroke="#B0471A" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              <path class="rt" data-route="boat" d="M114 170 C120 160 132 156 146 152" stroke="#B0471A" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <path class="rt" data-route="arun" d="M54 84 C80 120 96 150 108 170 C120 160 132 156 146 152" stroke="#B0471A" stroke-width="5" fill="none" stroke-linecap="round"/>
+              <!-- Café -->
+              <circle cx="150" cy="151" r="11" fill="#B0471A" stroke="#fff" stroke-width="3"/>
+              <text x="150" y="124" text-anchor="middle" fill="#B0471A" font-size="13" font-weight="600" font-family="Fahkwang, serif" data-svg-th="ขวัญน้ำ">Khwan Nam</text>
+              <!-- North arrow -->
+              <g transform="translate(330 26)"><path d="M0 -12 L6 6 L0 2 L-6 6 Z" fill="#1D2A2E"/><text y="20" text-anchor="middle" font-size="10" fill="#1D2A2E">N</text></g>
+            </svg>
+          </div>
+          <div>
+            <div class="routes" role="group" aria-label="Where are you now?" data-th-label="ตอนนี้คุณอยู่ที่ไหน">
+              <button type="button" data-route="pho" aria-pressed="true"><b data-th="จากวัดโพธิ์">From Wat Pho</b><span data-th="ข้ามถนนมหาราช เดินเข้าซอยท่าเตียนไปทางแม่น้ำ ร้านอยู่ซ้ายมือ 3 นาที">Cross Maharat Road, walk down Soi Tha Tien towards the river. We are on the left. 3 min.</span></button>
+              <button type="button" data-route="boat" aria-pressed="false"><b data-th="ทางเรือด่วน">By express boat</b><span data-th="เรือด่วนเจ้าพระยา (ธงส้ม) ลงท่าเตียน N8 เดินออกจากท่าเข้าซอย 50 เมตร">Chao Phraya Express (orange flag) to Tha Tien, N8. Walk out of the pier into the lane, 50 m.</span></button>
+              <button type="button" data-route="arun" aria-pressed="false"><b data-th="จากวัดอรุณ">From Wat Arun</b><span data-th="เรือข้ามฟากจากท่าวัดอรุณมาท่าเตียน ทุก 10–15 นาที ค่าเรือไม่กี่บาท แล้วเดิน 1 นาที">Cross-river ferry from the Wat Arun pier to Tha Tien, every 10–15 min, a few baht. Then 1 min on foot.</span></button>
+            </div>
+            <div class="driver">
+              <span data-th="ให้คนขับดู">Show the driver</span>
+              <b lang="th">ร้านกาแฟขวัญน้ำ ซอยท่าเตียน ถนนมหาราช</b>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq wrap" id="faq" data-phase="night">
+      <h2 data-th="คำถามที่ลูกค้าถามบ่อย">Good to know</h2>
+      <div class="faq-list">
+        <details><summary data-th="ต้องจองไหม">Do I need to book?</summary><p data-th="ไม่ต้อง เดินเข้ามาได้เลย ถ้าอยากได้โต๊ะริมราวช่วงพระอาทิตย์ตก ทักไลน์หรือ WhatsApp มาก่อน">No, just walk in. For a rail table at sunset, message us on LINE or WhatsApp first.</p></details>
+        <details><summary data-th="จ่ายบัตรได้ไหม">Can I pay by card?</summary><p data-th="ได้ Visa Mastercard และ QR พร้อมเพย์ เงินสดก็ได้">Yes: Visa, Mastercard and Thai QR. Cash is fine too.</p></details>
+        <details><summary data-th="ฝนตกทำยังไง">What if it rains?</summary><p data-th="ดาดฟ้ามีหลังคาครึ่งหนึ่ง และชั้นล่างมีห้องแอร์ ฤดูฝนคือพฤษภาคมถึงตุลาคม ฝนมักตกช่วงบ่ายแล้วหยุด">Half the roof is covered and the ground floor has air-con. Rainy season is May to October; rain usually comes in the afternoon and stops.</p></details>
+        <details><summary data-th="ต้องแต่งตัวสุภาพไหม">Is there a dress code?</summary><p data-th="ที่ร้านไม่มี แต่วัดโพธิ์และวัดอรุณต้องปิดไหล่และเข่า เรามีผ้าคลุมให้ยืมฟรี">Not here. Wat Pho and Wat Arun ask you to cover shoulders and knees: we lend sarongs for free.</p></details>
+        <details><summary data-th="พาเด็กมาได้ไหม">Can I bring children?</summary><p data-th="ได้ มีเก้าอี้เด็ก 2 ตัว ราวดาดฟ้าสูง 1.2 เมตร">Yes. We have 2 high chairs, and the roof rail is 1.2 m high.</p></details>
+      </div>
+    </section>
+
+    <!-- VISIT -->
+    <section class="wrap" id="visit" data-phase="night">
+      <div class="visit sq">
+        <div>
+          <h2 data-th="เวลาเปิด">Opening hours</h2>
+          <div id="hours"><div class="hours-row"><span>Every day</span><span>08:00–20:00</span></div></div>
+        </div>
+        <div>
+          <h2 data-th="ทักเรา">Message us</h2>
+          <p data-th="ตอบภาษาอังกฤษและไทย ช่วง 08:00–20:00">We answer in English and Thai, 08:00–20:00.</p>
+          <div class="btns">
+            <a class="btn wa" href="https://wa.me/">WhatsApp</a>
+            <a class="btn line" href="https://line.me/R/ti/p/%40318qcicc">LINE</a>
+            <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=13.7462,100.4916" data-th="Google Maps">Google Maps</a>
+            <a class="btn" href="https://www.instagram.com/">Instagram</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEMO ONLY: how a Custom job runs, brief -> mockup -> final, and the package. Always light, so the owner can read it. -->
+    <div class="demo-zone">
+      <section class="wrap" id="process">
+        <h2 data-th="จากโจทย์ ถึงหน้าเว็บจริง">From brief, to mockup, to the real page</h2>
+        <p class="lead" data-th="แพ็กเกจ Custom เริ่มจากคุยโจทย์ ส่งโครงหน้าให้ดูและแก้ก่อน แล้วค่อยลงสีและเขียนเนื้อหา">A Custom job starts with the brief. You see and change the layout first, then colour and copy are added.</p>
+        <div class="steps">
+          <article class="step sq">
+            <h3 data-th="1 โจทย์จากร้าน">1 The shop's brief</h3>
+            <blockquote>
+              <p data-th="“ลูกค้าเกือบทั้งหมดเป็นนักท่องเที่ยว ถามเรื่องเดิมทุกวัน: พระอาทิตย์ตกกี่โมง ต้องมากี่โมงถึงได้ที่ริมน้ำ และเดินมายังไง อยากให้เว็บตอบให้”">“Nearly all our guests are tourists and they ask the same things every day: what time is sunset, when should they come for a river seat, and how do they find us. I want the site to answer that.”</p>
+              <footer data-th="โจทย์สมมติสำหรับเว็บตัวอย่าง">Made-up brief for this demo</footer>
+            </blockquote>
+          </article>
+          <article class="step sq">
+            <h3 data-th="2 โครงหน้า (ยังไม่มีสี)">2 Mockup (no colour yet)</h3>
+            <div class="out wire" role="img" aria-label="Grey wireframe: heading, three time boxes, four parts of the day, map" data-th-label="โครงหน้าสีเทา: หัวเรื่อง กล่องเวลา 3 ช่อง ช่วงของวัน 4 ช่วง แผนที่">
+              <i class="nav"></i><i class="t1"></i><i class="t2"></i><div class="row"><i></i><i></i><i></i></div><i class="ph"></i><i class="ln"></i><i class="ln"></i>
+            </div>
+            <p class="wire-cap" data-th="ตกลงลำดับก่อน: เวลาวันนี้ขึ้นก่อน แล้วค่อยเป็นช่วงของวัน">Agree the order first: today's times on top, then the parts of the day.</p>
+          </article>
+          <article class="step sq">
+            <h3 data-th="3 หน้าจริง">3 The final page</h3>
+            <div class="out"><img src="img/final.jpg" alt="Screenshot of the finished page on a phone: headline and today's sunset times" data-th-alt="ภาพหน้าจอหน้าเว็บจริงบนมือถือ: หัวเรื่องและเวลาพระอาทิตย์ตกวันนี้" loading="lazy" width="780" height="585"></div>
+            <p class="wire-cap" data-th="หน้าที่คุณเลื่อนดูอยู่ตอนนี้">The page you are scrolling right now.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="wrap" lang="th">
+        <div class="package sq" id="package">
+          <h2>แพ็กเกจ Custom <span class="tag">฿3,900</span></h2>
+          <p>เลย์เอาต์ออกแบบเฉพาะร้าน เขียนข้อความอังกฤษ/ไทยให้ ไม่มีระบบจองหลังบ้าน (ระบบจองโต๊ะอยู่แพ็กเกจ Advanced)</p>
+          <div class="package-grid">
+            <div>
+              <h3>ได้อะไรบ้าง</h3>
+              <ul><li>ทุกอย่างของแพ็กเกจ Brand: สี โลโก้ ฟอนต์ สลับอังกฤษ/ไทย</li><li>เลย์เอาต์เฉพาะร้านนี้: หน้าเว็บเป็น “หนึ่งวันริมแม่น้ำ” สีเปลี่ยนตามช่วงเวลาเมื่อเลื่อน</li><li>เวลาพระอาทิตย์ตกและเวลาที่ควรมา คำนวณบนมือถือทุกวัน</li><li>แผนที่วาดเอง เลือกจุดที่อยู่แล้วเห็นทางเดิน</li><li>เขียนเรื่องราวร้าน คำถามที่ลูกค้าถามบ่อย ไทย/อังกฤษ</li></ul>
+            </div>
+            <div>
+              <h3>ร้านส่งให้</h3>
+              <ul><li>โจทย์: ลูกค้าคือใคร ถามอะไรบ่อย อยากให้ทำอะไร</li><li>รูปร้าน วิว และเมนู 10–20 รูป</li><li>เมนู ราคา เวลาเปิด ลิงก์ LINE / WhatsApp</li></ul>
+            </div>
+            <div>
+              <h3>เงื่อนไข</h3>
+              <ul><li>จำนวนวันตามขอบเขตงาน ระบุในใบเสนอราคา</li><li>แก้ได้ไม่จำกัดภายในโจทย์ 30 วัน</li><li>เว็บเป็นของร้าน ไม่มีค่ารายเดือน</li></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site">
+    Khwan Nam Coffee · Soi Tha Tien, Maharat Road, Bangkok
+    <div class="credits"><span data-th="เว็บตัวอย่าง: ร้าน ชื่อ และเรื่องราวเป็นเรื่องสมมติ ลิงก์ LINE เป็นบัญชีทดสอบ แผนที่วาดเพื่อสาธิต">Sample site: the café, names and story are made up. The LINE link is a test account and the map is drawn for the demo.</span>
+      Photos resized and cropped only, all CC0 (public domain); full list in <a href="img/CREDITS.md">img/CREDITS.md</a>.
+      <ul>
+        <li>River by day: <a href="https://wordpress.org/photos/photo/20063f771d/">khleomix</a> · Toast: <a href="https://wordpress.org/photos/photo/5336a0e4fc/">Sumi Subedi</a> · Iced coffee: <a href="https://wordpress.org/photos/photo/89169f61d9/">Uttkrista Chhetri</a></li>
+        <li>Iced tea: <a href="https://wordpress.org/photos/photo/40268db83e/">Alina Kakshapati</a> · Wat Arun at sunset: <a href="https://wordpress.org/photos/photo/12642d45e2/">Jose Varghese</a> · River at night: <a href="https://wordpress.org/photos/photo/50764079c3/">Topher</a></li>
+        <li>Wat Arun at night: <a href="https://wordpress.org/photos/photo/845640292a/">Courtney Robertson</a> · Wat Arun tower: <a href="https://wordpress.org/photos/photo/187659ffd0/">Jonathan Desrosiers</a> · all <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <nav class="dock" aria-label="Quick buttons" data-th-label="ปุ่มลัด">
+    <a href="#walk" data-th="วิธีมา">Map</a>
+    <a class="wa" href="https://wa.me/">WhatsApp</a>
+    <a class="line" href="https://line.me/R/ti/p/%40318qcicc">LINE</a>
+  </nav>
+
+  <script src="hours.js"></script>
+  <script src="sun.js"></script>
+  <script src="lang.js"></script>
+  <script src="custom.js"></script>
+</body>
+</html>
