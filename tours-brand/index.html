@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nam Sai Boats | Longtail island tours from Ao Nang, Krabi</title>
+
+  <!-- Link preview for LINE / WhatsApp / Facebook. og:image must be a full https:// address, 1200x630. -->
+  <meta name="description" content="Small longtail boat trips from Ao Nang beach, Krabi: 4 Islands, Hong Islands and a sunset trip. Up to 8 guests a boat, hotel pickup, local captains.">
+  <meta property="og:site_name" content="Nam Sai Boats">
+  <meta property="og:title" content="Nam Sai Boats, longtail island tours from Ao Nang">
+  <meta property="og:description" content="4 Islands, Hong Islands and sunset trips by longtail. Up to 8 guests a boat, hotel pickup. English and Thai.">
+  <meta property="og:image" content="https://iwantfreecode.github.io/work-demo/tours-brand/img/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A wooden longtail boat on calm turquoise water under a blue sky">
+  <meta property="og:url" content="https://iwantfreecode.github.io/work-demo/tours-brand/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="th_TH">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0B3954">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='24' fill='%230B3954'/%3E%3Cpath d='M7 25h27l7-7-3 11c-1 3-3 5-7 5H15c-4 0-7-3-8-9z' fill='%23FFFFFF'/%3E%3Cpath d='M33 25l2-13' stroke='%23F08A5D' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+
+  <!-- Prompt: rounded, sturdy headings (Thai + Latin). Noto Sans Thai: clear body text. Both free on Google Fonts. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="tokens.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600&family=Prompt:wght@500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* BOAT TOURS, BEGINNER VERSION (Brand plan). The shop's own colours, logo and fonts, EN/TH, tours from a sheet,
+       and a message builder. No booking system behind it: the shop answers in WhatsApp or LINE.
+       To re-skin for a client: change the colours here, the logo symbol, and the two font names. */
+    :root {
+      --sea: #0B3954;        /* deep Andaman blue: bars, headings */
+      --sea-2: #145A7A;      /* lighter sea for secondary text on light */
+      --lagoon: #DCEFF1;     /* pale lagoon tint: selected chips, soft panels */
+      --mist: #F2F7F8;       /* page background, tinted toward the sea */
+      --coral: #C2461F;      /* the one main button. White text 5.0:1 */
+      --coral-soft: #F08A5D; /* small marks on dark only (logo mast, dots) */
+      --ink: #10222D;
+      --muted: #4A5C66;
+      --paper: #FFFFFF;
+      --hair: rgb(11 57 84 / .12);
+      --line-green: #06C755; --line-ink: #04612A;
+      --wa-green: #25D366;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body { font-family: "Noto Sans Thai", sans-serif; background: var(--mist); color: var(--ink); line-height: 1.6; font-size: 17px; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--lagoon); }
+    a { color: inherit; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding-inline: 16px; }
+    @media (min-width: 760px) { .wrap { padding-inline: 24px; } }
+    .nb { white-space: nowrap; }
+    h1, h2, h3, .logo-name { font-family: "Prompt", sans-serif; font-weight: 600; line-height: 1.2; }
+    h2 { font-size: clamp(1.6rem, 5vw, 2.1rem); color: var(--sea); }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+    [id] { scroll-margin-top: 72px; }
+    .lead { color: var(--muted); max-width: 40em; margin-top: 8px; }
+    section { padding-block: 56px 8px; }
+
+    /* ---------- Demo label + tier picker ---------- */
+    .demo-strip { background: var(--ink); color: var(--paper); font-size: 14px; }
+    .demo-strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; padding-block: 4px; }
+    .picker { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .picker a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; font-weight: 600; color: #9FD3DA; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .picker a[aria-current="page"] { background: var(--paper); color: var(--ink); }
+
+    /* ---------- Sticky bar ---------- */
+    .bar { background: var(--sea); color: var(--paper); position: sticky; top: 0; z-index: 10; }
+    .bar .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 60px; gap: 12px; }
+    .bar nav { display: flex; gap: 4px; }
+    .bar nav a { text-decoration: none; padding: 12px 8px; font-size: 16px; }
+    .bar .right { display: flex; align-items: center; gap: 12px; }
+    .go { background: var(--coral); color: var(--paper); text-decoration: none; padding: 10px 18px; font-weight: 600; white-space: nowrap;
+          border-radius: var(--r-sm); corner-shape: var(--corner); transition: transform var(--press) var(--ease-out); touch-action: manipulation; }
+    .lang { display: flex; border: 1.5px solid rgb(255 255 255 / .5); overflow: hidden; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .lang button { font: inherit; font-size: 15px; font-weight: 600; min-width: 48px; min-height: 40px; background: none; color: var(--paper); border: 0; cursor: pointer; touch-action: manipulation; }
+    .lang button[aria-pressed="true"] { background: var(--paper); color: var(--sea); }
+
+    /* ---------- Hero: big sea photo, words on the sky ---------- */
+    .hero { position: relative; color: var(--paper); background: var(--sea); }
+    .hero-photo { position: absolute; inset: 0; overflow: hidden; }
+    .hero-photo img { object-position: 50% 70%; }
+    .hero-photo::after { content: ""; position: absolute; inset: 0;
+      background: linear-gradient(180deg in oklch, rgb(11 57 84 / .78) 0%, rgb(11 57 84 / .35) 45%, rgb(11 57 84 / 0) 70%); }
+    @media (min-width: 760px) {
+      .hero-photo::after { background: linear-gradient(90deg in oklch, rgb(11 57 84 / .82) 0%, rgb(11 57 84 / .55) 40%, rgb(11 57 84 / 0) 62%); }
+      .hero p.sub { max-width: 27em; }
+    }
+    .hero .facts li:has(.now) { background: none; padding: 0; }
+    @media (max-width: 759px) {
+      .hero-photo::after { background: linear-gradient(180deg in oklch, rgb(11 57 84 / .82) 0%, rgb(11 57 84 / .7) 55%, rgb(11 57 84 / 0) 85%); }
+      .hero .wrap { min-height: auto; }
+      .hero h1 { margin-top: 32px; }
+    }
+    .hero .wrap { position: relative; min-height: min(86svh, 760px); display: flex; flex-direction: column; padding-block: 32px 40px; }
+    .logo { display: flex; align-items: center; gap: 12px; }
+    .logo svg { width: 48px; height: 48px; flex: none; }
+    .logo-name { font-size: 1.5rem; }
+    .logo-sub { font-size: 14px; opacity: .9; }
+    .hero h1 { font-size: clamp(2.1rem, 8vw, 3.6rem); max-width: 13em; margin-top: 40px; text-wrap: balance; }
+    .hero p.sub { max-width: 32em; margin-top: 12px; font-size: 1.05rem; }
+    .hero .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; align-items: center; }
+    .hero .cta .ghost { color: var(--paper); text-decoration: none; padding: 10px 16px; border: 1.5px solid rgb(255 255 255 / .7); border-radius: var(--r-sm); corner-shape: var(--corner); font-weight: 600; }
+    .hero .facts { margin-top: auto; padding-top: 32px; display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
+    .hero .facts li { background: rgb(255 255 255 / .92); color: var(--ink); padding: 4px 12px; min-height: 36px; display: inline-flex; align-items: center; font-size: 15px;
+                      border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .now { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; background: rgb(255 255 255 / .92); color: #8A3A1A; padding: 4px 12px; min-height: 36px; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .now::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+    .now.is-open { color: var(--line-ink); }
+
+    /* ---------- Tours: photo + facts + time plan ---------- */
+    .tours { display: grid; gap: 24px; margin-top: 24px; }
+    .tour { background: var(--paper); box-shadow: var(--shadow-raised); overflow: hidden; display: grid;
+            border-radius: var(--r-lg); corner-shape: var(--corner); }
+    @media (min-width: 860px) { .tour { grid-template-columns: 5fr 7fr; } }
+    .tour .pic { aspect-ratio: 4 / 3; }
+    @media (min-width: 860px) { .tour .pic { aspect-ratio: auto; min-height: 100%; } }
+    .tour .body { padding: 24px; }
+    .tour h3 { font-size: 1.5rem; color: var(--sea); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .tag { font-family: "Noto Sans Thai", sans-serif; font-size: 13px; font-weight: 600; padding: 2px 10px; background: var(--lagoon); color: var(--sea);
+           border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .tag.out { background: #FBE3DA; color: #8A3A1A; }
+    .tour .when { color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .tour .prices { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 12px; font-variant-numeric: tabular-nums; }
+    .tour .prices b { font-family: "Prompt", sans-serif; font-size: 1.5rem; color: var(--ink); font-weight: 600; }
+    .tour .prices span { color: var(--muted); font-size: 15px; }
+    .plan { list-style: none; margin-top: 16px; border-left: 2px solid var(--lagoon); padding-left: 16px; display: grid; gap: 8px; }
+    .plan li { position: relative; display: grid; grid-template-columns: 52px 1fr; gap: 8px; font-size: 15px; }
+    .plan li::before { content: ""; position: absolute; left: -22px; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--paper); border: 2px solid var(--sea-2); }
+    .plan time { font-weight: 600; color: var(--sea); font-variant-numeric: tabular-nums; }
+    .tour .book { margin-top: 20px; display: inline-flex; min-height: 44px; align-items: center; color: var(--coral); font-weight: 600; }
+    .tour.out { opacity: .7; }
+    .private { margin-top: 24px; padding: 20px 24px; background: var(--lagoon); display: grid; gap: 8px;
+               border-radius: var(--r-lg); corner-shape: var(--corner); }
+    @media (min-width: 760px) { .private { grid-template-columns: 1fr auto; align-items: center; } }
+    .private h3 { color: var(--sea); font-size: 1.25rem; }
+    .private b { font-family: "Prompt", sans-serif; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+    .fee { font-size: 15px; color: var(--muted); margin-top: 16px; }
+    .sheet-note { font-size: 14px; color: var(--muted); margin-top: 8px; }
+
+    /* ---------- Bring + FAQ ---------- */
+    .two { display: grid; gap: 32px; margin-top: 24px; }
+    @media (min-width: 860px) { .two { grid-template-columns: 5fr 7fr; gap: 48px; } }
+    .bring { list-style: none; display: grid; gap: 0; }
+    .bring li { padding: 10px 0; border-bottom: 1px solid var(--hair); display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; }
+    .bring svg { width: 20px; height: 20px; margin-top: 4px; color: var(--sea-2); }
+    .bring-photo { aspect-ratio: 4 / 3; overflow: hidden; margin-top: 16px; border-radius: var(--r-md); corner-shape: var(--corner); }
+    details.q { border-bottom: 1px solid var(--hair); }
+    details.q summary { cursor: pointer; list-style: none; font-weight: 600; padding: 14px 32px 14px 0; position: relative; min-height: 48px; }
+    details.q summary::-webkit-details-marker { display: none; }
+    details.q summary::after { content: "+"; position: absolute; right: 4px; top: 10px; font-size: 1.4rem; color: var(--sea-2); transition: transform 200ms var(--ease-out); }
+    details.q[open] summary::after { transform: rotate(45deg); }
+    details.q p { padding: 0 0 16px; color: var(--muted); max-width: 40em; }
+
+    /* ---------- Reviews (samples) ---------- */
+    .reviews { display: grid; gap: 16px; margin-top: 24px; }
+    @media (min-width: 760px) { .reviews { grid-template-columns: repeat(3, 1fr); } }
+    .review { border-top: 2px solid var(--sea); padding-top: 12px; }
+    .review p { font-size: 16px; }
+    .review .who { color: var(--muted); font-size: 14px; margin-top: 8px; }
+    .stars { color: var(--coral); letter-spacing: 2px; font-size: 15px; }
+    .label-sample { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+    /* ---------- Booking message builder ---------- */
+    .compose-wrap { display: grid; gap: 24px; margin-top: 24px; }
+    @media (min-width: 900px) { .compose-wrap { grid-template-columns: 7fr 5fr; align-items: start; } }
+    .compose { background: var(--paper); padding: 24px; box-shadow: var(--shadow-raised); border-radius: var(--r-lg); corner-shape: var(--corner); display: grid; gap: 16px; }
+    .field { display: grid; gap: 4px; }
+    .field > span, fieldset legend { font-weight: 600; font-size: 15px; }
+    .field small, .hint { color: var(--muted); font-size: 14px; }
+    input, select, textarea { font: inherit; font-size: 16px; padding: 10px 12px; min-height: 48px; border: 1px solid rgb(11 57 84 / .25); background: var(--paper); color: var(--ink);
+                              border-radius: var(--r-sm); corner-shape: var(--corner); width: 100%; }
+    textarea { min-height: 72px; resize: vertical; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    fieldset { border: 0; display: grid; gap: 8px; }
+    .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+    .seg label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid rgb(11 57 84 / .25); cursor: pointer;
+                 border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .seg input { width: auto; min-height: 0; accent-color: var(--sea); }
+    .seg label:has(input:checked) { background: var(--lagoon); border-color: var(--sea-2); font-weight: 600; }
+    .preview { background: var(--sea); color: var(--paper); padding: 24px; border-radius: var(--r-lg); corner-shape: var(--corner); position: sticky; top: 76px; }
+    .preview h3 { font-size: 1.15rem; }
+    .preview pre { white-space: pre-wrap; font-family: inherit; font-size: 15px; background: rgb(255 255 255 / .08); padding: 12px 16px; margin-top: 12px; line-height: 1.55;
+                   border-radius: var(--r-md-in); corner-shape: var(--corner); }
+    .preview .total { margin-top: 12px; font-variant-numeric: tabular-nums; }
+    .preview .total b { font-family: "Prompt", sans-serif; font-size: 1.4rem; }
+    .send { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+    .btn { display: flex; align-items: center; justify-content: center; min-height: 48px; text-decoration: none; font-weight: 600; padding: 8px 12px; text-align: center;
+           border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; transition: transform var(--press) var(--ease-out); }
+    .btn.wa { background: var(--wa-green); color: var(--ink); }
+    .btn.line { background: var(--line-green); color: var(--ink); }
+    .btn[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+    .btn:active, .go:active { transform: scale(0.97); }
+    .preview .small { font-size: 14px; opacity: .85; margin-top: 12px; }
+
+    /* ---------- Story + visit ---------- */
+    .story { display: grid; gap: 24px; align-items: center; }
+    @media (min-width: 760px) { .story { grid-template-columns: 1fr 1fr; gap: 48px; } }
+    .story .pic { aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r-lg); corner-shape: var(--corner); }
+    .story p + p { margin-top: 12px; }
+    .visit { background: var(--paper); padding: 32px 24px; box-shadow: var(--shadow-raised); border-radius: var(--r-lg); corner-shape: var(--corner); }
+    .visit-grid { display: grid; gap: 32px; }
+    @media (min-width: 760px) { .visit-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
+    .visit h3 { font-size: 1.1rem; margin: 24px 0 8px; color: var(--sea); }
+    .map { aspect-ratio: 4 / 3; margin-top: 16px; background: var(--lagoon); overflow: hidden; border-radius: var(--r-md); corner-shape: var(--corner); }
+    .map iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .hours-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--hair); font-variant-numeric: tabular-nums; }
+    .hours-row.today { color: var(--coral); font-weight: 600; }
+    .btns { display: grid; gap: 8px; margin-top: 8px; }
+    .btn.outline { border: 1.5px solid var(--sea); color: var(--sea); }
+
+    /* ---------- Package box (demo only) ---------- */
+    .package { margin: 56px 0 64px; border: 2px dashed rgb(11 57 84 / .4); padding: 24px; background: rgb(255 255 255 / .6); border-radius: var(--r-lg); corner-shape: var(--corner); }
+    .package h2 { font-size: 1.5rem; }
+    .package .price-tag { color: var(--coral); }
+    .package-grid { display: grid; gap: 24px; margin-top: 16px; }
+    @media (min-width: 760px) { .package-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
+    .package h3 { font-size: 17px; margin-bottom: 8px; }
+    .package ul { padding-left: 20px; }
+    .package li + li { margin-top: 4px; }
+    .package .small { font-size: 15px; color: var(--muted); margin-top: 16px; }
+
+    footer { background: var(--sea); color: var(--paper); text-align: center; padding: 32px 16px; font-size: 15px;
+             border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
+    footer .credits { opacity: .85; font-size: 13px; margin-top: 12px; max-width: 46em; margin-inline: auto; }
+    footer .credit-list { list-style: none; margin-top: 4px; }
+
+    /* ---------- Phone: dock at the bottom ---------- */
+    .dock { display: none; }
+    @media (max-width: 759px) {
+      .bar nav { display: none; }
+      .bar .go { display: none; }
+      .dock { display: grid; grid-template-columns: 1fr 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; gap: 8px;
+              background: var(--sea); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); box-shadow: var(--shadow-float);
+              border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
+      .dock a { min-height: 48px; display: flex; align-items: center; justify-content: center; color: var(--paper); text-decoration: none; font-weight: 600;
+                border: 1.5px solid rgb(255 255 255 / .4); border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; }
+      .dock a.go { background: var(--coral); border-color: var(--coral); }
+      body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+      .preview { position: static; }
+    }
+    @media (max-width: 400px) { .row3 { grid-template-columns: 1fr 1fr; } .row3 .field:last-child { grid-column: 1 / -1; } }
+  </style>
+</head>
+
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- Shop mark: a longtail with its ribbon mast, in a circle -->
+    <symbol id="mark" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="23" fill="#FFFFFF" fill-opacity=".14"/>
+      <path d="M7 26h27l7-7-3 11c-1 3-3 5-7 5H15c-4 0-7-3-8-9z" fill="#FFFFFF"/>
+      <path d="M33 26l2-14" stroke="#F08A5D" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8 3l4 2 4-2 5 4-3 3-2-1v12H8V9L6 10 3 7z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cash" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="2" fill="none"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pill" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4" stroke="currentColor" stroke-width="2" fill="none" transform="rotate(-35 12 12)"/><path d="M10 9l4 6" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M10 18h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <!-- DEMO LABEL (delete for a real client) -->
+  <div class="demo-strip">
+    <div class="wrap">
+      <span data-th="ตัวอย่างเว็บร้านทัวร์เรือ แพ็กเกจ Brand ฿2,500">Sample: boat tour site, Brand plan ฿2,500</span>
+      <div class="picker" role="group" aria-label="Pick a version" data-th-label="เลือกแบบ">
+        <a href="../tours-starter/">Starter</a><a href="./" aria-current="page">Brand</a><a href="../tours-custom/">Custom</a><a href="../tours-advanced/">Advanced</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="wrap">
+      <nav aria-label="Page sections" data-th-label="ส่วนของหน้า">
+        <a href="#tours" data-th="ทัวร์">Tours</a><a href="#bring" data-th="เตรียมตัว">What to bring</a><a href="#ask" data-th="จอง">Book</a><a href="#visit" data-th="ที่ตั้ง">Find us</a>
+      </nav>
+      <div class="right">
+        <div class="lang" role="group" aria-label="Language / ภาษา">
+          <button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="th" aria-pressed="false">ไทย</button>
+        </div>
+        <a class="go" href="#ask" data-th="ขอจองทัวร์">Ask for a seat</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="hero-photo"><img src="img/turquoise.jpg" alt="A wooden longtail boat on calm turquoise water under a deep blue sky" data-th-alt="เรือหางยาวลอยบนน้ำทะเลสีเขียวใส ฟ้าสีน้ำเงิน" width="1600" height="1200" fetchpriority="high"></div>
+    <div class="wrap">
+      <div class="logo">
+        <svg aria-hidden="true"><use href="#mark"/></svg>
+        <div><div class="logo-name">Nam Sai Boats</div><div class="logo-sub" data-th="ทัวร์เรือหางยาว · อ่าวนาง กระบี่">Longtail island tours · Ao Nang, Krabi</div></div>
+      </div>
+      <h1 data-th="เที่ยวเกาะด้วยเรือหางยาว ลำละไม่เกิน 8 คน">Island days by longtail, never more than 8 on board</h1>
+      <p class="sub" data-th="เรือครอบครัวจากหาดอ่าวนาง ตั้งแต่ปี 2009 ไปทะเลแหวก เกาะห้อง หรือออกไปดูพระอาทิตย์ตก รับส่งถึงโรงแรม">Family boats from Ao Nang beach since 2009. Walk the sandbar at Tup, paddle into the Hong lagoon, or stay out for the sunset. We pick you up at your hotel.</p>
+      <div class="cta">
+        <a class="go" href="#ask" data-th="ขอจองทัวร์">Ask for a seat</a>
+        <a class="ghost" href="#tours" data-th="ดูทัวร์และราคา">See tours and prices</a>
+      </div>
+      <ul class="facts" aria-label="Good to know" data-th-label="ข้อมูลสำคัญ">
+        <li data-th="รับส่งโรงแรม">Hotel pickup</li>
+        <li data-th="ลำละไม่เกิน 8 คน">Max 8 guests a boat</li>
+        <li data-th="เสื้อชูชีพทุกไซซ์">Life jackets, all sizes</li>
+        <li data-th="จ่ายบัตรหรือสแกน QR ได้">Cards and Thai QR</li>
+        <li><span class="now" data-now>Booking desk open every day 07:00–20:00</span></li>
+      </ul>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- TOURS. Prices and "sold out" come from tours.csv (a Google Sheet in a real job). -->
+    <section id="tours">
+      <h2 data-th="ทัวร์ของเรา">Our tours</h2>
+      <p class="lead" data-th="ราคาเป็นบาทต่อคน เด็ก 4–11 ปีราคาเด็ก ต่ำกว่า 4 ปีฟรี รวมอาหารกลางวัน น้ำ ผลไม้ เสื้อชูชีพ หน้ากากดำน้ำ">Prices in Thai baht per person. Kids 4–11 pay the kids' price, under 4 free. Lunch, water, fruit, life jackets and snorkel masks included.</p>
+
+      <div class="tours">
+        <article class="tour" id="t-4islands">
+          <div class="pic"><img src="img/islands.jpg" alt="Tall limestone rocks standing in a calm sea under a blue sky" data-th-alt="หินปูนสูงตั้งอยู่กลางทะเลเรียบ ฟ้าสีฟ้า" loading="lazy" width="1200" height="900"></div>
+          <div class="body">
+            <h3><span data-th="4 เกาะ">4 Islands</span> <span class="tag" data-tag data-th="จองมากที่สุด">Most booked</span></h3>
+            <p class="when" data-th="08:30–15:30 · ทุกวัน">08:30–15:30 · every day</p>
+            <div class="prices"><span><b data-price="adult">900</b> <span data-th="ผู้ใหญ่">adult</span></span><span><b data-price="child">700</b> <span data-th="เด็ก">kid</span></span></div>
+            <ol class="plan">
+              <li><time>08:00</time><span data-th="รับที่โรงแรม">Hotel pickup</span></li>
+              <li><time>09:00</time><span data-th="หาดถ้ำพระนาง ว่ายน้ำ ถ่ายรูปหน้าผา">Phra Nang Cave beach: swim under the cliffs</span></li>
+              <li><time>10:30</time><span data-th="ทะเลแหวก เดินบนสันทรายตอนน้ำลง">Tup sandbar: walk across to Chicken Island at low tide</span></li>
+              <li><time>11:30</time><span data-th="ดำน้ำตื้นที่เกาะไก่">Snorkel at Chicken Island</span></li>
+              <li><time>12:30</time><span data-th="อาหารกลางวันบนเกาะปอดะ">Lunch on Poda beach</span></li>
+              <li><time>15:30</time><span data-th="กลับถึงฝั่ง ส่งกลับโรงแรม">Back on the beach, van to your hotel</span></li>
+            </ol>
+            <a class="book" href="#ask" data-tour="4islands" data-th="ขอจองทัวร์นี้">Ask for this tour</a>
+          </div>
+        </article>
+
+        <article class="tour" id="t-hong">
+          <div class="pic"><img src="img/karst.jpg" alt="A limestone island with trees on top over turquoise water" data-th-alt="เกาะหินปูนมีต้นไม้ด้านบน น้ำทะเลสีเขียวใส" loading="lazy" width="1200" height="900"></div>
+          <div class="body">
+            <h3><span data-th="หมู่เกาะห้อง">Hong Islands</span> <span class="tag" data-tag hidden></span></h3>
+            <p class="when" data-th="08:30–16:00 · ทุกวัน">08:30–16:00 · every day</p>
+            <div class="prices"><span><b data-price="adult">1,300</b> <span data-th="ผู้ใหญ่">adult</span></span><span><b data-price="child">1,000</b> <span data-th="เด็ก">kid</span></span></div>
+            <ol class="plan">
+              <li><time>08:00</time><span data-th="รับที่โรงแรม">Hotel pickup</span></li>
+              <li><time>09:30</time><span data-th="ลากูนเกาะห้อง ทะเลในที่ล้อมด้วยหน้าผา">Hong lagoon: a hidden pool inside the cliffs</span></li>
+              <li><time>11:00</time><span data-th="เกาะผักเบี้ย ว่ายน้ำ">Pakbia Island: swim</span></li>
+              <li><time>12:00</time><span data-th="อาหารกลางวันที่หาดเกาะห้อง ดำน้ำตื้น">Lunch and snorkelling at Hong beach</span></li>
+              <li><time>14:30</time><span data-th="เกาะลาดิง หาดเงียบ">Lading Island: a quiet beach</span></li>
+              <li><time>16:00</time><span data-th="กลับถึงฝั่ง ส่งกลับโรงแรม">Back on the beach, van to your hotel</span></li>
+            </ol>
+            <a class="book" href="#ask" data-tour="hong" data-th="ขอจองทัวร์นี้">Ask for this tour</a>
+          </div>
+        </article>
+
+        <article class="tour" id="t-sunset">
+          <div class="pic"><img src="img/sunset.jpg" alt="Orange sunset over a wet beach at low tide, rocks on the horizon" data-th-alt="พระอาทิตย์ตกสีส้มเหนือหาดตอนน้ำลง มีโขดหินที่ขอบฟ้า" loading="lazy" width="1200" height="900"></div>
+          <div class="body">
+            <h3><span data-th="พระอาทิตย์ตกและแพลงก์ตอนเรืองแสง">Sunset and glowing plankton</span> <span class="tag" data-tag data-th="คู่รักชอบ">Couples love it</span></h3>
+            <p class="when" data-th="15:30–20:00 · ทุกวัน">15:30–20:00 · every day</p>
+            <div class="prices"><span><b data-price="adult">1,500</b> <span data-th="ผู้ใหญ่">adult</span></span><span><b data-price="child">1,100</b> <span data-th="เด็ก">kid</span></span></div>
+            <ol class="plan">
+              <li><time>15:00</time><span data-th="รับที่โรงแรม">Hotel pickup</span></li>
+              <li><time>16:00</time><span data-th="ว่ายน้ำที่เกาะปอดะ">Swim at Poda Island</span></li>
+              <li><time>17:45</time><span data-th="ดูพระอาทิตย์ตกบนเรือ">Sunset from the boat</span></li>
+              <li><time>18:30</time><span data-th="บาร์บีคิวบนหาด">Barbecue dinner on the beach</span></li>
+              <li><time>19:15</time><span data-th="ว่ายน้ำกลางคืนกับแพลงก์ตอนเรืองแสง">Night swim: the water glows when you move</span></li>
+              <li><time>20:00</time><span data-th="กลับถึงฝั่ง ส่งกลับโรงแรม">Back on the beach, van to your hotel</span></li>
+            </ol>
+            <a class="book" href="#ask" data-tour="sunset" data-th="ขอจองทัวร์นี้">Ask for this tour</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="private" id="t-private">
+        <div>
+          <h3 data-th="เหมาลำ">Private longtail</h3>
+          <p data-th="ทั้งลำสำหรับกลุ่มคุณ ไม่เกิน 8 คน เลือกทัวร์ไหนก็ได้ ออกเวลาที่สะดวก">The whole boat for your group, up to 8 guests. Any of the trips above, leave when you like.</p>
+        </div>
+        <p><b data-price="private">4,500</b> <span data-th="ต่อลำ (ทริปพระอาทิตย์ตก 5,500)">per boat (sunset trip 5,500)</span></p>
+      </div>
+      <p class="fee" data-th="ไม่รวมค่าเข้าอุทยาน จ่ายเงินสดที่อุทยาน ผู้ใหญ่ประมาณ 400 เด็ก 200 (ชาวต่างชาติ)">National park fee not included: paid in cash at the park, about 400 adults, 200 kids.</p>
+      <p class="sheet-note" id="sheet-note" data-th="ราคาอ่านจากตาราง ร้านแก้ราคาหรือปิดทัวร์ที่เต็มได้เอง">Prices are read from a sheet: the shop changes them or marks a tour "full" itself.</p>
+    </section>
+
+    <!-- WHAT TO BRING + FAQ -->
+    <section id="bring">
+      <div class="two">
+        <div>
+          <h2 data-th="เตรียมอะไรไปบ้าง">What to bring</h2>
+          <ul class="bring">
+            <li><svg aria-hidden="true"><use href="#i-shirt"/></svg><span data-th="ชุดว่ายน้ำใส่ไปเลย และเสื้อแห้งอีกตัว">Swimwear on, and a dry shirt for later</span></li>
+            <li><svg aria-hidden="true"><use href="#i-sun"/></svg><span data-th="ครีมกันแดดที่ไม่ทำร้ายปะการัง หมวก แว่นกันแดด">Reef-safe sun cream, a hat, sunglasses</span></li>
+            <li><svg aria-hidden="true"><use href="#i-cash"/></svg><span data-th="เงินสดค่าอุทยาน และค่าเครื่องดื่มบนเกาะ">Cash for the park fee and drinks on the islands</span></li>
+            <li><svg aria-hidden="true"><use href="#i-phone"/></svg><span data-th="ซองกันน้ำใส่มือถือ (ยืมเราได้)">A dry bag for your phone (we lend them)</span></li>
+            <li><svg aria-hidden="true"><use href="#i-pill"/></svg><span data-th="ยาแก้เมาเรือ ถ้าเคยเมา กินก่อนขึ้นเรือ 30 นาที">Seasick pills if you need them, 30 min before</span></li>
+            <li><svg aria-hidden="true"><use href="#i-bag"/></svg><span data-th="ไม่ต้องเอาผ้าเช็ดตัวใหญ่ เรามีให้">No big towel: we have them on board</span></li>
+          </ul>
+          <div class="bring-photo"><img src="img/snorkel.jpg" alt="A snorkeller with yellow fins swimming over coral in clear water" data-th-alt="คนดำน้ำตื้นใส่ตีนกบสีเหลือง ว่ายเหนือปะการัง" loading="lazy" width="1200" height="900"></div>
+        </div>
+        <div>
+          <h2 data-th="คำถามที่พบบ่อย">Questions</h2>
+          <div style="margin-top:16px">
+            <details class="q"><summary data-th="ถ้าฝนตกหรือคลื่นแรงล่ะ">What if it rains or the sea is rough?</summary><p data-th="กัปตันตัดสินใจตอนเช้า ถ้ายกเลิก เลื่อนวันหรือคืนเงินเต็มจำนวน ช่วงพฤษภาคมถึงตุลาคมมีโอกาสมากกว่า">The captain decides in the morning. If we cancel, you pick a new day or get all your money back. This happens more from May to October.</p></details>
+            <details class="q"><summary data-th="เมาเรือง่าย ไปได้ไหม">I get seasick. Is it OK?</summary><p data-th="ทริป 4 เกาะใกล้ฝั่งที่สุด นั่งช่วงกลางเรือ มองขอบฟ้า และกินยาก่อนขึ้นเรือ">The 4 Islands trip stays closest to the shore. Sit in the middle of the boat, look at the horizon, and take a pill before you get on.</p></details>
+            <details class="q"><summary data-th="พาเด็กเล็กไปได้ไหม">Can we bring small kids?</summary><p data-th="ได้ มีเสื้อชูชีพเด็กทุกไซซ์ เด็กต่ำกว่า 4 ปีไม่เสียค่าทัวร์ ทริปพระอาทิตย์ตกกลับค่ำ เด็กเล็กอาจง่วง">Yes. We have kids' life jackets in every size and under-4s ride free. The sunset trip gets back late for little ones.</p></details>
+            <details class="q"><summary data-th="ว่ายน้ำไม่เป็น ไปได้ไหม">I can't swim. Can I still come?</summary><p data-th="ได้ ใส่เสื้อชูชีพตลอด ลูกเรือลงน้ำด้วยที่จุดดำน้ำ หรือนั่งบนหาดก็ได้">Yes. Keep your life jacket on and our crew swims with you at the snorkel stops, or stay on the beach.</p></details>
+            <details class="q"><summary data-th="จ่ายเงินยังไง">How do I pay?</summary><p data-th="จ่ายที่เคาน์เตอร์หรือตอนรับที่โรงแรม เงินสด บัตร หรือสแกน QR เหมาลำมัดจำ 30%">At the desk or at pickup: cash, card or Thai QR. Private boats pay a 30% deposit.</p></details>
+            <details class="q"><summary data-th="ค่าอุทยานคืออะไร">What is the park fee?</summary><p data-th="เกาะเหล่านี้อยู่ในอุทยานแห่งชาติ จ่ายเงินสดที่ด่าน ใช้ดูแลเกาะ ราคาตั้งโดยอุทยาน ไม่ใช่ร้าน">The islands are in a national park. You pay the rangers in cash; the park sets the price, not us.</p></details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVIEWS (samples) -->
+    <section aria-labelledby="rev-h">
+      <h2 id="rev-h" data-th="ลูกค้าพูดถึงเรา">What guests say</h2>
+      <div class="reviews">
+        <figure class="review"><div class="stars" aria-label="5 out of 5">★★★★★</div><blockquote><p data-th="กัปตันยอดพาไปทะเลแหวกก่อนเรือใหญ่มาถึง ได้หาดทั้งหาดแค่พวกเรา">Captain Yod took us to the sandbar before the big boats came. We had the whole beach to ourselves.</p></blockquote><figcaption class="who">Hanna, Germany</figcaption></figure>
+        <figure class="review"><div class="stars" aria-label="5 out of 5">★★★★★</div><blockquote><p data-th="ลูกสองคน 5 กับ 8 ขวบ ลูกเรือใจดีมาก มีเสื้อชูชีพไซซ์เด็กพอดีตัว">Two kids, 5 and 8. The crew were so patient, and the kids' life jackets actually fitted.</p></blockquote><figcaption class="who">Tom, Australia</figcaption></figure>
+        <figure class="review"><div class="stars" aria-label="5 out of 5">★★★★★</div><blockquote><p data-th="ว่ายน้ำกับแพลงก์ตอนตอนกลางคืนคือที่สุดของทริปนี้">The night swim with the glowing plankton was the best thing we did in Thailand.</p></blockquote><figcaption class="who">Priya, India</figcaption></figure>
+      </div>
+      <p class="label-sample" data-th="รีวิวตัวอย่าง เว็บจริงใช้รีวิวจริงจาก Google หรือ TripAdvisor ของร้าน">Sample reviews. A real site shows the shop's own Google or TripAdvisor reviews.</p>
+    </section>
+
+    <!-- BOOKING MESSAGE BUILDER: no system, the shop answers in the chat -->
+    <section id="ask">
+      <h2 data-th="ขอจองทัวร์">Ask for a seat</h2>
+      <p class="lead" data-th="กรอกแล้วกดส่งทาง WhatsApp หรือ LINE ข้อความพิมพ์ไว้ให้แล้ว เราตอบภายในเวลาเปิดเคาน์เตอร์ พร้อมเวลารับที่แน่นอน">Fill this in, then send it on WhatsApp or LINE: the message is already typed. We answer within desk hours with your exact pickup time.</p>
+      <div class="compose-wrap">
+        <form class="compose" id="compose" novalidate>
+          <label class="field"><span data-th="ทัวร์">Tour</span>
+            <select id="f-tour">
+              <option value="4islands" data-th="4 เกาะ">4 Islands</option>
+              <option value="hong" data-th="หมู่เกาะห้อง">Hong Islands</option>
+              <option value="sunset" data-th="พระอาทิตย์ตกและแพลงก์ตอน">Sunset and glowing plankton</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend data-th="แบบไหน">Boat</legend>
+            <div class="seg">
+              <label><input type="radio" name="boat" value="join" checked> <span data-th="จอยกับคนอื่น">Join a group</span></label>
+              <label><input type="radio" name="boat" value="private"> <span data-th="เหมาลำ">Private boat</span></label>
+            </div>
+          </fieldset>
+          <label class="field"><span data-th="วันที่">Day</span><input type="date" id="f-date"><small id="f-date-hint"></small></label>
+          <div class="row3">
+            <label class="field"><span data-th="ผู้ใหญ่">Adults</span><select id="f-adults"></select></label>
+            <label class="field"><span data-th="เด็ก 4–11">Kids 4–11</span><select id="f-kids"></select></label>
+            <label class="field"><span data-th="ต่ำกว่า 4">Under 4</span><select id="f-baby"></select></label>
+          </div>
+          <label class="field"><span data-th="โซนโรงแรม">Hotel area</span>
+            <select id="f-area">
+              <option value="aonang" data-th="อ่าวนาง (ฟรี)">Ao Nang (free)</option>
+              <option value="nopparat" data-th="หาดนพรัตน์ธารา (ฟรี)">Nopparat Thara (free)</option>
+              <option value="town" data-th="ตัวเมืองกระบี่ (+100/คน)">Krabi Town (+100 a person)</option>
+              <option value="klongmuang" data-th="คลองม่วง ทับแขก (+100/คน)">Klong Muang, Tubkaek (+100 a person)</option>
+            </select>
+            <small id="f-pickup"></small>
+          </label>
+          <label class="field"><span data-th="ชื่อโรงแรม">Hotel name</span><input id="f-hotel" autocomplete="off" placeholder="e.g. Ao Nang Cliff View" data-th-ph="เช่น อ่าวนาง คลิฟ วิว"></label>
+          <label class="field"><span data-th="ชื่อของคุณ">Your name</span><input id="f-name" autocomplete="name"></label>
+          <label class="field"><span data-th="หมายเหตุ (ไม่บังคับ)">Note (optional)</span><textarea id="f-note" placeholder="Food allergies, can't swim, birthday…" data-th-ph="แพ้อาหาร ว่ายน้ำไม่เป็น วันเกิด…"></textarea></label>
+        </form>
+
+        <aside class="preview" aria-live="polite">
+          <h3 data-th="ข้อความที่จะส่ง">Your message</h3>
+          <pre id="f-pre"></pre>
+          <p class="total"><span data-th="ราคารวมโดยประมาณ">About</span> <b id="f-total">0</b> <span data-th="บาท ไม่รวมค่าอุทยาน">THB, park fee not included</span></p>
+          <div class="send">
+            <a class="btn wa" id="f-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="btn line" id="f-line" href="#" target="_blank" rel="noopener">LINE</a>
+          </div>
+          <p class="small" data-th="ยังไม่ใช่การจอง ร้านตอบยืนยันในแชท">This is not a booking yet: the shop confirms in the chat.</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STORY -->
+    <section class="story" id="story">
+      <div class="pic"><img src="img/beach.jpg" alt="Longtail boats waiting at a quiet beach, a dark rock on the white sand" data-th-alt="เรือหางยาวจอดรอที่หาดเงียบ ๆ มีโขดหินบนหาดทรายขาว" loading="lazy" width="1200" height="900"></div>
+      <div>
+        <h2 data-th="เรือสองลำ ครอบครัวเดียว">Two boats, one family</h2>
+        <p data-th="กัปตันยอดโตมาในครอบครัวชาวประมงที่อ่าวนาง ขับเรือหางยาวตั้งแต่อายุสิบหก พี่ชายขับลำที่สอง ส่วนพี่นกภรรยาดูแลเคาน์เตอร์จองริมถนนเลียบหาด">Captain Yod grew up in a fishing family in Ao Nang and has steered longtails since he was sixteen. His brother runs the second boat, and his wife Nok runs the booking desk on the beach road.</p>
+        <p data-th="เรารับกลุ่มเล็ก ทุกคนได้ที่นั่งในร่มและได้เวลาในน้ำเต็มที่ เราออกเช้ากว่าเรือใหญ่ เลยถึงทะเลแหวกตอนที่ยังเงียบ">We keep groups small, so everyone gets a seat in the shade and real time in the water. We leave earlier than the big boats, so the sandbar is still quiet when we get there.</p>
+      </div>
+    </section>
+
+    <!-- VISIT -->
+    <section id="visit">
+      <div class="visit">
+        <div class="visit-grid">
+          <div>
+            <h2 data-th="เคาน์เตอร์จอง">Find the desk</h2>
+            <p data-th="ถนนเลียบหาดอ่าวนาง ข้างจุดจอดเรือหางยาว เรือออกจากหาดหน้าร้าน">Ao Nang beach road, next to the longtail stop. Boats leave from the beach in front.</p>
+            <p><span data-th="ให้คนขับดู:">Show the driver:</span> <span lang="th" class="nb">เรือน้ำใส ริมหาดอ่าวนาง</span> <span lang="th" class="nb">จังหวัดกระบี่</span></p>
+            <div class="map"><iframe title="Map to the Nam Sai Boats desk" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=8.0322,98.8226&amp;z=16&amp;hl=en&amp;output=embed"></iframe></div>
+          </div>
+          <div>
+            <h3 data-th="ติดต่อ">Ask us</h3>
+            <div class="btns">
+              <a class="btn line" href="https://line.me/R/ti/p/%40318qcicc">LINE</a>
+              <a class="btn outline" href="https://www.google.com/maps/search/?api=1&amp;query=8.0322,98.8226" data-th="เปิดใน Google Maps">Open in Google Maps</a>
+            </div>
+            <h3 data-th="เวลาเปิดเคาน์เตอร์">Booking desk hours</h3>
+            <div id="hours"><div class="hours-row"><span>Every day</span><span>07:00–20:00</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT THIS PACKAGE INCLUDES (demo only, delete for a real client). Thai: this box is for the shop owner. -->
+    <section id="package" class="package" lang="th">
+      <h2>แพ็กเกจ Brand <span class="price-tag nb">฿2,500</span></h2>
+      <p>ทุกอย่างในแบบ Starter และหน้าตาเป็นของร้านเอง สี โลโก้ ฟอนต์ 2 ภาษา อังกฤษ/ไทย และปุ่มส่งข้อความขอจองที่พิมพ์ไว้ให้แล้ว ไม่มีระบบจองหลังบ้าน ร้านตอบในแชทเหมือนเดิม</p>
+      <div class="package-grid">
+        <div>
+          <h3>ได้อะไรเพิ่มจาก Starter</h3>
+          <ul>
+            <li>สีและฟอนต์ของร้าน โลโก้แบบง่าย</li>
+            <li>2 ภาษา อังกฤษเป็นหลัก กดสลับเป็นไทยได้</li>
+            <li>แผนเวลาของแต่ละทัวร์ จุดแวะ ราคาผู้ใหญ่/เด็ก เหมาลำ</li>
+            <li>ราคาและทัวร์ที่เต็ม อ่านจาก Google Sheet ร้านแก้เองได้</li>
+            <li>เตรียมอะไรไปบ้าง คำถามที่พบบ่อย รีวิว</li>
+            <li>ฟอร์มขอจอง: ทัวร์ วัน ผู้ใหญ่ เด็ก โซนโรงแรม บอกเวลารับและราคารวม แล้วเปิด WhatsApp หรือ LINE พร้อมข้อความ 2 ภาษา</li>
+          </ul>
+        </div>
+        <div>
+          <h3>ร้านส่งให้</h3>
+          <ul>
+            <li>ทุกอย่างของ Starter</li>
+            <li>โลโก้ (ถ้ามี) สีที่ชอบ</li>
+            <li>เบอร์ WhatsApp ของร้าน (ลูกค้าต่างชาติส่วนใหญ่ใช้)</li>
+          </ul>
+          <p class="small">ส่งงานใน 5–7 วัน แก้ได้ไม่จำกัดภายในขอบเขตงาน 30 วันหลังส่งมอบแก้บั๊กฟรี ไม่มีค่ารายเดือน
+            อยากให้ลูกค้าเห็นที่นั่งว่างจริง และร้านได้รายชื่อลูกค้าของแต่ละลำ ดูแบบ Advanced</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Nam Sai Boats · <span data-th="ถนนเลียบหาดอ่าวนาง กระบี่">Ao Nang beach road, Krabi</span>
+    <div class="credits"><span data-th="เว็บตัวอย่าง ร้าน ชื่อ เรื่องราว และรีวิวเป็นเรื่องสมมติ ลิงก์ LINE เป็นบัญชีทดสอบ ราคาและค่าอุทยานเป็นตัวอย่าง">Sample site: the shop, names, story and reviews are made up. The LINE link is a test account; prices and park fees are examples.</span>
+      <span data-th="รูปทั้งหมด CC0 ปรับขนาดและครอปเท่านั้น ไม่ได้ถ่ายที่อ่าวนางทุกรูป">Photos resized and cropped only, all CC0 (public domain), not all taken in Ao Nang;</span> <a href="img/CREDITS.md">img/CREDITS.md</a>.
+      <ul class="credit-list">
+        <li>Longtail (top, link preview): <a href="https://wordpress.org/photos/photo/85069cd299/">Faisal Ahammad</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+        <li>Rocks off Railay: <a href="https://wordpress.org/photos/photo/532645f0db/">Atikur Rahman Tonmoy</a> · Limestone island: <a href="https://wordpress.org/photos/photo/7606899985/">Rubel Miah</a></li>
+        <li>Sunset: <a href="https://stocksnap.io/photo/beach-sea-XS0KR4WDQ7">Zukiman Mohamad</a> · Snorkeller: <a href="https://stocksnap.io/photo/uderwater-travel-OPSNOLSZPS">Aleksei Bakulin</a></li>
+        <li>Boats at the beach: <a href="https://wordpress.org/photos/photo/93269cf609/">Faisal Ahammad</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <nav class="dock" aria-label="Quick buttons" data-th-label="ปุ่มลัด">
+    <a href="#tours" data-th="ทัวร์">Tours</a>
+    <a class="go" href="#ask" data-th="ขอจอง">Ask for a seat</a>
+  </nav>
+
+  <script src="hours.js"></script>
+  <script src="brand.js"></script>
+</body>
+</html>
