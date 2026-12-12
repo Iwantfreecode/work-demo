@@ -73,6 +73,9 @@
     .seg button { font: inherit; font-size: 14px; color: inherit; background: none; border: 0; min-height: 40px; min-width: 56px; padding: 0 12px;
                   border-radius: 10px; cursor: pointer; touch-action: manipulation; transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out); }
     .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; }
+    .demo .picks { display: flex; flex-wrap: wrap; gap: 0 12px; }
+    .demo .picks a { color: #FFD3B8; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+    .demo .picks a[aria-current="page"] { color: var(--ink); background: #fff; padding: 0 12px; border-radius: 12px; }
     .demo a.more { color: #FFD3B8; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
 
     @media (max-width: 759px) { .demo a.more { display: none; } }
@@ -251,6 +254,7 @@
   <aside class="demo" aria-label="Demo">
     <div class="wrap">
       <span><span lang="th">ตัวอย่างแพ็กเกจ Custom ฿3,900</span><span lang="en">Custom plan demo, ฿3,900</span></span>
+      <span class="picks" role="group" aria-label="Plans"><a href="../cafe-starter/">Starter ฿1,500</a> <a href="../cafe-brand/">Brand ฿2,500</a> <a href="./" aria-current="page">Custom ฿3,900</a> <a href="../cafe-advanced/">Advanced ฿5,900</a></span>
       <span class="seg" role="group" aria-label="Version">
         <button type="button" data-mode-btn="full" aria-pressed="true"><span lang="th">เต็ม</span><span lang="en">Full</span></button>
         <button type="button" data-mode-btn="simple" aria-pressed="false"><span lang="th">แบบง่าย</span><span lang="en">Simple</span></button>
