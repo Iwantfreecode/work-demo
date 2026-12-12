@@ -1,0 +1,42 @@
+/* Shape and depth tokens for the café demo ladder (Starter, Brand, Custom, Advanced).
+   Copy this file as-is; change colours in each page, not here.
+
+   Corners: three sizes only. Inside a rounded box, the inner radius is
+   outer radius minus the padding (never under half the outer), so the
+   gap stays even around the curve. Example: --r-lg card with 8px padding
+   holds an image with --r-lg-in.
+   corner-shape: squircle gives the smooth "continuous" corner where the
+   browser supports it (Chrome 139+); others fall back to a normal round. */
+:root {
+  --r-lg: 22px;      /* panels: menu board, visit box, package box, shop sign */
+  --r-md: 16px;      /* photo prints, map */
+  --r-sm: 12px;      /* buttons, small tags */
+  --r-lg-in: 14px;   /* image inside an --r-lg box with 8px padding */
+  --r-md-in: 9px;    /* image inside an --r-md box with 8px padding: max(16 - 8, 16 / 2) */
+
+  /* Soft layered shadows: one per element, neutral, never mixed */
+  --shadow-raised:
+    0 0 0 1px rgb(0 0 0 / .04),
+    0 1px 1px -.5px rgb(0 0 0 / .05),
+    0 3px 3px -1.5px rgb(0 0 0 / .05),
+    0 6px 6px -3px rgb(0 0 0 / .05),
+    0 12px 12px -6px rgb(0 0 0 / .05),
+    0 24px 24px -12px rgb(0 0 0 / .05);
+  --shadow-float:
+    0 0 0 1px rgb(0 0 0 / .05),
+    0 2px 4px rgb(0 0 0 / .06),
+    0 8px 16px -4px rgb(0 0 0 / .10),
+    0 24px 40px -12px rgb(0 0 0 / .18);
+
+  /* Motion: press feedback */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --press: 120ms;
+}
+
+/* Smooth continuous corners. Pages add `corner-shape: var(--corner)` to rounded parts;
+   browsers without support ignore it. A squircle looks tighter than a round corner
+   of the same size, so the sizes go up where it is supported. */
+:root { --corner: round; }
+@supports (corner-shape: squircle) {
+  :root { --corner: squircle; --r-lg: 32px; --r-md: 24px; --r-sm: 16px; --r-lg-in: 22px; --r-md-in: 14px; }
+}
