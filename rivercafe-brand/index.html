@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Khwan Nam Coffee | Sunset over Wat Arun, Tha Tien, Bangkok</title>
+
+  <!-- Link preview for LINE / WhatsApp / Facebook. og:image must be a full https:// address, 1200x630. -->
+  <meta name="description" content="Riverside café facing Wat Arun, by Tha Tien pier and Wat Pho. Coffee, Thai tea, mango sticky rice and a roof terrace for sunset. Open every day 08:00–20:00.">
+  <meta property="og:site_name" content="Khwan Nam Coffee">
+  <meta property="og:title" content="Khwan Nam Coffee, sunset over Wat Arun">
+  <meta property="og:description" content="Coffee and Thai tea on a roof terrace facing Wat Arun. Open every day 08:00–20:00.">
+  <meta property="og:image" content="https://iwantfreecode.github.io/work-demo/rivercafe-brand/img/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Wat Arun lit up gold at night">
+  <meta property="og:url" content="https://iwantfreecode.github.io/work-demo/rivercafe-brand/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="th_TH">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0F3B40">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230F3B40'/%3E%3Ccircle cx='24' cy='26' r='9' fill='%23F2B47E'/%3E%3Crect x='8' y='26' width='32' height='14' fill='%230F3B40'/%3E%3Cpath d='M9 31c5-3 10 3 15 0s10 3 15 0M13 37c4-2 7 2 11 0s7 2 11 0' stroke='%23F2B47E' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+
+  <!-- Pridi: Thai + Latin serif with soft, calm curves, for headings. Anuphan: plain Thai + Latin body text. Both free on Google Fonts. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Corner, shadow and motion tokens shared by the whole ladder -->
+  <link rel="stylesheet" href="tokens.css">
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=Pridi:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    /* TOURIST CAFÉ, BEGINNER VERSION (Brand plan). Same layout as the other Brand templates with the shop's own colours, logo and fonts,
+       English first, plus a table request message builder (no booking system behind it).
+       To re-skin for a client: change the colours here, the logo symbol, and the two font names. */
+    :root {
+      --wall:   #F5F0E8;   /* warm sand */
+      --river:  #0F3B40;   /* brand colour: sign, menu board, footer (the river at dusk) */
+      --dawn:   #E07B3C;   /* accent: sunset orange, borders and small marks only */
+      --dawn-soft: #F2B47E;   /* accent on the river colour */
+      --dawn-ink:  #9A4310;   /* accent as text on light backgrounds (5.6:1 on sand) */
+      --ink:    #132323;
+      --muted:  #4B5A58;
+      --paper:  #FFFFFF;
+      --line-green: #06C755;   /* LINE's own button colour. Text on it is dark: white is only 2.3:1 */
+      --line-ink:   #04612A;
+      --wa-green:   #25D366;   /* WhatsApp's own colour. Text on it is dark too */
+      --hair: rgb(15 59 64 / .16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    body { font-family: "Anuphan", sans-serif; background: var(--wall); color: var(--ink); line-height: 1.6; font-size: 17px; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; background: #e2ddd4; }
+    a { color: inherit; }
+    .wrap { max-width: 1000px; margin: 0 auto; padding-inline: 16px; }
+    @media (min-width: 760px) { .wrap { padding-inline: 24px; } }
+    .nb { white-space: nowrap; }
+    h1, h2, h3, .sign-name { font-family: "Pridi", serif; font-weight: 500; line-height: 1.3; }
+    h1 { text-wrap: balance; }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--dawn-ink); outline-offset: 2px; }
+    [id] { scroll-margin-top: 72px; }
+
+    /* ---------- 0. Demo label + plan picker (demo only) ---------- */
+    .demo-strip { background: var(--ink); color: var(--paper); font-size: 14px; border-radius: 0 0 var(--r-sm) var(--r-sm); corner-shape: var(--corner); }
+    .demo-strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; padding-block: 4px; }
+    .picker { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .picker a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; font-weight: 600; color: var(--dawn-soft); }
+    .picker a[aria-current="page"] { background: var(--paper); color: var(--ink); }
+
+    /* Sticky bar: section links, language switch, one main button */
+    .bar { background: var(--river); color: var(--paper); position: sticky; top: 0; z-index: 10;
+           border-radius: 0 0 var(--r-md) var(--r-md); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
+    .bar .wrap { display: flex; justify-content: space-between; align-items: center; height: 56px; gap: 12px; }
+    .bar nav { display: flex; gap: 4px; }
+    .bar nav a { text-decoration: none; padding: 12px 8px; font-size: 16px; }
+    .bar .wordmark { display: none; font-family: "Pridi", serif; font-size: 1.15rem; }
+    .bar .right { display: flex; align-items: center; gap: 12px; }
+    .bar .go { background: var(--dawn-soft); color: var(--ink); text-decoration: none; padding: 8px 16px; font-weight: 600; white-space: nowrap; }
+    .lang { display: flex; border: 1.5px solid rgb(255 255 255 / .55); overflow: hidden; }
+    .lang button { font: inherit; font-size: 15px; font-weight: 600; min-width: 48px; min-height: 40px; background: none; color: var(--paper); border: 0; cursor: pointer; touch-action: manipulation; }
+    .lang button[aria-pressed="true"] { background: var(--paper); color: var(--river); }
+
+    /* ---------- 1. Hero: sign over the photo, today's status, today's sunset ---------- */
+    .hero { display: grid; }
+    .hero-photo { grid-row: 1; aspect-ratio: 4 / 5; max-height: 72svh; width: 100%; overflow: hidden; border-radius: 0 0 var(--r-lg) var(--r-lg); corner-shape: var(--corner); }
+    .hero-photo img { object-position: 50% 60%; border-radius: inherit; }
+    .sign { grid-row: 2; margin: -56px 16px 0; padding: 16px 20px; position: relative; width: fit-content; background: var(--river); color: var(--paper);
+            display: flex; align-items: center; gap: 12px; border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: inset 0 -6px 0 var(--dawn), var(--shadow-float); }
+    .sign svg { width: 48px; height: 48px; flex: none; color: var(--dawn-soft); }
+    .sign-name { font-size: 2.2rem; line-height: 1.1; }
+    .sign-sub { font-size: 15px; opacity: .92; }
+    .hero-text { grid-row: 3; padding: 24px 16px 8px; }
+    .hero h1 { font-size: clamp(1.8rem, 7vw, 2.7rem); color: var(--river); }
+    .hero-text p { max-width: 34em; margin-top: 8px; }
+    @media (min-width: 760px) {
+      .hero-photo { aspect-ratio: 21 / 9; max-height: 70svh; }
+      .sign { margin: -72px 0 0 max(24px, calc(50% - 476px)); padding: 20px 28px; }
+      .sign-name { font-size: 3.2rem; }
+      .hero-text { width: min(1000px, 100%); margin: 0 auto; padding: 24px 24px 8px; }
+    }
+    .status { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 16px; }
+    .now, .sunset { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; }
+    .now { color: var(--dawn-ink); }
+    .now::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+    .now.is-open { color: var(--line-ink); }
+    .sunset svg { width: 22px; height: 22px; color: var(--dawn); flex: none; }
+
+    /* ---------- 2. Menu board (filled from menu.csv) ---------- */
+    .board { margin: 40px 0 0; background: var(--river); color: var(--paper); padding: 32px 24px; border-radius: var(--r-lg); corner-shape: var(--corner); }
+    .board h2 { font-size: 1.9rem; text-align: center; }
+    .board .note { text-align: center; opacity: .88; font-size: 15px; margin-bottom: 8px; }
+    .board h3 { color: var(--dawn-soft); font-size: 1.2rem; margin-top: 24px; }
+    .board-grid { display: grid; gap: 0 48px; }
+    @media (min-width: 760px) { .board-grid { grid-template-columns: 1fr 1fr; } }
+    .item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px dashed rgb(255 255 255 / .3); }
+    .item .name { font-weight: 600; font-size: 1.08rem; }
+    .item .dur { display: block; font-weight: 400; font-size: 14px; opacity: .82; }
+    .item .price { white-space: nowrap; flex: none; margin-left: auto; font-weight: 600; font-size: 1.3rem; color: var(--dawn-soft); font-variant-numeric: tabular-nums; }
+    .item .price::after { content: " THB"; font-size: 14px; font-weight: 400; opacity: .85; }
+    .tag { display: inline-block; white-space: nowrap; font-size: 13px; font-weight: 600; padding: 0 8px; border-radius: 6px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 2px 0; font-weight: 600; }
+    .tag.best { background: var(--dawn-soft); color: var(--ink); }
+    .tag.vegan { background: #2E6B47; color: #fff; }
+    .tag.nuts, .tag.nocaf, .tag.out { border: 1px solid rgb(255 255 255 / .6); }
+    .item.out .name > span:first-child, .item.out .price { opacity: .55; }
+    .item.out .price { text-decoration: line-through; }
+    .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; font-size: 14px; opacity: .9; margin-top: 8px; }
+    .board .sheet-note { text-align: center; font-size: 14px; opacity: .85; margin-top: 16px; }
+
+    .snaps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 24px; }
+    @media (min-width: 760px) { .snaps { grid-template-columns: repeat(4, 1fr); } }
+    .print { background: var(--paper); padding: 8px 8px 12px; border-radius: var(--r-md); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
+    .print .img { aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--r-md-in); corner-shape: var(--corner); }
+    .print figcaption { font-size: 14px; padding-top: 8px; font-weight: 600; }
+    .snaps .print:nth-child(odd)  { transform: rotate(-1.2deg); }
+    .snaps .print:nth-child(even) { transform: rotate(1deg); }
+
+    /* ---------- 3. Promotion ---------- */
+    .promo { margin-top: 48px; background: var(--dawn-soft); color: var(--ink); padding: 24px; display: grid; gap: 8px 32px; align-items: center; border-radius: var(--r-lg); corner-shape: var(--corner); }
+    @media (min-width: 760px) { .promo { grid-template-columns: 1.4fr 1fr; padding: 32px; } }
+    .promo .label { font-size: 14px; font-weight: 600; }
+    .promo h2 { font-size: 1.7rem; }
+    .promo .when { font-weight: 600; }
+    .promo .small { font-size: 15px; }
+
+    /* ---------- 4. Story ---------- */
+    .story { display: grid; gap: 24px; align-items: center; padding: 64px 0 48px; }
+    @media (min-width: 760px) { .story { grid-template-columns: 1fr 1fr; gap: 48px; } }
+    .story h2 { color: var(--dawn-ink); font-size: 1.8rem; margin-bottom: 8px; }
+    .story p + p { margin-top: 12px; }
+    .story .print .img { aspect-ratio: 4 / 3; }
+
+    /* ---------- 5. Reviews (sample text, clearly labelled) ---------- */
+    .reviews { padding: 0 0 56px; }
+    .reviews h2 { font-size: 1.8rem; color: var(--river); }
+    .sample { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--dawn-ink); border: 1.5px solid var(--dawn-ink); padding: 0 8px; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .quotes { display: grid; margin-top: 16px; }
+    .quotes figure { padding: 16px 0; border-top: 1px solid var(--hair); }
+    @media (min-width: 760px) {
+      .quotes { grid-template-columns: repeat(3, 1fr); }
+      .quotes figure { padding: 16px 24px; } .quotes figure + figure { border-left: 1px solid var(--hair); }
+      .quotes figure:first-child { padding-left: 0; } .quotes figure:last-child { padding-right: 0; }
+    }
+    .quotes blockquote { font-family: "Pridi", serif; font-size: 1.15rem; line-height: 1.5; }
+    .quotes figcaption { margin-top: 8px; font-size: 15px; color: var(--muted); }
+
+    /* ---------- 6. Table request: steps + message builder ---------- */
+    .order { padding: 8px 0 56px; display: grid; gap: 32px; }
+    @media (min-width: 760px) { .order { grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: start; } }
+    .order h2 { color: var(--river); font-size: 1.8rem; margin-bottom: 8px; }
+    .steps { list-style: none; counter-reset: s; margin-top: 16px; }
+    .steps li { counter-increment: s; display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--hair); }
+    .steps li::before { content: counter(s); font-weight: 600; font-size: 1.3rem; color: var(--river); line-height: 1.4; }
+    .steps strong { display: block; }
+    .steps span { color: var(--muted); font-size: 15px; }
+    .rule { margin-top: 16px; padding: 12px 16px; background: var(--paper); box-shadow: inset 4px 0 0 var(--dawn), var(--shadow-raised); font-size: 15px; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .compose { background: var(--paper); padding: 24px; box-shadow: var(--shadow-raised); border-radius: var(--r-lg); corner-shape: var(--corner); }
+    .compose h3 { font-size: 1.2rem; margin-bottom: 4px; }
+    .field { display: grid; gap: 4px; margin-top: 12px; }
+    .field label, .field legend { font-size: 15px; font-weight: 600; }
+    .field input, .field select, .field textarea { font: inherit; font-size: 16px; min-height: 48px; padding: 8px 12px; border: 1.5px solid rgb(19 35 35 / .35); background: var(--paper); color: var(--ink); width: 100%;
+      border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .field textarea { min-height: 72px; resize: vertical; }
+    .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--river); outline-offset: 1px; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .hint { font-size: 14px; color: var(--muted); }
+    fieldset.field { border: 0; }
+    .seats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .seats label { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 12px; border: 1.5px solid rgb(19 35 35 / .25); font-weight: 400; cursor: pointer;
+      border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .seats label:has(input:checked) { border-color: var(--river); background: rgb(15 59 64 / .06); font-weight: 600; }
+    .seats input { width: 20px; height: 20px; accent-color: var(--river); flex: none; }
+    .preview { margin-top: 16px; font-size: 14px; color: var(--muted); }
+    .preview pre { margin-top: 4px; white-space: pre-wrap; background: var(--wall); border: 1px solid var(--hair); padding: 12px; color: var(--ink); font-family: inherit; font-size: 15px;
+      border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .sends { display: grid; gap: 8px; margin-top: 16px; }
+    .demo-note { margin-top: 8px; font-size: 14px; color: var(--muted); }
+
+    /* ---------- 7. Visit: map, buttons, hours ---------- */
+    .visit { background: var(--paper); padding: 32px 24px; border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
+    .visit h2 { color: var(--river); font-size: 1.7rem; margin-bottom: 8px; }
+    .visit h3 { font-size: 17px; margin: 24px 0 8px; font-family: "Anuphan", sans-serif; font-weight: 600; }
+    .visit-grid { display: grid; gap: 32px; }
+    @media (min-width: 760px) { .visit-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
+    .how { margin-top: 12px; padding-left: 20px; }
+    .how li + li { margin-top: 4px; }
+    .map { aspect-ratio: 4 / 3; margin-top: 16px; background: var(--wall); border: 1px solid rgb(0 0 0 / .1); border-radius: var(--r-md); corner-shape: var(--corner); overflow: hidden; }
+    .map iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; text-align: center;
+      text-decoration: none; padding: 8px 12px; border: 1.5px solid var(--river); color: var(--river); font-weight: 600;
+      touch-action: manipulation; transition: transform var(--press) var(--ease-out); border-radius: var(--r-sm); corner-shape: var(--corner);
+    }
+    .btn:active, .bar .go:active, .dock a:active { transform: scale(0.97); }
+    .btn.line { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
+    .btn.wa { background: var(--wa-green); border-color: var(--wa-green); color: var(--ink); }
+    .btn.wide { grid-column: 1 / -1; }
+    .btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+    .hours-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgb(0 0 0 / .08); font-variant-numeric: tabular-nums; }
+    .hours-row.today { color: var(--dawn-ink); font-weight: 600; }
+    .bar .go, .picker a, .lang, .tag.best { border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .lang button { border-radius: 0; }
+
+    /* ---------- 8. What this package includes (demo only) ---------- */
+    .package { margin: 48px 0 64px; border: 2px dashed var(--river); padding: 24px; background: rgb(255 255 255 / .55); border-radius: var(--r-lg); corner-shape: var(--corner); }
+    .package h2 { color: var(--river); font-size: 1.5rem; }
+    .package .price-tag { color: var(--dawn-ink); }
+    .package h3 { font-size: 17px; margin-bottom: 8px; font-family: "Anuphan", sans-serif; font-weight: 600; }
+    .package-grid { display: grid; gap: 24px; margin-top: 16px; }
+    @media (min-width: 760px) { .package-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
+    .package ul { padding-left: 20px; }
+    .package li + li { margin-top: 4px; }
+    .package .small { font-size: 15px; color: var(--muted); margin-top: 16px; }
+    details { margin-top: 16px; }
+    summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--river); }
+    details pre { background: var(--paper); border: 1px solid var(--hair); padding: 12px; overflow-x: auto; font-size: 13px; line-height: 1.5; border-radius: var(--r-sm); corner-shape: var(--corner); }
+
+    footer { background: var(--river); color: var(--paper); text-align: center; padding: 32px 16px; font-size: 15px; border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
+    footer svg { width: 36px; height: 36px; color: var(--dawn-soft); margin: 0 auto 8px; display: block; }
+    footer .credits { opacity: .88; font-size: 13px; margin-top: 12px; max-width: 46em; margin-inline: auto; }
+    footer .credit-list { list-style: none; margin-top: 4px; }
+
+    /* ---------- Phone: buttons fixed at the bottom, in thumb reach ---------- */
+    .dock { display: none; }
+    @media (max-width: 759px) {
+      .bar nav, .bar .go { display: none; }
+      .bar .wordmark { display: block; }
+      .dock {
+        display: grid; grid-template-columns: 1fr 1fr 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+        background: var(--river); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); gap: 8px;
+        border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); box-shadow: var(--shadow-float);
+      }
+      .dock a { min-height: 48px; display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; font-weight: 600;
+                border: 1.5px solid rgb(255 255 255 / .5); touch-action: manipulation; border-radius: var(--r-sm); corner-shape: var(--corner);
+                transition: transform var(--press) var(--ease-out); }
+      .dock a.go { background: var(--dawn-soft); border-color: var(--dawn-soft); color: var(--ink); }
+      body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+      footer { margin-bottom: -1px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Logo: the sun going down behind the river. Drawn once and reused. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 48 48">
+      <path d="M13 26a11 11 0 0 1 22 0z" fill="currentColor"/>
+      <g stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M6 31c6-3.5 12 3.5 18 0s12 3.5 18 0"/>
+        <path d="M11 38c4.5-2.5 9 2.5 13 0s8.5 2.5 13 0"/>
+        <path d="M24 9v4M11 14l3 3M37 14l-3 3"/>
+      </g>
+    </symbol>
+    <symbol id="i-sunset" viewBox="0 0 24 24"><path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 5v4M10 7l2 2 2-2M4.5 11l1.6 1.2M19.5 11l-1.6 1.2M5 21.5h14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <!-- DEMO LABEL + VERSION PICKER (delete for a real client) -->
+  <div class="demo-strip">
+    <div class="wrap">
+      <span data-th="ตัวอย่างเว็บคาเฟ่ย่านท่องเที่ยว แพ็กเกจ Brand ฿2,500">Sample: tourist café site, Brand plan ฿2,500</span>
+      <div class="picker" role="group" aria-label="Pick a version" data-th-label="เลือกแบบ">
+        <a href="../rivercafe-starter/">Starter ฿1,500</a>
+        <a href="./" aria-current="page">Brand ฿2,500</a>
+        <a href="../rivercafe-custom/">Custom ฿3,900</a>
+        <a href="../rivercafe-advanced/">Advanced ฿5,900</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="wrap">
+      <nav aria-label="Page sections" data-th-label="ส่วนของหน้า">
+        <a href="#menu" data-th="เมนู">Menu</a><a href="#table" data-th="จองโต๊ะ">Table</a><a href="#story" data-th="เรื่องร้าน">About</a><a href="#visit" data-th="แผนที่">Find us</a>
+      </nav>
+      <span class="wordmark">Khwan Nam</span>
+      <div class="right">
+        <div class="lang" role="group" aria-label="Language / ภาษา">
+          <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+          <button type="button" data-lang="th" aria-pressed="false" lang="th">TH</button>
+        </div>
+        <a class="go" href="#table" data-th="ขอจองโต๊ะริมน้ำ">Ask for a river table</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="sign">
+      <svg aria-hidden="true"><use href="#mark"/></svg>
+      <div>
+        <div class="sign-name">Khwan Nam</div>
+        <div class="sign-sub" data-th="กาแฟริมน้ำ · ท่าเตียน กรุงเทพฯ">Coffee by the river · Tha Tien, Bangkok</div>
+      </div>
+    </div>
+    <div class="hero-photo"><img src="img/hero.jpg" alt="Wat Arun lit up gold against the night sky" data-th-alt="วัดอรุณเปิดไฟสีทองยามค่ำคืน" width="1600" height="1066" fetchpriority="high"></div>
+    <div class="hero-text">
+      <h1 data-th="นั่งจิบกาแฟ ดูพระอาทิตย์ตกหลังวัดอรุณ">Watch the sun go down behind Wat Arun</h1>
+      <p data-th="คาเฟ่เล็ก ๆ ริมเจ้าพระยา เดินจากวัดโพธิ์และท่าเรือท่าเตียน 3 นาที ดาดฟ้าหันหน้าตรงไปที่วัดอรุณ ตอนเย็นแดดสีส้มลงหลังพระปรางค์ แล้ววัดก็เปิดไฟ">A small café on the Chao Phraya, 3 minutes' walk from Wat Pho and Tha Tien pier. Our roof faces Wat Arun head-on: in the evening the sun drops behind the towers, then the temple lights up.</p>
+      <div class="status">
+        <!-- Filled in by hours.js and brand.js. Without JavaScript the plain text stays. -->
+        <span class="now" data-now>Open every day 08:00–20:00</span>
+        <span class="sunset"><svg aria-hidden="true"><use href="#i-sunset"/></svg><span id="sunset-line">Sunset is around 18:00</span></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- MENU BOARD: filled from menu.csv (a Google Sheet in a real job). The lines below show if the sheet cannot load. -->
+    <section id="menu" class="board">
+      <h2 data-th="เมนู">Menu</h2>
+      <p class="note" data-th="ราคาเป็นบาท เปลี่ยนเป็นนมโอ๊ตหรือนมถั่วเหลือง +20 อยากหวานน้อยบอกได้">Prices in Thai baht. Oat or soy milk +20. Ask for "less sweet": Thai drinks are sweet as standard.</p>
+      <div class="board-grid" id="menu-grid">
+        <div>
+          <h3 data-th="กาแฟ">Coffee</h3>
+          <div class="item"><span class="name"><span data-th="ลาเต้เย็น">Iced latte</span><span class="tags"><span class="tag best" data-th="ขายดี">Most ordered</span></span><span class="dur" data-th="ร้อน 90">Hot 90</span></span><span class="price">100</span></div>
+          <div class="item"><span class="name"><span data-th="โอเลี้ยง">Thai iced coffee (oliang)</span><span class="dur" data-th="เข้ม หวาน ใส่นมข้น">Strong and sweet, with condensed milk</span></span><span class="price">80</span></div>
+          <div class="item"><span class="name"><span data-th="กาแฟมะพร้าวน้ำหอม">Coconut iced coffee</span><span class="tags"><span class="tag vegan" data-th="วีแกน">Vegan</span></span></span><span class="price">130</span></div>
+          <h3 data-th="ชาและเครื่องดื่ม">Tea and more</h3>
+          <div class="item"><span class="name"><span data-th="ชาไทย">Thai milk tea</span></span><span class="price">90</span></div>
+          <div class="item"><span class="name"><span data-th="น้ำอัญชันมะนาว">Butterfly pea lemonade</span><span class="tags"><span class="tag vegan" data-th="วีแกน">Vegan</span></span></span><span class="price">100</span></div>
+        </div>
+        <div>
+          <h3 data-th="ของหวานและของว่าง">Sweet and small plates</h3>
+          <div class="item"><span class="name"><span data-th="ข้าวเหนียวมะม่วง">Mango sticky rice</span><span class="tags"><span class="tag best" data-th="ขายดี">Most ordered</span></span></span><span class="price">150</span></div>
+          <div class="item"><span class="name"><span data-th="ขนมปังสังขยาใบเตย">Toast with pandan custard</span></span><span class="price">90</span></div>
+          <div class="item"><span class="name"><span data-th="ครัวซองต์เนยสด">Butter croissant</span></span><span class="price">85</span></div>
+        </div>
+      </div>
+      <p class="sheet-note" id="sheet-note" data-th="เมนูนี้อ่านจากตาราง ร้านแก้ราคาหรือปิดเมนูที่หมดได้เอง">This menu is read from a sheet: the café changes prices or marks a dish "sold out" itself.</p>
+    </section>
+
+    <div class="snaps">
+      <figure class="print"><div class="img"><img src="img/latte.jpg" alt="A hot latte with a leaf drawn in the foam, on a dark wooden table" data-th-alt="ลาเต้ร้อนลายใบไม้บนโต๊ะไม้" loading="lazy" width="512" height="640"></div><figcaption data-th="ลาเต้">Latte</figcaption></figure>
+      <figure class="print"><div class="img"><img src="img/coconut.jpg" alt="Two creamy iced coffees with black straws on rope coasters" data-th-alt="กาแฟเย็นสองแก้วบนที่รองแก้วเชือก" loading="lazy" width="800" height="1000"></div><figcaption data-th="กาแฟมะพร้าว">Coconut coffee</figcaption></figure>
+      <figure class="print"><div class="img"><img src="img/matcha.jpg" alt="An iced matcha latte in a clear glass, green on top" data-th-alt="มัทฉะลาเต้เย็นในแก้วใส" loading="lazy" width="800" height="1000"></div><figcaption data-th="มัทฉะเย็น">Iced matcha</figcaption></figure>
+      <figure class="print"><div class="img"><img src="img/mango.jpg" alt="Mango sticky rice on a white plate with coconut cream" data-th-alt="ข้าวเหนียวมะม่วงบนจานขาว" loading="lazy" width="800" height="1001"></div><figcaption data-th="ข้าวเหนียวมะม่วง">Mango sticky rice</figcaption></figure>
+    </div>
+
+    <!-- PROMOTION (sample) -->
+    <section class="promo" aria-labelledby="promo-h">
+      <div>
+        <p class="label" data-th="โปรโมชัน (ตัวอย่าง)">Promotion (sample)</p>
+        <h2 id="promo-h" data-th="บ่ายร้อน ๆ แก้วที่สองครึ่งราคา">Hot afternoon: second iced drink half price</h2>
+        <p class="small" data-th="ทุกวัน 13:00–15:00 ช่วงที่แดดแรงที่สุด นั่งห้องแอร์ชั้นล่างได้">Every day 13:00–15:00, when the sun is strongest. Sit in the air-con room downstairs.</p>
+      </div>
+      <p class="when" data-th="ร้านเปลี่ยนโปรเองได้ในตาราง">The café changes this line itself in the sheet.</p>
+    </section>
+
+    <!-- STORY -->
+    <section id="story" class="story">
+      <figure class="print"><div class="img"><img src="img/river.jpg" alt="Boats on the wide brown Chao Phraya with Bangkok towers behind" data-th-alt="เรือในแม่น้ำเจ้าพระยา มีตึกกรุงเทพฯ อยู่ด้านหลัง" loading="lazy" width="960" height="720"></div></figure>
+      <div>
+        <h2 data-th="ตึกแถวเก่าที่มีดาดฟ้าริมน้ำ">An old shophouse with a roof on the river</h2>
+        <p data-th="อากงอาม่าของขวัญขายปลาแห้งที่ตึกแถวนี้มาสี่สิบปี ปี 2019 ขวัญเปลี่ยนชั้นล่างเป็นบาร์กาแฟ แล้วตั้งโต๊ะบนดาดฟ้า มองตรงข้ามแม่น้ำไปเห็นวัดอรุณพอดี">Khwan's grandparents sold dried fish from this shophouse for forty years. In 2019 she turned the ground floor into a coffee bar and put tables on the roof, right across the river from Wat Arun.</p>
+        <p data-th="เมล็ดกาแฟคั่วที่เชียงราย นมสดจากฟาร์มในราชบุรี มะม่วงซื้อจากปากคลองตลาดทุกเช้า">Our beans are roasted in Chiang Rai, the milk comes from a farm in Ratchaburi, and we buy mangoes at Pak Khlong Talat every morning.</p>
+      </div>
+    </section>
+
+    <!-- REVIEWS (sample text) -->
+    <section class="reviews" aria-labelledby="rev-h">
+      <h2 id="rev-h" data-th="ลูกค้าพูดถึงเรา">What guests say</h2>
+      <span class="sample" data-th="ข้อความตัวอย่าง ร้านจริงใช้รีวิวจริงจาก Google">Sample text: a real shop uses its own Google reviews</span>
+      <div class="quotes">
+        <figure><blockquote data-th="“มาหลังวัดโพธิ์ ห้องแอร์ช่วยชีวิต แล้วขึ้นไปดูพระอาทิตย์ตก คุ้มมาก”">“We came after Wat Pho, the air-con saved us, then we went up for sunset. Worth it.”</blockquote><figcaption data-th="ลูกค้าจากออสเตรเลีย">Guest from Australia</figcaption></figure>
+        <figure><blockquote data-th="“กาแฟมะพร้าวคือดีมาก ขอหวานน้อยได้ด้วย”">“The coconut coffee is so good, and they make it less sweet if you ask.”</blockquote><figcaption data-th="ลูกค้าจากเยอรมนี">Guest from Germany</figcaption></figure>
+        <figure><blockquote data-th="“ส่งไลน์ขอโต๊ะริมน้ำไว้ก่อน มาถึงโต๊ะรออยู่แล้ว”">“We sent a message for a rail table the day before. It was waiting for us.”</blockquote><figcaption data-th="ลูกค้าจากสิงคโปร์">Guest from Singapore</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- TABLE REQUEST: steps + message builder. Nothing is booked by the page: the café answers in chat. -->
+    <section id="table" class="order">
+      <div>
+        <h2 data-th="ขอโต๊ะริมน้ำ">Ask for a river table</h2>
+        <p data-th="โต๊ะริมราวบนดาดฟ้ามีแค่ 8 ตัว ช่วงพระอาทิตย์ตกเต็มเร็ว ส่งข้อความมาก่อน ร้านตอบยืนยันในแชท">The rail on the roof has only 8 tables and they go fast around sunset. Send us a message first and we confirm in the chat.</p>
+        <ol class="steps">
+          <li><div><strong data-th="เลือกวัน เวลา และที่นั่ง">Pick a day, time and seat</strong><span data-th="ข้อความภาษาอังกฤษและไทยจะพิมพ์ให้อัตโนมัติ">The message writes itself in English and Thai.</span></div></li>
+          <li><div><strong data-th="ส่งทาง WhatsApp หรือ LINE">Send it on WhatsApp or LINE</strong><span data-th="ใช้แอปที่มีอยู่แล้ว ไม่ต้องสมัครอะไร">Use the app you already have, no sign-up.</span></div></li>
+          <li><div><strong data-th="ร้านตอบยืนยัน">We reply to confirm</strong><span data-th="ปกติภายใน 15 นาที ช่วง 08:00–20:00">Usually within 15 minutes, 08:00–20:00.</span></div></li>
+        </ol>
+        <p class="rule" data-th="กันโต๊ะให้ 15 นาที ไม่มีมัดจำ ช่วงพระอาทิตย์ตกนั่งได้ 90 นาที">We hold the table for 15 minutes. No deposit. Around sunset, rail tables are for 90 minutes.</p>
+      </div>
+
+      <form class="compose" id="compose" novalidate>
+        <h3 data-th="เขียนข้อความขอโต๊ะ">Write your table request</h3>
+        <p class="hint" id="f-sun-hint">Sunset today is around 18:00.</p>
+        <div class="two">
+          <div class="field">
+            <label for="f-date" data-th="วันที่">Day</label>
+            <input id="f-date" type="date" required>
+          </div>
+          <div class="field">
+            <label for="f-people" data-th="จำนวนคน">People</label>
+            <select id="f-people">
+              <option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-time" data-th="เวลา">Time</label>
+          <select id="f-time"></select>
+        </div>
+        <fieldset class="field">
+          <legend data-th="อยากนั่งตรงไหน">Where would you like to sit?</legend>
+          <div class="seats">
+            <label><input type="radio" name="seat" value="rail" checked><span data-th="ริมราว ดาดฟ้า">Roof, by the rail</span></label>
+            <label><input type="radio" name="seat" value="roof"><span data-th="ดาดฟ้า">Roof, anywhere</span></label>
+            <label><input type="radio" name="seat" value="inside"><span data-th="ห้องแอร์">Inside, air-con</span></label>
+            <label><input type="radio" name="seat" value="any"><span data-th="ที่ไหนก็ได้">Anywhere</span></label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="f-name" data-th="ชื่อ">Your name</label>
+          <input id="f-name" type="text" autocomplete="name" data-th-ph="เช่น Anna" placeholder="e.g. Anna">
+        </div>
+        <div class="field">
+          <label for="f-note" data-th="หมายเหตุ (ถ้ามี)">Note (optional)</label>
+          <textarea id="f-note" data-th-ph="เช่น วันเกิด / มีเก้าอี้เด็ก" placeholder="e.g. birthday, baby chair, allergy"></textarea>
+        </div>
+        <div class="preview" aria-live="polite">
+          <span data-th="ข้อความที่จะส่ง">Your message</span>
+          <pre id="f-pre"></pre>
+        </div>
+        <div class="sends">
+          <a class="btn wa" id="f-wa" href="#" data-th="ส่งทาง WhatsApp">Send on WhatsApp</a>
+          <a class="btn line" id="f-line" href="#" data-th="ส่งทาง LINE">Send on LINE</a>
+        </div>
+        <p class="demo-note" data-th="ตัวอย่าง: LINE เปิดบัญชีทดสอบ WhatsApp ให้เลือกแชทเอง เว็บจริงใส่เบอร์ร้าน">Demo: LINE opens a test account and WhatsApp asks you to pick a chat. A real site goes straight to the café's number.</p>
+      </form>
+    </section>
+
+    <!-- VISIT -->
+    <section id="visit" class="visit">
+      <div class="visit-grid">
+        <div>
+          <h2 data-th="มาที่ร้าน">Find us</h2>
+          <p data-th="ซอยท่าเตียน ถนนมหาราช พระนคร กรุงเทพฯ">Soi Tha Tien, off Maharat Road, Bangkok. Show the driver: <span lang="th" class="nb">ร้านกาแฟขวัญน้ำ ซอยท่าเตียน</span> <span lang="th" class="nb">ถนนมหาราช</span></p>
+          <ol class="how">
+            <li data-th="จากวัดโพธิ์: ข้ามถนนมหาราช เดินเข้าซอยท่าเตียนไปทางแม่น้ำ 3 นาที">From Wat Pho: cross Maharat Road and walk down Soi Tha Tien towards the river. 3 minutes.</li>
+            <li data-th="ทางเรือ: เรือด่วนเจ้าพระยา ลงท่าเตียน (N8) ร้านอยู่ห่างท่า 50 เมตร">By boat: Chao Phraya Express to Tha Tien pier (N8). We are 50 metres from the pier.</li>
+            <li data-th="จากวัดอรุณ: เรือข้ามฟากมาขึ้นท่าเตียน 4 นาที">From Wat Arun: the cross-river ferry lands at Tha Tien, 4 minutes.</li>
+          </ol>
+          <div class="map">
+            <iframe title="Map to Khwan Nam Coffee" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="https://maps.google.com/maps?q=13.7462,100.4916&amp;z=17&amp;hl=en&amp;output=embed"></iframe>
+          </div>
+        </div>
+        <div>
+          <h3 data-th="ติดต่อ">Message us</h3>
+          <div class="btns">
+            <a class="btn wa" href="https://wa.me/" data-th="WhatsApp">WhatsApp</a>
+            <a class="btn line" href="https://line.me/R/ti/p/%40318qcicc">LINE</a>
+            <a class="btn" href="https://www.instagram.com/">Instagram</a>
+            <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=13.7462,100.4916" data-th="Google Maps">Google Maps</a>
+          </div>
+          <h3 data-th="เวลาเปิด">Opening hours</h3>
+          <div id="hours"><div class="hours-row"><span>Every day</span><span>08:00–20:00</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT THIS PACKAGE INCLUDES (demo only). Thai first: this box is for the shop owner. -->
+    <section id="package" class="package" lang="th">
+      <h2>แพ็กเกจ Brand <span class="price-tag nb">฿2,500</span></h2>
+      <p>ทุกอย่างใน Starter บวกหน้าตาเป็นของร้านเอง และ 2 ภาษา อังกฤษก่อน มีปุ่มสลับไทย เหมาะกับคาเฟ่ที่ลูกค้าต่างชาติเยอะ</p>
+      <div class="package-grid">
+        <div>
+          <h3>เพิ่มจาก Starter</h3>
+          <ul>
+            <li>สี โลโก้ และฟอนต์ของร้าน</li>
+            <li>อังกฤษ / ไทย สลับได้ จำภาษาที่ลูกค้าเลือก</li>
+            <li>เมนูอ่านจาก Google Sheet ร้านแก้ราคา ใส่ป้ายวีแกน มีถั่ว หรือปิดเมนูที่หมดได้เอง</li>
+            <li>เวลาพระอาทิตย์ตกวันนี้ คำนวณบนมือถือ ไม่ต้องต่ออะไรเพิ่ม</li>
+            <li>ส่วนโปรโมชันและรีวิว</li>
+            <li>ปุ่มเขียนข้อความขอโต๊ะ ส่งทาง WhatsApp หรือ LINE มีทั้งอังกฤษและไทยในข้อความเดียว</li>
+          </ul>
+        </div>
+        <div>
+          <h3>ไม่มีระบบจองหลังบ้าน</h3>
+          <p>ลูกค้าส่งข้อความ ร้านตอบในแชทเอง เหมือนเดิม ถ้าอยากให้เว็บเช็กโต๊ะว่าง กันรอบพระอาทิตย์ตก และส่งการ์ดสรุปเข้าไลน์ร้าน ดูแบบ Advanced</p>
+          <p class="small">ส่งงานใน 5–7 วัน แก้ได้ไม่จำกัดภายในขอบเขตงาน 30 วันหลังส่งมอบแก้บั๊กฟรี เว็บเป็นของร้าน ไม่มีค่ารายเดือน ไม่รวมโดเมน</p>
+          <details>
+            <summary>ตารางเมนูหน้าตาแบบนี้</summary>
+            <pre>section,name_en,name_th,note_en,note_th,price,tags,available
+coffee,Iced latte,ลาเต้เย็น,Hot 90,ร้อน 90,100,best,yes
+sweet,Mango sticky rice,ข้าวเหนียวมะม่วง,...,150,best vegan,yes
+sweet,Avocado toast,ขนมปังอะโวคาโด,...,180,vegan,no</pre>
+            <p class="small">tags: best (ขายดี) vegan nuts (มีถั่ว) nocaf (ไม่มีคาเฟอีน) · available = no จะขีดฆ่าและขึ้น “หมด” ตัวอย่างนี้อ่านจากไฟล์ menu.csv</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <svg aria-hidden="true"><use href="#mark"/></svg>
+    Khwan Nam Coffee · Soi Tha Tien, Maharat Road, Bangkok
+    <div class="credits"><span data-th="เว็บตัวอย่าง: ร้าน ชื่อ เรื่องราว และรีวิวเป็นเรื่องสมมติ ลิงก์ LINE เป็นบัญชีทดสอบ แผนที่ชี้ไปที่ท่าเตียน ไม่ใช่ร้านจริง">Sample site: the café, names, story and reviews are made up. The LINE link is a test account and the map points at Tha Tien, not a real shop.</span>
+      Photos resized and cropped only, all CC0 (public domain); full list in <a href="img/CREDITS.md">img/CREDITS.md</a>.
+      <ul class="credit-list">
+        <li>Wat Arun at night (top, link preview): <a href="https://wordpress.org/photos/photo/845640292a/">Courtney Robertson</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+        <li>Latte: <a href="https://stocksnap.io/photo/coffee-latte-RP0EJV51J6">Nolan Issac</a>, CC0 · Iced coffees: <a href="https://wordpress.org/photos/photo/9146a2ad7d/">shreyadhakal</a>, CC0</li>
+        <li>Iced matcha: <a href="https://wordpress.org/photos/photo/35469c7525/">Manjil Aryal</a>, CC0 · Mango sticky rice: <a href="https://wordpress.org/photos/photo/7386959ffe/">Faisal Ahammad</a>, CC0</li>
+        <li>River: <a href="https://wordpress.org/photos/photo/22164079b8/">Topher</a>, CC0</li>
+      </ul>
+    </div>
+  </footer>
+
+  <nav class="dock" aria-label="Quick buttons" data-th-label="ปุ่มลัด">
+    <a href="#menu" data-th="เมนู">Menu</a>
+    <a href="https://www.google.com/maps/search/?api=1&amp;query=13.7462,100.4916" data-th="แผนที่">Map</a>
+    <a class="go" href="#table" data-th="จองโต๊ะ">Table</a>
+  </nav>
+
+  <script src="hours.js"></script>
+  <script src="sun.js"></script>
+  <script src="brand.js"></script>
+</body>
+</html>
