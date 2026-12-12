@@ -60,6 +60,7 @@
     .demo-strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; padding-block: 4px; }
     .demo-strip .picks { display: flex; flex-wrap: wrap; gap: 0 16px; }
     .demo-strip a { color: #FFD9A8; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+    .demo-strip a[aria-current="page"] { color: var(--ink); background: var(--paper); padding: 0 12px; border-radius: var(--r-sm); corner-shape: var(--corner); }
 
     /* Sticky bar: section links + the one main button (add on LINE) */
     .bar { background: var(--green); color: var(--paper); position: sticky; top: 0; z-index: 10; }
@@ -202,7 +203,7 @@
   <div class="demo-strip">
     <div class="wrap">
       <span>ตัวอย่างแพ็กเกจ Starter ฿1,500</span>
-      <span class="picks"><a href="#package">ดูว่าได้อะไรบ้าง</a> <a href="../cafe-brand/">ดูแบบ Brand ฿2,500</a></span>
+      <span class="picks"><a href="./" aria-current="page">Starter ฿1,500</a> <a href="../cafe-brand/">Brand ฿2,500</a> <a href="../cafe-custom/">Custom ฿3,900</a> <a href="../cafe-advanced/">Advanced ฿5,900</a></span>
     </div>
   </div>
 

@@ -59,6 +59,8 @@
     .demo-strip { background: var(--ink); color: var(--paper); font-size: 14px; }
     .demo-strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; padding-block: 4px; }
     .demo-strip a { color: #FFD9A8; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+    .demo-strip .picks { display: flex; flex-wrap: wrap; gap: 0 16px; }
+    .demo-strip a[aria-current="page"] { color: var(--ink); background: var(--paper); padding: 0 12px; border-radius: var(--r-sm); corner-shape: var(--corner); }
 
     /* Sticky bar: section links + the one main button (add on LINE) */
     .bar { background: var(--green); color: var(--paper); position: sticky; top: 0; z-index: 10; }
@@ -314,7 +316,7 @@
   <div class="demo-strip">
     <div class="wrap">
       <span>ตัวอย่างแพ็กเกจ Advanced ฿5,900 · ลองสั่งจริงในหน้านี้ (โหมดตัวอย่าง ไม่ได้ส่งไปร้านจริง)</span>
-      <a href="#package">ดูว่าได้อะไรบ้าง</a>
+      <span class="picks"><a href="../cafe-starter/">Starter ฿1,500</a> <a href="../cafe-brand/">Brand ฿2,500</a> <a href="../cafe-custom/">Custom ฿3,900</a> <a href="./" aria-current="page">Advanced ฿5,900</a></span>
       <span class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-lang-btn="th" aria-pressed="true">ไทย</button><button type="button" data-lang-btn="en" aria-pressed="false">EN</button></span>
     </div>
   </div>
