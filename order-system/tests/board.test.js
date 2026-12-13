@@ -31,9 +31,11 @@ test('owner gets a code; code uses only the 32 safe letters', () => {
   ok(/^[ABCDEFGHJKLMNPQRSTUVWXYZ2-9]{4}-[ABCDEFGHJKLMNPQRSTUVWXYZ2-9]{4}$/.test(c), c);
   ok(!w.propStore.BOARD_PAIR.includes(c.replace('-', '')), 'code stored in plain text');
 });
-test('a customer (not admin) typing "board" gets nothing', () => {
+test('a customer (not admin) typing "board" gets no board code (only the chatbot answers)', () => {
   const w = makeWorld(dir);
-  eq(w.lineText('U_stranger', 'board').length, 0);
+  const calls = w.lineText('U_stranger', 'board');
+  ok(!JSON.stringify(calls).match(/[A-Z0-9]{4}-[A-Z0-9]{4}/), 'a code leaked to a customer');
+  ok(calls.every(c => c.url.endsWith('/message/reply')), 'a customer message caused a push');
   eq(w.propStore.BOARD_PAIR, undefined);
 });
 test('right code → token; lower case and no dash also work', () => {

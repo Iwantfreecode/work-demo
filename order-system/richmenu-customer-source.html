@@ -1,0 +1,47 @@
+<!-- Customer Rich menu (Bot.gs). Screenshot at exactly 2500 x 1686, save as richmenu-customer.png (under 1 MB),
+     push, then run setupCustomerMenu. Button order must match CUSTOMER_MENU in Bot.gs. -->
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Chonburi&display=swap">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  body { width: 2500px; height: 1686px; background: #DCEAE2; font-family: "Sarabun", sans-serif; color: #1C1C1C;
+         display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 28px; padding: 28px; }
+  .btn { background: #FFFFFF; border-radius: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+         gap: 18px; box-shadow: 0 4px 0 #C3D6CB; position: relative; }
+  .btn.main { background: #1F4B3F; color: #FFFFFF; box-shadow: 0 4px 0 #143229; }
+  .btn.staff { background: #FFFFFF; }
+  .icon { width: 230px; height: 230px; border-radius: 50%; background: #DCEAE2; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .main .icon { background: rgb(255 255 255 / .14); }
+  svg { width: 140px; height: 140px; stroke: #1F4B3F; fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+  .main svg { stroke: #FFFFFF; }
+  .th { font-size: 104px; font-weight: 700; line-height: 1.05; }
+  .en { font-size: 70px; color: #4A5550; line-height: 1.1; }
+  .main .en { color: #CFE0D6; }
+  .tag { position: absolute; top: 44px; right: 52px; background: #B3261E; color: #fff; font-size: 54px; font-weight: 700;
+         padding: 6px 30px; border-radius: 40px; }
+</style>
+
+<div class="btn">
+  <div class="icon"><svg viewBox="0 0 48 48"><path d="M12 16h22l-2.5 24a3 3 0 0 1-3 2.6H17.5a3 3 0 0 1-3-2.6z"/><path d="M10 16h26"/><path d="M26 16l3-9 6 1"/><path d="M14.5 27h17"/></svg></div>
+  <div class="th">เมนู</div><div class="en">Menu</div>
+</div>
+<div class="btn main">
+  <div class="icon"><svg viewBox="0 0 48 48"><path d="M10 16h28l-2.4 22.4a3 3 0 0 1-3 2.6H15.4a3 3 0 0 1-3-2.6z"/><path d="M17 16v-3a7 7 0 0 1 14 0v3"/><path d="M19 28l4 4 7-8"/></svg></div>
+  <div class="th">สั่งล่วงหน้า</div><div class="en">Order ahead</div>
+</div>
+<div class="btn">
+  <div class="icon"><svg viewBox="0 0 48 48"><path d="M24 43s-13-12.6-13-23a13 13 0 0 1 26 0c0 10.4-13 23-13 23z"/><circle cx="24" cy="20" r="4.5"/></svg></div>
+  <div class="th">เวลาเปิด แผนที่</div><div class="en">Hours &amp; map</div>
+</div>
+<div class="btn">
+  <div class="icon"><svg viewBox="0 0 48 48"><rect x="8" y="18" width="32" height="22" rx="3"/><path d="M6 12h36v6H6zM24 12v28"/><path d="M24 12c-3-6-11-6-11-1.5S20 12 24 12zM24 12c3-6 11-6 11-1.5S28 12 24 12z"/></svg></div>
+  <div class="th">โปรโมชัน</div><div class="en">Promotion</div>
+</div>
+<div class="btn">
+  <div class="icon"><svg viewBox="0 0 48 48"><rect x="11" y="6" width="26" height="36" rx="4"/><path d="M18 16h12M18 23h12M18 30h6"/><circle cx="33" cy="35" r="7" fill="#fff"/><path d="M38 40l4 4"/></svg></div>
+  <div class="th">ออเดอร์ของฉัน</div><div class="en">My order</div>
+</div>
+<div class="btn staff">
+  <div class="icon"><svg viewBox="0 0 48 48"><path d="M8 11h32a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H22l-9 7v-7H8a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3z"/><path d="M15 22.5h.01M24 22.5h.01M33 22.5h.01" stroke-width="5"/></svg></div>
+  <div class="th">คุยกับพนักงาน</div><div class="en">Talk to staff</div>
+</div>
