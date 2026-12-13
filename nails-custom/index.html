@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ปลายนิ้ว เนลสตูดิโอ | เลือกสีเล็บก่อน แล้วค่อยจอง ใกล้ BTS สะพานควาย</title>
+
+  <!-- Link preview for LINE / Facebook. og:image must be a full https:// address, 1200x630. -->
+  <meta name="description" content="เลือกสีและทรงเล็บบนหน้าเว็บ ดูลายตามโอกาส งานแต่ง สงกรานต์ ไปทำงาน ปาร์ตี้ ส่งรูปที่ชอบให้ช่างร่างลายพร้อมราคา จองทางไลน์ ใกล้ BTS สะพานควาย">
+  <meta property="og:site_name" content="ปลายนิ้ว Plai Niw">
+  <meta property="og:title" content="ปลายนิ้ว เนลสตูดิโอ เลือกสีก่อน แล้วค่อยจอง">
+  <meta property="og:description" content="ตัวเลือกสีเล็บ ลายตามโอกาส ส่งรูปได้ภาพร่างและราคา Thai / English">
+  <meta property="og:image" content="https://iwantfreecode.github.io/work-demo/nails-custom/img/share.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="มุมทำเล็บเท้า เก้าอี้สีน้ำเงินสองตัวกับอ่างแช่เท้า">
+  <meta property="og:url" content="https://iwantfreecode.github.io/work-demo/nails-custom/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="th_TH">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#1E1B1A">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%231E1B1A'/%3E%3Cpath d='M17 40V22C17 14 20.5 8 24 8S31 14 31 22V40Q24 44 17 40Z' fill='%239E1F3A'/%3E%3C/svg%3E">
+
+  <!-- Bai Jamjuree: clean, geometric Thai display font. IBM Plex Sans Thai: plain body text. Both free on Google Fonts. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Corner, shadow and motion tokens shared by the whole ladder -->
+  <link rel="stylesheet" href="tokens.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* NAIL STUDIO, CUSTOM PLAN. A layout drawn for this studio: a colour picker that repaints a drawn hand,
+       a lookbook by occasion, and photo -> sketch -> price steps. The picked colour also tints the page accent.
+       Colours: gallery white walls, ink, one accent that follows the polish you pick (cherry by default). */
+    :root {
+      --bg: #F5F3F0;        /* gallery wall */
+      --ink: #1E1B1A;
+      --muted: #5A5450;
+      --paper: #FFFFFF;
+      --line: rgb(30 27 26 / .14);
+      --polish: #9E1F3A;    /* set by the colour picker */
+      --accent-ink: #8A1B33;   /* accent for text: a darker, readable version of the polish (set by script) */
+      --skin: #E8C3A6;
+      --line-green: #06C755;   /* LINE's own button colour. Text on it is dark: white is only 2.3:1 */
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    body { font-family: "IBM Plex Sans Thai", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; font-size: 17px; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; background: #E7E1DC; }
+    a { color: inherit; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding-inline: 16px; }
+    @media (min-width: 760px) { .wrap { padding-inline: 32px; } }
+    .nb { white-space: nowrap; }
+    h1, h2, h3, .logo span { font-family: "Bai Jamjuree", sans-serif; font-weight: 600; line-height: 1.2; }
+    h1, h2 { text-wrap: balance; }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    [id] { scroll-margin-top: 72px; }
+    .fine { font-size: 14px; color: var(--muted); margin-top: 12px; }
+
+    /* ---------- Demo label ---------- */
+    .demo-strip { background: var(--ink); color: var(--paper); font-size: 14px; }
+    .demo-strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; padding-block: 4px; }
+    .picker { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .picker a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; font-weight: 600; color: #F2C6CD; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .picker a[aria-current="page"] { background: var(--paper); color: var(--ink); }
+
+    /* ---------- Top bar ---------- */
+    .top { position: sticky; top: 0; z-index: 10; background: rgb(245 243 240 / .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .top .wrap { display: flex; align-items: center; gap: 16px; height: 60px; }
+    .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+    .logo svg { width: 28px; height: 28px; color: var(--polish); transition: color .3s; }
+    .logo span { font-size: 1.25rem; }
+    .logo small { font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 600; font-size: 12px; letter-spacing: .12em; color: var(--muted); margin-left: 4px; }
+    .top nav { display: none; gap: 4px; margin-left: auto; }
+    .top nav a { text-decoration: none; padding: 12px 10px; font-size: 16px; }
+    @media (min-width: 900px) { .top nav { display: flex; } }
+    .lang { display: flex; margin-left: auto; border: 1.5px solid var(--ink); overflow: hidden; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    @media (min-width: 900px) { .lang { margin-left: 8px; } }
+    .lang button { font: inherit; font-size: 15px; font-weight: 600; min-width: 48px; min-height: 40px; background: none; border: 0; color: var(--ink); cursor: pointer; }
+    .lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+    /* ---------- 1. Colour studio ---------- */
+    .studio { padding: 32px 0 48px; }
+    .studio-grid { display: grid; gap: 24px; align-items: center; }
+    @media (min-width: 860px) { .studio-grid { grid-template-columns: 1.05fr .95fr; gap: 48px; padding-block: 24px; } }
+    .kicker { font-weight: 600; color: var(--accent-ink); font-size: 15px; transition: color .3s; }
+    .studio h1 { font-size: clamp(2.1rem, 8vw, 3.6rem); margin-top: 4px; }
+    .lead { margin-top: 12px; max-width: 32em; color: var(--muted); }
+    .pick { margin-top: 24px; }
+    .pick-label { font-size: 15px; }
+    .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 8px; max-width: 420px; }
+    .sw { aspect-ratio: 1; min-width: 44px; border: 0; border-radius: 50%; background: var(--c); cursor: pointer; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12), inset 0 -6px 10px rgb(0 0 0 / .12), inset 0 6px 8px rgb(255 255 255 / .35); transition: transform var(--press) var(--ease-out); touch-action: manipulation; }
+    .sw:active { transform: scale(.94); }
+    .sw[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 3px; }
+    .seg-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    .seg { display: inline-flex; border: 1.5px solid var(--ink); overflow: hidden; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .seg button { font: inherit; font-size: 15px; min-height: 44px; padding: 0 14px; background: var(--paper); border: 0; color: var(--ink); cursor: pointer; }
+    .seg button + button { border-left: 1.5px solid var(--ink); }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 20px; text-decoration: none; font-weight: 600; border: 1.5px solid var(--ink); color: var(--ink); background: var(--paper); border-radius: var(--r-sm); corner-shape: var(--corner); transition: transform var(--press) var(--ease-out); touch-action: manipulation; }
+    .btn:active { transform: scale(.97); }
+    .btn.line { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
+    .pick .btn.line { margin-top: 20px; width: 100%; max-width: 420px; }
+    .hand-stage { background: linear-gradient(180deg, #ECE7E2 0 62%, #E2DBD4 62%); border-radius: var(--r-lg); corner-shape: var(--corner); aspect-ratio: 5 / 6; display: grid; place-items: center; overflow: hidden; }
+    .hand-stage svg { width: 82%; height: auto; align-self: end; }
+    @media (max-width: 859px) { .hand-stage { order: -1; aspect-ratio: 4 / 3; } .hand-stage svg { width: 62%; } }
+
+    /* ---------- 2. Lookbook ---------- */
+    .lookbook { padding: 56px 0; background: var(--paper); }
+    .head h2 { font-size: clamp(1.7rem, 5vw, 2.4rem); }
+    .head p { color: var(--muted); margin-top: 4px; max-width: 40em; }
+    .tabs { display: flex; gap: 8px; margin-top: 24px; overflow-x: auto; padding-bottom: 4px; }
+    .tabs button { font: inherit; font-weight: 600; font-size: 16px; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); white-space: nowrap; cursor: pointer; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+    .panel-lead { margin-top: 16px; font-size: 1.05rem; }
+    .sets { display: grid; gap: 12px; margin-top: 16px; grid-auto-flow: column; grid-auto-columns: 74%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+    .sets .set { scroll-snap-align: start; }
+    @media (min-width: 700px) { .sets { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, 1fr); gap: 16px; overflow: visible; } }
+    .set { background: var(--bg); padding: 8px 8px 16px; border-radius: var(--r-md); corner-shape: var(--corner); }
+    .set .art { background: #E9E2DC; padding: 16px 12px 6px; border-radius: var(--r-md-in); corner-shape: var(--corner); }
+    .set svg { display: block; width: 100%; height: auto; }
+    .set figcaption { padding: 12px 8px 0; display: grid; gap: 2px; }
+    .set b { font-family: "Bai Jamjuree", sans-serif; font-size: 1.15rem; }
+    .set .meta { font-size: 14px; color: var(--muted); }
+    .set .cost { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .set .ask { margin-top: 8px; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--ink); }
+
+    /* ---------- 3. Photo band ---------- */
+    .band { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .band figure { aspect-ratio: 3 / 4; overflow: hidden; }
+    @media (min-width: 760px) { .band figure { aspect-ratio: 4 / 3; } }
+
+    /* ---------- 4. Reference -> sketch -> finished ---------- */
+    .reference { padding: 56px 0; }
+    .steps3 { list-style: none; display: grid; gap: 24px; margin-top: 24px; }
+    @media (min-width: 760px) { .steps3 { grid-template-columns: repeat(3, 1fr); } }
+    .cap b { display: block; font-family: "Bai Jamjuree", sans-serif; font-size: 1.15rem; }
+    .cap span { color: var(--muted); font-size: 15px; }
+    .card { margin-top: 12px; background: var(--paper); border-radius: var(--r-md); corner-shape: var(--corner); box-shadow: var(--shadow-raised); overflow: hidden; }
+    .card.photo { aspect-ratio: 4 / 5; }
+    .card.sketch { padding: 16px; background: #FFFEFA repeating-linear-gradient(0deg, transparent 0 23px, rgb(30 27 26 / .06) 23px 24px); }
+    .card.sketch svg { width: 100%; height: auto; }
+    .card dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin-top: 12px; font-size: 15px; }
+    .card dt { color: var(--muted); }
+    .card dd { font-weight: 600; }
+    .card.done { padding: 16px; background: #EFE6E1; }
+    .card.done svg { width: 100%; height: auto; }
+    .card.done p { margin-top: 8px; font-size: 15px; }
+
+    /* ---------- 5. Prices ---------- */
+    .prices { padding: 56px 0; background: var(--ink); color: var(--paper); }
+    .price-grid { display: grid; gap: 24px; }
+    @media (min-width: 860px) { .price-grid { grid-template-columns: .8fr 1.2fr; gap: 48px; } }
+    .prices h2 { font-size: clamp(1.7rem, 5vw, 2.4rem); }
+    .prices .from { margin-top: 12px; color: rgb(255 255 255 / .85); }
+    .prices .from strong { color: var(--paper); display: block; font-size: 1.1rem; }
+    .row { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgb(255 255 255 / .18); align-items: baseline; }
+    .row .t { font-size: 14px; color: rgb(255 255 255 / .7); }
+    .row .p { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; min-width: 5.5em; }
+    @media (max-width: 520px) { .row { grid-template-columns: 1fr auto; } .row .t { grid-column: 1; grid-row: 2; } .row .p { grid-row: 1 / 3; grid-column: 2; align-self: center; } }
+
+    /* ---------- 6. Visit + FAQ ---------- */
+    .visit { padding: 56px 0; }
+    .visit-grid { display: grid; gap: 40px; }
+    @media (min-width: 860px) { .visit-grid { grid-template-columns: 1fr 1fr; gap: 56px; } }
+    .visit h2, .faq h2 { font-size: clamp(1.5rem, 4vw, 2rem); margin-bottom: 8px; }
+    .visit h3 { font-size: 1.15rem; margin: 24px 0 8px; }
+    .map { aspect-ratio: 4 / 3; margin-top: 16px; background: #E7E1DC; border-radius: var(--r-md); corner-shape: var(--corner); overflow: hidden; }
+    .map iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .btns { display: grid; gap: 8px; margin-top: 12px; }
+    @media (min-width: 520px) { .btns { grid-template-columns: 1fr 1fr; } }
+    .hours-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    .hours-row.today { font-weight: 600; color: var(--accent-ink); }
+    .faq details { border-bottom: 1px solid var(--line); }
+    .faq summary { cursor: pointer; font-weight: 600; min-height: 48px; display: flex; align-items: center; padding: 8px 0; }
+    .faq details p { padding: 0 0 16px; color: var(--muted); }
+
+    /* ---------- Package (demo only) ---------- */
+    .package { margin: 8px auto 64px; border: 2px dashed var(--ink); padding: 24px; background: rgb(255 255 255 / .6); border-radius: var(--r-lg); corner-shape: var(--corner); }
+    @media (min-width: 760px) { .package { padding: 32px; } }
+    .package h2 { font-size: 1.5rem; }
+    .package .price-tag { color: var(--accent-ink); }
+    .package h3 { font-size: 17px; margin-bottom: 8px; }
+    .package-grid { display: grid; gap: 24px; margin-top: 16px; }
+    @media (min-width: 760px) { .package-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
+    .package ul { padding-left: 20px; }
+    .package li + li { margin-top: 4px; }
+    .package .small { font-size: 15px; color: var(--muted); margin-top: 16px; }
+    .compare { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 15px; }
+    .compare th, .compare td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); }
+    .compare tbody th { font-weight: 400; color: var(--muted); width: 28%; }
+    .compare td:last-child { font-weight: 600; }
+
+    footer { background: var(--ink); color: var(--paper); text-align: center; padding: 32px 16px; font-size: 15px; border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
+    footer svg { width: 32px; height: 32px; color: var(--polish); margin: 0 auto 8px; display: block; }
+    footer .credits { opacity: .85; font-size: 13px; margin-top: 12px; max-width: 46em; margin-inline: auto; }
+    footer .credit-list { list-style: none; margin-top: 4px; }
+
+    /* ---------- Phone dock ---------- */
+    .dock { display: none; }
+    @media (max-width: 759px) {
+      .dock { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--ink); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); box-shadow: var(--shadow-float); }
+      .dock a { min-height: 48px; display: flex; align-items: center; justify-content: center; color: var(--paper); text-decoration: none; font-weight: 600; border: 1.5px solid rgb(255 255 255 / .45); border-radius: var(--r-sm); corner-shape: var(--corner); }
+      .dock a.line { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
+      body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+      footer { margin-bottom: -1px; }
+    }
+  </style>
+</head>
+<body>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 48 48">
+      <path d="M15 42V22C15 13 19 6 24 6S33 13 33 22V42Q24 46 15 42Z" fill="currentColor"/>
+    </symbol>
+  </svg>
+
+  <!-- DEMO LABEL + VERSION PICKER (delete for a real client) -->
+  <div class="demo-strip">
+    <div class="wrap">
+      <span data-en="Sample: nail studio site, Custom plan ฿3,900">ตัวอย่างเว็บร้านทำเล็บ แพ็กเกจ Custom ฿3,900</span>
+      <div class="picker" role="group" aria-label="เลือกแบบ" data-en-label="Pick a version">
+        <a href="../nails-starter/">Starter ฿1,500</a>
+        <a href="../nails-brand/">Brand ฿2,500</a>
+        <a href="./" aria-current="page">Custom ฿3,900</a>
+        <a href="../nails-advanced/">Advanced ฿5,900</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="logo" href="#"><svg aria-hidden="true"><use href="#mark"/></svg><span>ปลายนิ้ว <small>PLAI NIW</small></span></a>
+      <nav aria-label="ส่วนของหน้า" data-en-label="Page sections">
+        <a href="#colour" data-en="Colours">เลือกสี</a><a href="#lookbook" data-en="Lookbook">ลายตามโอกาส</a><a href="#prices" data-en="Prices">ราคา</a><a href="#visit" data-en="Find us">มาที่ร้าน</a>
+      </nav>
+      <div class="lang" role="group" aria-label="ภาษา / Language">
+        <button type="button" data-lang="th" aria-pressed="true" lang="th">TH</button>
+        <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- 1. COLOUR PICKER HERO: pick a colour, shape and finish; the drawn hand repaints; send it on LINE -->
+    <section id="colour" class="studio" aria-labelledby="h-colour">
+      <div class="wrap studio-grid">
+        <div class="studio-copy">
+          <p class="kicker" data-en="Nail studio · BTS Saphan Khwai">เนลสตูดิโอ · BTS สะพานควาย</p>
+          <h1 id="h-colour" data-en="Pick your colour first. Then book.">เลือกสีก่อน แล้วค่อยจอง</h1>
+          <p class="lead" data-en="Tap a colour, a shape and a finish. The hand changes as you go. Send it to us on LINE and we keep that bottle ready for your visit.">แตะเลือกสี ทรง และความเงา มือด้านข้างเปลี่ยนตามทันที ส่งให้ร้านทางไลน์ ช่างเตรียมขวดสีนั้นไว้รอคุณ</p>
+          <div class="pick">
+            <p class="pick-label"><span data-en="Colour">สี</span>: <b id="sw-name">แดงเชอร์รี่</b></p>
+            <div class="swatches" role="group" aria-label="สีทาเล็บ" data-en-label="Polish colours">
+          <button type="button" class="sw" style="--c:#9E1F3A" data-c="#9E1F3A" data-th="แดงเชอร์รี่" data-name-en="Cherry red" aria-pressed="true" aria-label="แดงเชอร์รี่" data-en-label="Cherry red"></button>
+          <button type="button" class="sw" style="--c:#C99A8E" data-c="#C99A8E" data-th="นู้ดชานม" data-name-en="Milk-tea nude" aria-pressed="false" aria-label="นู้ดชานม" data-en-label="Milk-tea nude"></button>
+          <button type="button" class="sw" style="--c:#5B2338" data-c="#5B2338" data-th="พลัมไวน์" data-name-en="Plum wine" aria-pressed="false" aria-label="พลัมไวน์" data-en-label="Plum wine"></button>
+          <button type="button" class="sw" style="--c:#E9B9C2" data-c="#E9B9C2" data-th="ชมพูซากุระ" data-name-en="Sakura pink" aria-pressed="false" aria-label="ชมพูซากุระ" data-en-label="Sakura pink"></button>
+          <button type="button" class="sw" style="--c:#F0803C" data-c="#F0803C" data-th="ส้มมะม่วง" data-name-en="Mango orange" aria-pressed="false" aria-label="ส้มมะม่วง" data-en-label="Mango orange"></button>
+          <button type="button" class="sw" style="--c:#7FA88B" data-c="#7FA88B" data-th="เขียวมัทฉะ" data-name-en="Matcha green" aria-pressed="false" aria-label="เขียวมัทฉะ" data-en-label="Matcha green"></button>
+          <button type="button" class="sw" style="--c:#8FB8D8" data-c="#8FB8D8" data-th="ฟ้าน้ำแข็ง" data-name-en="Ice blue" aria-pressed="false" aria-label="ฟ้าน้ำแข็ง" data-en-label="Ice blue"></button>
+          <button type="button" class="sw" style="--c:#9A9AA3" data-c="#9A9AA3" data-th="เทาหมอก" data-name-en="Mist grey" aria-pressed="false" aria-label="เทาหมอก" data-en-label="Mist grey"></button>
+          <button type="button" class="sw" style="--c:#F4EEE6" data-c="#F4EEE6" data-th="ขาวน้ำนม" data-name-en="Milky white" aria-pressed="false" aria-label="ขาวน้ำนม" data-en-label="Milky white"></button>
+          <button type="button" class="sw" style="--c:#23202A" data-c="#23202A" data-th="ดำ" data-name-en="Black" aria-pressed="false" aria-label="ดำ" data-en-label="Black"></button>
+          <button type="button" class="sw" style="--c:#B8893A" data-c="#B8893A" data-th="ทองแชมเปญ" data-name-en="Champagne gold" aria-pressed="false" aria-label="ทองแชมเปญ" data-en-label="Champagne gold"></button>
+          <button type="button" class="sw" style="--c:#3E5C8A" data-c="#3E5C8A" data-th="น้ำเงินยีนส์" data-name-en="Denim blue" aria-pressed="false" aria-label="น้ำเงินยีนส์" data-en-label="Denim blue"></button>
+            </div>
+            <div class="seg-row">
+              <div class="seg" role="group" aria-label="ทรงเล็บ" data-en-label="Nail shape">
+                <button type="button" data-shape="almond" aria-pressed="true" data-en="Almond">อัลมอนด์</button>
+                <button type="button" data-shape="square" aria-pressed="false" data-en="Soft square">เหลี่ยมมน</button>
+                <button type="button" data-shape="short" aria-pressed="false" data-en="Short round">สั้นกลม</button>
+              </div>
+              <div class="seg" role="group" aria-label="ความเงา" data-en-label="Finish">
+                <button type="button" data-finish="gloss" aria-pressed="true" data-en="Gloss">เงา</button>
+                <button type="button" data-finish="matte" aria-pressed="false" data-en="Matte">ด้าน</button>
+              </div>
+            </div>
+            <a class="btn line" id="send-colour" href="https://line.me/R/ti/p/%40318qcicc" data-en="Send this colour on LINE">ส่งสีนี้ทางไลน์</a>
+            <p class="fine" data-en="Screen colours are close, not exact. We show you the real bottle before starting.">สีบนจอใกล้เคียง ไม่ตรง 100% ช่างให้ดูขวดจริงก่อนทาทุกครั้ง</p>
+          </div>
+        </div>
+        <div class="hand-stage" aria-hidden="true"><svg id="hand" viewBox="0 0 300 360"></svg></div>
+      </div>
+    </section>
+
+    <!-- 2. LOOKBOOK BY OCCASION -->
+    <section id="lookbook" class="lookbook" aria-labelledby="h-look">
+      <div class="wrap">
+        <div class="head">
+          <h2 id="h-look" data-en="Sets for the occasion">ลายตามโอกาส</h2>
+          <p data-en="Starting prices for hands with gel colour included. Tap a set to ask about it in LINE.">ราคาเริ่มต้น รวมทาสีเจลมือแล้ว แตะลายที่ชอบเพื่อถามในไลน์</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="โอกาส" data-en-label="Occasion">
+          <button type="button" role="tab" id="t-wedding" aria-controls="p-wedding" aria-selected="true" tabindex="0" data-en="Wedding">งานแต่ง</button><button type="button" role="tab" id="t-songkran" aria-controls="p-songkran" aria-selected="false" tabindex="-1" data-en="Songkran">สงกรานต์</button><button type="button" role="tab" id="t-office" aria-controls="p-office" aria-selected="false" tabindex="-1" data-en="Office">ไปทำงาน</button><button type="button" role="tab" id="t-party" aria-controls="p-party" aria-selected="false" tabindex="-1" data-en="New Year party">ปาร์ตี้ปีใหม่</button>
+        </div>
+        <div role="tabpanel" id="p-wedding" aria-labelledby="t-wedding" class="panel on">
+          <p class="panel-lead" data-en="Milky white, nude pink, pearl. Looks good in every photo.">ขาวนม ชมพูนู้ด ไข่มุก ถ่ายรูปสวยทุกมุม</p>
+          <div class="sets">
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="เฟรนช์นู้ด"><defs><linearGradient id="wedding0-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="wedding0-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="wedding0-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="wedding0-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="wedding0-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="wedding0-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#F2D3CC"/><path clip-path="url(#wedding0-c0)" d="M15 42 Q27.0 56 39 42 V20 H15 Z" fill="#FFFDFB"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#wedding0-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#F2D3CC"/><path clip-path="url(#wedding0-c1)" d="M45 26 Q57.0 40 69 26 V4 H45 Z" fill="#FFFDFB"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#wedding0-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#F2D3CC"/><path clip-path="url(#wedding0-c2)" d="M75 20 Q87.0 34 99 20 V-2 H75 Z" fill="#FFFDFB"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#wedding0-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#F2D3CC"/><path clip-path="url(#wedding0-c3)" d="M105 26 Q117.0 40 129 26 V4 H105 Z" fill="#FFFDFB"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#wedding0-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#F2D3CC"/><path clip-path="url(#wedding0-c4)" d="M135 46 Q147.0 60 159 46 V24 H135 Z" fill="#FFFDFB"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#wedding0-g)"/></svg></div>
+            <figcaption><b data-en="Nude French">เฟรนช์นู้ด</b><span class="meta"><span data-en="Simple · 1 hr 15 min">ลายเรียบ · 1 ชม. 15 นาที</span></span><span class="cost"><span data-en="from 500 baht">เริ่ม 500 บาท</span></span>
+            <a class="ask" data-set-th="เฟรนช์นู้ด" data-set-en="Nude French" data-occ-th="งานแต่ง" data-occ-en="Wedding" href="https://line.me/R/ti/p/%40318qcicc" data-en="Ask about this set">ถามลายนี้ทางไลน์</a></figcaption>
+          </figure>
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="ขาวนม จุดทอง"><defs><linearGradient id="wedding1-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="wedding1-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="wedding1-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="wedding1-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="wedding1-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="wedding1-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#F7F1EC"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#wedding1-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#F7F1EC"/><circle clip-path="url(#wedding1-c1)" cx="57.0" cy="36" r="2.4" fill="#D8B26A"/><circle clip-path="url(#wedding1-c1)" cx="57.0" cy="50" r="2.4" fill="#D8B26A"/><circle clip-path="url(#wedding1-c1)" cx="57.0" cy="64" r="2.4" fill="#D8B26A"/><circle clip-path="url(#wedding1-c1)" cx="57.0" cy="78" r="2.4" fill="#D8B26A"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#wedding1-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#F7F1EC"/><path clip-path="url(#wedding1-c2)" d="M87.0 34 l4 8 -4 8 -4 -8 Z" fill="#D8B26A"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#wedding1-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#F7F1EC"/><circle clip-path="url(#wedding1-c3)" cx="117.0" cy="36" r="2.4" fill="#D8B26A"/><circle clip-path="url(#wedding1-c3)" cx="117.0" cy="50" r="2.4" fill="#D8B26A"/><circle clip-path="url(#wedding1-c3)" cx="117.0" cy="64" r="2.4" fill="#D8B26A"/><circle clip-path="url(#wedding1-c3)" cx="117.0" cy="78" r="2.4" fill="#D8B26A"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#wedding1-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#F7F1EC"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#wedding1-g)"/></svg></div>
+            <figcaption><b data-en="Milky white, gold dots">ขาวนม จุดทอง</b><span class="meta"><span data-en="Medium · 1 hr 30 min">ลายกลาง · 1 ชม. 30 นาที</span></span><span class="cost"><span data-en="from 650 baht">เริ่ม 650 บาท</span></span>
+            <a class="ask" data-set-th="ขาวนม จุดทอง" data-set-en="Milky white, gold dots" data-occ-th="งานแต่ง" data-occ-en="Wedding" href="https://line.me/R/ti/p/%40318qcicc" data-en="Ask about this set">ถามลายนี้ทางไลน์</a></figcaption>
+          </figure>
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="ดอกไม้ชมพูอ่อน"><defs><linearGradient id="wedding2-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="wedding2-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="wedding2-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="wedding2-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="wedding2-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="wedding2-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#F6E7E4"/><circle clip-path="url(#wedding2-c0)" cx="27.0" cy="60.8" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c0)" cx="31.9" cy="64.4" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c0)" cx="30.1" cy="70.2" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c0)" cx="23.9" cy="70.2" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c0)" cx="22.1" cy="64.4" r="4" fill="#E9B9C2"/><circle cx="27.0" cy="66" r="2.6" fill="#E7B85A"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#wedding2-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#F6E7E4"/><circle clip-path="url(#wedding2-c1)" cx="57.0" cy="40" r="2" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c1)" cx="63.0" cy="62" r="1.6" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c1)" cx="51.0" cy="74" r="1.6" fill="#E9B9C2"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#wedding2-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#F6E7E4"/><circle clip-path="url(#wedding2-c2)" cx="87.0" cy="38.8" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c2)" cx="91.9" cy="42.4" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c2)" cx="90.1" cy="48.2" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c2)" cx="83.9" cy="48.2" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c2)" cx="82.1" cy="42.4" r="4" fill="#E9B9C2"/><circle cx="87.0" cy="44" r="2.6" fill="#E7B85A"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#wedding2-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#F6E7E4"/><circle clip-path="url(#wedding2-c3)" cx="117.0" cy="40" r="2" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c3)" cx="123.0" cy="62" r="1.6" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c3)" cx="111.0" cy="74" r="1.6" fill="#E9B9C2"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#wedding2-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#F6E7E4"/><circle clip-path="url(#wedding2-c4)" cx="147.0" cy="64.8" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c4)" cx="151.9" cy="68.4" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c4)" cx="150.1" cy="74.2" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c4)" cx="143.9" cy="74.2" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c4)" cx="142.1" cy="68.4" r="4" fill="#E9B9C2"/><circle cx="147.0" cy="70" r="2.6" fill="#E7B85A"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#wedding2-g)"/></svg></div>
+            <figcaption><b data-en="Soft pink flowers">ดอกไม้ชมพูอ่อน</b><span class="meta"><span data-en="Full art · 2 hr">ลายเต็ม · 2 ชม.</span></span><span class="cost"><span data-en="from 850 baht">เริ่ม 850 บาท</span></span>
+            <a class="ask" data-set-th="ดอกไม้ชมพูอ่อน" data-set-en="Soft pink flowers" data-occ-th="งานแต่ง" data-occ-en="Wedding" href="https://line.me/R/ti/p/%40318qcicc" data-en="Ask about this set">ถามลายนี้ทางไลน์</a></figcaption>
+          </figure>
+          </div>
+        </div>
+        <div role="tabpanel" id="p-songkran" aria-labelledby="t-songkran" class="panel" hidden>
+          <p class="panel-lead" data-en="Bright, water-proof gel with flowers and dots. Lasts the whole holiday.">สีสด ทนน้ำ ลายดอกไม้และจุด ใส่เที่ยวได้ทั้งสัปดาห์</p>
+          <div class="sets">
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="ส้มมะม่วง"><defs><linearGradient id="songkran0-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="songkran0-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="songkran0-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="songkran0-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="songkran0-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="songkran0-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#F0803C"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#songkran0-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#F0803C"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#songkran0-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#F0803C"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#songkran0-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#F0803C"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#songkran0-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#F0803C"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#songkran0-g)"/></svg></div>
+            <figcaption><b data-en="Mango orange">ส้มมะม่วง</b><span class="meta"><span data-en="Plain · 1 hr">สีพื้น · 1 ชม.</span></span><span class="cost"><span data-en="from 350 baht">เริ่ม 350 บาท</span></span>
+            <a class="ask" data-set-th="ส้มมะม่วง" data-set-en="Mango orange" data-occ-th="สงกรานต์" data-occ-en="Songkran" href="https://line.me/R/ti/p/%40318qcicc" data-en="Ask about this set">ถามลายนี้ทางไลน์</a></figcaption>
+          </figure>
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="ฟ้าน้ำ ดอกชมพู"><defs><linearGradient id="songkran1-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="songkran1-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="songkran1-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="songkran1-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="songkran1-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="songkran1-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#BEE3F0"/><circle clip-path="url(#songkran1-c0)" cx="27.0" cy="60.8" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c0)" cx="31.9" cy="64.4" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c0)" cx="30.1" cy="70.2" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c0)" cx="23.9" cy="70.2" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c0)" cx="22.1" cy="64.4" r="4" fill="#F27C9C"/><circle cx="27.0" cy="66" r="2.6" fill="#F2C14E"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#songkran1-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#BEE3F0"/><circle clip-path="url(#songkran1-c1)" cx="57.0" cy="40" r="2" fill="#F27C9C"/><circle clip-path="url(#songkran1-c1)" cx="63.0" cy="62" r="1.6" fill="#F27C9C"/><circle clip-path="url(#songkran1-c1)" cx="51.0" cy="74" r="1.6" fill="#F27C9C"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#songkran1-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#BEE3F0"/><circle clip-path="url(#songkran1-c2)" cx="87.0" cy="38.8" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c2)" cx="91.9" cy="42.4" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c2)" cx="90.1" cy="48.2" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c2)" cx="83.9" cy="48.2" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c2)" cx="82.1" cy="42.4" r="4" fill="#F27C9C"/><circle cx="87.0" cy="44" r="2.6" fill="#F2C14E"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#songkran1-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#BEE3F0"/><circle clip-path="url(#songkran1-c3)" cx="117.0" cy="40" r="2" fill="#F27C9C"/><circle clip-path="url(#songkran1-c3)" cx="123.0" cy="62" r="1.6" fill="#F27C9C"/><circle clip-path="url(#songkran1-c3)" cx="111.0" cy="74" r="1.6" fill="#F27C9C"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#songkran1-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#BEE3F0"/><circle clip-path="url(#songkran1-c4)" cx="147.0" cy="64.8" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c4)" cx="151.9" cy="68.4" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c4)" cx="150.1" cy="74.2" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c4)" cx="143.9" cy="74.2" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c4)" cx="142.1" cy="68.4" r="4" fill="#F27C9C"/><circle cx="147.0" cy="70" r="2.6" fill="#F2C14E"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#songkran1-g)"/></svg></div>
+            <figcaption><b data-en="Water blue, pink flowers">ฟ้าน้ำ ดอกชมพู</b><span class="meta"><span data-en="Full art · 2 hr">ลายเต็ม · 2 ชม.</span></span><span class="cost"><span data-en="from 850 baht">เริ่ม 850 บาท</span></span>
+            <a class="ask" data-set-th="ฟ้าน้ำ ดอกชมพู" data-set-en="Water blue, pink flowers" data-occ-th="สงกรานต์" data-occ-en="Songkran" href="https://line.me/R/ti/p/%40318qcicc" data-en="Ask about this set">ถามลายนี้ทางไลน์</a></figcaption>
+          </figure>
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="เขียวใบตอง จุดขาว"><defs><linearGradient id="songkran2-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="songkran2-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="songkran2-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="songkran2-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="songkran2-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="songkran2-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#9ED6A0"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#songkran2-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#9ED6A0"/><circle clip-path="url(#songkran2-c1)" cx="57.0" cy="36" r="2.4" fill="#FFFFFF"/><circle clip-path="url(#songkran2-c1)" cx="57.0" cy="50" r="2.4" fill="#FFFFFF"/><circle clip-path="url(#songkran2-c1)" cx="57.0" cy="64" r="2.4" fill="#FFFFFF"/><circle clip-path="url(#songkran2-c1)" cx="57.0" cy="78" r="2.4" fill="#FFFFFF"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#songkran2-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#9ED6A0"/><path clip-path="url(#songkran2-c2)" d="M87.0 34 l4 8 -4 8 -4 -8 Z" fill="#FFFFFF"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#songkran2-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#9ED6A0"/><circle clip-path="url(#songkran2-c3)" cx="117.0" cy="36" r="2.4" fill="#FFFFFF"/><circle clip-path="url(#songkran2-c3)" cx="117.0" cy="50" r="2.4" fill="#FFFFFF"/><circle clip-path="url(#songkran2-c3)" cx="117.0" cy="64" r="2.4" fill="#FFFFFF"/><circle clip-path="url(#songkran2-c3)" cx="117.0" cy="78" r="2.4" fill="#FFFFFF"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#songkran2-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#9ED6A0"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#songkran2-g)"/></svg></div>
+            <figcaption><b data-en="Banana-leaf green, white dots">เขียวใบตอง จุดขาว</b><span class="meta"><span data-en="Medium · 1 hr 30 min">ลายกลาง · 1 ชม. 30 นาที</span></span><span class="cost"><span data-en="from 650 baht">เริ่ม 650 บาท</span></span>
+            <a class="ask" data-set-th="เขียวใบตอง จุดขาว" data-set-en="Banana-leaf green, white dots" data-occ-th="สงกรานต์" data-occ-en="Songkran" href="https://line.me/R/ti/p/%40318qcicc" data-en="Ask about this set">ถามลายนี้ทางไลน์</a></figcaption>
+          </figure>
+          </div>
+        </div>
+        <div role="tabpanel" id="p-office" aria-labelledby="t-office" class="panel" hidden>
+          <p class="panel-lead" data-en="Short and clean. Easy to type, neat in meetings.">สั้น เรียบ พิมพ์คีย์บอร์ดสะดวก ดูเรียบร้อยในห้องประชุม</p>
+          <div class="sets">
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="นู้ดชานม"><defs><linearGradient id="office0-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="office0-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="office0-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="office0-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="office0-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="office0-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#C99A8E"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#office0-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#C99A8E"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#office0-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#C99A8E"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#office0-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#C99A8E"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#office0-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#C99A8E"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#office0-g)"/></svg></div>
+            <figcaption><b data-en="Milk-tea nude">นู้ดชานม</b><span class="meta"><span data-en="Plain · 1 hr">สีพื้น · 1 ชม.</span></span><span class="cost"><span data-en="from 350 baht">เริ่ม 350 บาท</span></span>
+            <a class="ask" data-set-th="นู้ดชานม" data-set-en="Milk-tea nude" data-occ-th="ไปทำงาน" data-occ-en="Office" href="https://line.me/R/ti/p/%40318qcicc" data-en="Ask about this set">ถามลายนี้ทางไลน์</a></figcaption>
+          </figure>
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="เฟรนช์ปลายแดง"><defs><linearGradient id="office1-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="office1-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="office1-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="office1-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="office1-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="office1-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#E9D5CC"/><path clip-path="url(#office1-c0)" d="M15 42 Q27.0 56 39 42 V20 H15 Z" fill="#7A1F2B"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#office1-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#E9D5CC"/><path clip-path="url(#office1-c1)" d="M45 26 Q57.0 40 69 26 V4 H45 Z" fill="#7A1F2B"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#office1-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#E9D5CC"/><path clip-path="url(#office1-c2)" d="M75 20 Q87.0 34 99 20 V-2 H75 Z" fill="#7A1F2B"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#office1-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#E9D5CC"/><path clip-path="url(#office1-c3)" d="M105 26 Q117.0 40 129 26 V4 H105 Z" fill="#7A1F2B"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#office1-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#E9D5CC"/><path clip-path="url(#office1-c4)" d="M135 46 Q147.0 60 159 46 V24 H135 Z" fill="#7A1F2B"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#office1-g)"/></svg></div>
+            <figcaption><b data-en="Red-tip French">เฟรนช์ปลายแดง</b><span class="meta"><span data-en="Simple · 1 hr 15 min">ลายเรียบ · 1 ชม. 15 นาที</span></span><span class="cost"><span data-en="from 500 baht">เริ่ม 500 บาท</span></span>
+            <a class="ask" data-set-th="เฟรนช์ปลายแดง" data-set-en="Red-tip French" data-occ-th="ไปทำงาน" data-occ-en="Office" href="https://line.me/R/ti/p/%40318qcicc" data-en="Ask about this set">ถามลายนี้ทางไลน์</a></figcaption>
+          </figure>
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="พลัมไวน์"><defs><linearGradient id="office2-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="office2-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="office2-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="office2-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="office2-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="office2-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#5B2338"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#office2-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#5B2338"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#office2-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#5B2338"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#office2-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#5B2338"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#office2-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#5B2338"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#office2-g)"/></svg></div>
+            <figcaption><b data-en="Plum wine">พลัมไวน์</b><span class="meta"><span data-en="Plain · 1 hr">สีพื้น · 1 ชม.</span></span><span class="cost"><span data-en="from 350 baht">เริ่ม 350 บาท</span></span>
+            <a class="ask" data-set-th="พลัมไวน์" data-set-en="Plum wine" data-occ-th="ไปทำงาน" data-occ-en="Office" href="https://line.me/R/ti/p/%40318qcicc" data-en="Ask about this set">ถามลายนี้ทางไลน์</a></figcaption>
+          </figure>
+          </div>
+        </div>
+        <div role="tabpanel" id="p-party" aria-labelledby="t-party" class="panel" hidden>
+          <p class="panel-lead" data-en="Chrome, glitter and dark shades that shine under the lights.">โครม กากเพชร สีเข้ม เด่นใต้ไฟ</p>
+          <div class="sets">
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="โครมเงิน"><defs><linearGradient id="party0-ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F1FA"/><stop offset=".5" stop-color="#C9C3D6"/><stop offset="1" stop-color="#8E86A3"/></linearGradient><linearGradient id="party0-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="party0-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="party0-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="party0-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="party0-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="party0-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#party0-ch)"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#party0-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#party0-ch)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#party0-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#party0-ch)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#party0-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#party0-ch)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#party0-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#party0-ch)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#party0-g)"/></svg></div>
+            <figcaption><b data-en="Silver chrome">โครมเงิน</b><span class="meta"><span data-en="Medium · 1 hr 30 min">ลายกลาง · 1 ชม. 30 นาที</span></span><span class="cost"><span data-en="from 650 baht">เริ่ม 650 บาท</span></span>
+            <a class="ask" data-set-th="โครมเงิน" data-set-en="Silver chrome" data-occ-th="ปาร์ตี้ปีใหม่" data-occ-en="New Year party" href="https://line.me/R/ti/p/%40318qcicc" data-en="Ask about this set">ถามลายนี้ทางไลน์</a></figcaption>
+          </figure>
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="ดำ อะไหล่ทอง"><defs><linearGradient id="party1-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="party1-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="party1-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="party1-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="party1-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="party1-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#2E2A3B"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#party1-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#2E2A3B"/><circle clip-path="url(#party1-c1)" cx="57.0" cy="36" r="2.4" fill="#E7C97A"/><circle clip-path="url(#party1-c1)" cx="57.0" cy="50" r="2.4" fill="#E7C97A"/><circle clip-path="url(#party1-c1)" cx="57.0" cy="64" r="2.4" fill="#E7C97A"/><circle clip-path="url(#party1-c1)" cx="57.0" cy="78" r="2.4" fill="#E7C97A"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#party1-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#2E2A3B"/><path clip-path="url(#party1-c2)" d="M87.0 34 l4 8 -4 8 -4 -8 Z" fill="#E7C97A"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#party1-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#2E2A3B"/><circle clip-path="url(#party1-c3)" cx="117.0" cy="36" r="2.4" fill="#E7C97A"/><circle clip-path="url(#party1-c3)" cx="117.0" cy="50" r="2.4" fill="#E7C97A"/><circle clip-path="url(#party1-c3)" cx="117.0" cy="64" r="2.4" fill="#E7C97A"/><circle clip-path="url(#party1-c3)" cx="117.0" cy="78" r="2.4" fill="#E7C97A"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#party1-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#2E2A3B"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#party1-g)"/></svg></div>
+            <figcaption><b data-en="Black with gold charms">ดำ อะไหล่ทอง</b><span class="meta"><span data-en="Medium · 1 hr 30 min">ลายกลาง · 1 ชม. 30 นาที</span></span><span class="cost"><span data-en="from 650 baht">เริ่ม 650 บาท</span></span>
+            <a class="ask" data-set-th="ดำ อะไหล่ทอง" data-set-en="Black with gold charms" data-occ-th="ปาร์ตี้ปีใหม่" data-occ-en="New Year party" href="https://line.me/R/ti/p/%40318qcicc" data-en="Ask about this set">ถามลายนี้ทางไลน์</a></figcaption>
+          </figure>
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="แดงเชอร์รี่ เส้นทอง"><defs><linearGradient id="party2-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="party2-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="party2-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="party2-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="party2-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="party2-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#7A1F2B"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#party2-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#9E2A3A"/><path clip-path="url(#party2-c1)" d="M47 40 C57 32 61 60 67 50 M51 72 C59 62 65 80 67 68" fill="none" stroke="#E7C97A" stroke-width="1.6"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#party2-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#7A1F2B"/><path clip-path="url(#party2-c2)" d="M80 76 H94" stroke="#E7C97A" stroke-width="2.2"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#party2-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#9E2A3A"/><path clip-path="url(#party2-c3)" d="M107 40 C117 32 121 60 127 50 M111 72 C119 62 125 80 127 68" fill="none" stroke="#E7C97A" stroke-width="1.6"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#party2-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#7A1F2B"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#party2-g)"/></svg></div>
+            <figcaption><b data-en="Cherry red, gold lines">แดงเชอร์รี่ เส้นทอง</b><span class="meta"><span data-en="Medium · 1 hr 30 min">ลายกลาง · 1 ชม. 30 นาที</span></span><span class="cost"><span data-en="from 650 baht">เริ่ม 650 บาท</span></span>
+            <a class="ask" data-set-th="แดงเชอร์รี่ เส้นทอง" data-set-en="Cherry red, gold lines" data-occ-th="ปาร์ตี้ปีใหม่" data-occ-en="New Year party" href="https://line.me/R/ti/p/%40318qcicc" data-en="Ask about this set">ถามลายนี้ทางไลน์</a></figcaption>
+          </figure>
+          </div>
+        </div>
+        <p class="fine" data-en="Drawn examples for this demo. A real shop shows photos of its own sets.">ภาพวาดตัวอย่างสำหรับเดโม ร้านจริงใช้รูปผลงานของร้าน</p>
+      </div>
+    </section>
+
+    <!-- 3. PHOTO BAND -->
+    <section class="band" aria-label="ผลงานในร้าน" data-en-label="Work from the studio">
+      <figure><img src="img/red.jpg" alt="มือทาเล็บสีแดงเข้ม ชูสองนิ้วหน้าผนังสีครีม" data-en-alt="Dark red nails making a peace sign against a cream wall" loading="lazy" width="960" height="1200"></figure>
+      <figure><img src="img/tips.jpg" alt="เล็บยาวปลายขาวแบบเฟรนช์ หน้าใบเฟิร์นสีเขียว" data-en-alt="Long white-tip nails over green ferns" loading="lazy" width="960" height="1200"></figure>
+      <figure><img src="img/purple.jpg" alt="เล็บสีพลัมเข้ม สวมแหวนและสร้อยข้อมือลูกปัด" data-en-alt="Plum nails with a ring and a beaded bracelet" loading="lazy" width="960" height="1200"></figure>
+    </section>
+
+    <!-- 4. YOUR PHOTO -> SKETCH -> FINISHED: how a custom design is agreed -->
+    <section id="reference" class="reference" aria-labelledby="h-ref">
+      <div class="wrap">
+        <div class="head">
+          <h2 id="h-ref" data-en="Send a photo. Get a sketch and a price.">ส่งรูปที่ชอบ ได้ภาพร่างและราคา</h2>
+          <p data-en="For full art we agree in three steps, so the price on the day is the price you saw.">ลายเต็มมือเราตกลงกัน 3 ขั้น ราคาวันทำตรงกับที่คุยไว้</p>
+        </div>
+        <ol class="steps3">
+          <li>
+            <div class="cap"><b data-en="1. Your photo">1. รูปที่คุณชอบ</b><span data-en="From Pinterest, IG or a friend">จาก Pinterest IG หรือของเพื่อน</span></div>
+            <div class="card photo"><img src="img/pressons.jpg" alt="เล็บปลอมทรงอัลมอนด์สิบชิ้น สีนู้ด ชมพู เทาฟ้า มีหัวใจสีทอง" data-en-alt="Ten almond nails in nude, rose and grey-blue, two with gold hearts" loading="lazy" width="960" height="1200"></div>
+          </li>
+          <li>
+            <div class="cap"><b data-en="2. Sketch and price">2. ภาพร่างและราคา</b><span data-en="Nan replies in LINE">พี่แนนตอบในไลน์</span></div>
+            <div class="card sketch">
+              <svg viewBox="0 0 220 150" role="img" aria-label="ภาพร่างลายเล็บของช่าง พร้อมโน้ต" data-en-label="The tech's sketch with notes">
+              <g fill="none" stroke="#1E1B1A" stroke-width="1.4" stroke-linecap="round">
+                <path d="M30 130V62C30 44 37 34 44 34S58 44 58 62V130"/>
+                <path d="M70 130V50C70 30 78 20 86 20S102 30 102 50V130"/>
+                <path d="M114 130V56C114 38 121 28 128 28S142 38 142 56V130"/>
+                <path d="M86 40C80 48 92 52 86 60" stroke-dasharray="2 3"/>
+                <circle cx="44" cy="78" r="5"/><circle cx="128" cy="84" r="5"/>
+              </g>
+              <g font-family="IBM Plex Sans Thai, sans-serif" font-size="10" fill="#1E1B1A">
+                <text x="150" y="40">นู้ดชานม</text><text x="150" y="54">+ เส้นทอง</text>
+                <text x="150" y="80">ดอกเล็ก</text><text x="150" y="94">2 นิ้ว</text>
+                <text x="150" y="120">ทรงอัลมอนด์</text>
+              </g>
+              <path d="M146 37H104M146 92H136" stroke="#9E1F3A" stroke-width="1"/>
+            </svg>
+              <dl>
+                <dt data-en="Price">ราคา</dt><dd>850 ฿</dd>
+                <dt data-en="Time">เวลา</dt><dd data-en="About 2 hr">ประมาณ 2 ชม.</dd>
+              </dl>
+            </div>
+          </li>
+          <li>
+            <div class="cap"><b data-en="3. On the day">3. วันนัด</b><span data-en="You see the bottles before we start">ดูขวดสีจริงก่อนเริ่ม</span></div>
+            <div class="card done">
+              <svg viewBox="0 0 170 110" role="img" aria-label="ลายที่ทำเสร็จ"><defs><linearGradient id="final-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="final-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="final-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="final-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="final-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="final-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#D9B3A6"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#final-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#F3E7E1"/><path clip-path="url(#final-c1)" d="M47 40 C57 32 61 60 67 50 M51 72 C59 62 65 80 67 68" fill="none" stroke="#C9A15A" stroke-width="1.6"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#final-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#D9B3A6"/><path clip-path="url(#final-c2)" d="M80 76 H94" stroke="#C9A15A" stroke-width="2.2"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#final-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#F3E7E1"/><path clip-path="url(#final-c3)" d="M107 40 C117 32 121 60 127 50 M111 72 C119 62 125 80 127 68" fill="none" stroke="#C9A15A" stroke-width="1.6"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#final-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#D9B3A6"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#final-g)"/></svg>
+              <p data-en="Milk-tea nude, gold lines, almond. Same as the sketch.">นู้ดชานม เส้นทอง ทรงอัลมอนด์ ตรงตามภาพร่าง</p>
+            </div>
+          </li>
+        </ol>
+        <p class="fine" data-en="Sample sketch and price, written for this demo. The first photo stands in for a customer's reference.">ภาพร่างและราคาเป็นตัวอย่างสำหรับเดโม รูปแรกใช้แทนรูปที่ลูกค้าส่งมา</p>
+      </div>
+    </section>
+
+    <!-- 5. PRICES -->
+    <section id="prices" class="prices" aria-labelledby="h-prices">
+      <div class="wrap price-grid">
+        <div>
+          <h2 id="h-prices" data-en="Prices">ราคา</h2>
+          <p class="from" data-en="<strong>All prices are starting prices.</strong> The real price depends on length, design and the state of your nails. Your tech tells you before starting, every time."><strong>ทุกราคาเป็นราคาเริ่มต้น</strong> ราคาจริงขึ้นกับความยาว ลาย และสภาพเล็บ ช่างแจ้งก่อนเริ่มทำทุกครั้ง</p>
+        </div>
+        <div class="list">
+          <div class="row"><span data-en="Gel colour, hands">ทาสีเจลมือ</span><span class="t" data-en="1 hr">1 ชม.</span><span class="p">350+</span></div>
+          <div class="row"><span data-en="Gel colour, feet">ทาสีเจลเท้า</span><span class="t" data-en="1 hr">1 ชม.</span><span class="p">400+</span></div>
+          <div class="row"><span data-en="PVC extensions with gel">ต่อเล็บ PVC พร้อมทาสีเจล</span><span class="t" data-en="2 hr">2 ชม.</span><span class="p">800+</span></div>
+          <div class="row"><span data-en="Gel extensions">ต่อเล็บเจล</span><span class="t" data-en="2 hr 30">2 ชม. 30</span><span class="p">1,200+</span></div>
+          <div class="row"><span data-en="Hand spa / foot spa">สปามือ / สปาเท้า</span><span class="t" data-en="45–60 min">45–60 นาที</span><span class="p">350+</span></div>
+          <div class="row"><span data-en="Design: simple / medium / full">ลาย: เรียบ / กลาง / เต็ม</span><span class="t" data-en="+15–60 min">+15–60 นาที</span><span class="p">+150 / 300 / 500</span></div>
+          <div class="row"><span data-en="Remove old gel / extensions">ถอดเจลเก่า / เล็บต่อเก่า</span><span class="t" data-en="20–30 min">20–30 นาที</span><span class="p">100 / 200</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. VISIT + CARE QUESTIONS -->
+    <section id="visit" class="visit" aria-labelledby="h-visit">
+      <div class="wrap visit-grid">
+        <div>
+          <h2 id="h-visit" data-en="Find us">มาที่ร้าน</h2>
+          <p data-en="Phahonyothin Soi 7, Phaya Thai, Bangkok. 4 minutes' walk from BTS Saphan Khwai, exit 2. Second floor, above the pharmacy.">ซอยพหลโยธิน 7 พญาไท กรุงเทพฯ เดิน 4 นาทีจาก BTS สะพานควาย ทางออก 2 ชั้น 2 เหนือร้านขายยา</p>
+          <div class="map">
+            <iframe title="แผนที่ร้านปลายนิ้ว เนลสตูดิโอ" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+              src="https://maps.google.com/maps?q=13.7937,100.5497&amp;z=17&amp;hl=th&amp;output=embed"></iframe>
+          </div>
+          <div class="btns">
+            <a class="btn line" href="https://line.me/R/ti/p/%40318qcicc" data-en="Book on LINE">จองคิวทางไลน์</a>
+            <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=13.7937,100.5497" data-en="Open in Google Maps">เปิดใน Google Maps</a>
+          </div>
+          <h3 data-en="Opening hours">เวลาเปิด</h3>
+          <div id="hours">
+            <div class="hours-row"><span>พุธ–จันทร์</span><span>10:00–20:00</span></div>
+            <div class="hours-row"><span>อังคาร</span><span>ปิด</span></div>
+          </div>
+        </div>
+        <div class="faq">
+          <h2 data-en="Nail care questions">คำถามเรื่องดูแลเล็บ</h2>
+          <details><summary data-en="How long does gel last?">ทาเจลอยู่ได้นานแค่ไหน</summary><p data-en="Usually 3 to 4 weeks. Gloves for washing up and no peeling help it last.">ปกติ 3–4 สัปดาห์ ใส่ถุงมือล้างจานและไม่แกะ จะอยู่ได้นานขึ้น</p></details>
+          <details><summary data-en="Will removing gel damage my nails?">ถอดเจลแล้วเล็บจะบางไหม</summary><p data-en="We soak it off and never scrape the nail surface. If your nails are already thin, we suggest a break or a strengthening base.">เราแช่ให้เจลหลุดเอง ไม่ขูดหน้าเล็บ ถ้าเล็บบางอยู่แล้ว ช่างจะแนะนำให้พักเล็บหรือใช้เบสบำรุง</p></details>
+          <details><summary data-en="My gel chipped after 3 days. What now?">เจลหลุดภายใน 3 วัน ทำอย่างไร</summary><p data-en="Send a photo in LINE within 7 days and we fix it free.">ถ่ายรูปส่งในไลน์ภายใน 7 วัน ร้านแก้ให้ฟรี</p></details>
+          <details><summary data-en="Why is my price different from the list?">ทำไมราคาไม่ตรงกับในเว็บ</summary><p data-en="The list shows starting prices. Long nails, more art or nails that need repair take more time. We always tell you the price before starting.">ในเว็บเป็นราคาเริ่มต้น เล็บยาว ลายเยอะ หรือเล็บที่ต้องซ่อมใช้เวลามากขึ้น ช่างแจ้งราคาก่อนเริ่มทุกครั้ง</p></details>
+          <details><summary data-en="Can I cancel or move my booking?">ยกเลิกหรือเลื่อนคิวได้ไหม</summary><p data-en="Yes, up to 3 hours before. For extension sets, a day before.">ได้ แจ้งก่อน 3 ชั่วโมง งานต่อเล็บแจ้งก่อน 1 วัน</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- WHAT THIS VERSION INCLUDES (demo only, delete for a real client) -->
+    <section id="package" class="package wrap">
+      <h2><span data-en="Nail studio site, Custom plan">เว็บร้านทำเล็บ แพ็กเกจ Custom</span> <span class="price-tag nb">฿3,900</span></h2>
+      <p data-en="A layout drawn for your studio, with Thai and English copy written for you. We show a mockup first, then build.">โครงหน้าที่ออกแบบเพื่อร้านคุณ พร้อมข้อความไทยและอังกฤษที่เราเขียนให้ เราส่งภาพร่างให้ดูก่อน แล้วค่อยสร้าง</p>
+      <table class="compare">
+        <thead><tr><th scope="col"></th><th scope="col">Brand ฿2,500</th><th scope="col">Custom ฿3,900</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-en="Layout">หน้าตา</th><td data-en="Our template in your colours">แบบของเรา ใส่สีของร้าน</td><td data-en="Drawn for your studio">ออกแบบให้ร้านคุณโดยเฉพาะ</td></tr>
+          <tr><th scope="row" data-en="Copy">ข้อความ</th><td data-en="You send it, we place it">ร้านส่งมา เราจัดวาง</td><td data-en="We write it, Thai and English">เราเขียนให้ ทั้งไทยและอังกฤษ</td></tr>
+          <tr><th scope="row" data-en="Colours">เลือกสี</th><td data-en="Not included">ไม่มี</td><td data-en="Colour picker with your real polish range">ตัวเลือกสีจากสีที่ร้านมีจริง</td></tr>
+          <tr><th scope="row" data-en="Lookbook">ลายตามโอกาส</th><td data-en="Design levels only">มีแค่ระดับลาย</td><td data-en="Sets by occasion, tap to ask in LINE">ลายแยกตามโอกาส แตะแล้วถามในไลน์</td></tr>
+          <tr><th scope="row" data-en="Domain">โดเมน</th><td data-en="You pay (about ฿400–600 a year)">ร้านจ่ายเอง (ประมาณ 400–600 บาทต่อปี)</td><td data-en="First year included">รวมปีแรก</td></tr>
+          <tr><th scope="row" data-en="Process">ขั้นตอน</th><td data-en="Build, then revisions">สร้างแล้วแก้ไข</td><td data-en="Brief, mockup, approval, then build">โจทย์ ภาพร่าง อนุมัติ แล้วจึงสร้าง</td></tr>
+        </tbody>
+      </table>
+      <div class="package-grid">
+        <div>
+          <h3 data-en="What you get">ได้อะไรบ้าง</h3>
+          <ul>
+            <li data-en="A layout drawn for your studio, phone first">โครงหน้าที่ออกแบบให้ร้าน ใช้ดีบนมือถือก่อน</li>
+            <li data-en="Thai and English copy written for you">ข้อความไทยและอังกฤษที่เราเขียนให้</li>
+            <li data-en="Colour picker, lookbook by occasion, photo → sketch → price steps, care FAQ">ตัวเลือกสี ลายตามโอกาส ขั้นตอนส่งรูป → ภาพร่าง → ราคา คำถามเรื่องดูแลเล็บ</li>
+            <li data-en="Starting prices with a clear note that the real price is confirmed first">ราคาเริ่มต้น พร้อมบรรทัดบอกว่าช่างแจ้งราคาจริงก่อน</li>
+            <li data-en="A mockup you approve before we build">ภาพร่างให้ร้านอนุมัติก่อนสร้าง</li>
+          </ul>
+        </div>
+        <div>
+          <h3 data-en="You send us">ร้านส่งให้</h3>
+          <ul>
+            <li data-en="Logo, photos of the studio and your sets">โลโก้ รูปร้าน และรูปผลงาน</li>
+            <li data-en="Your polish range (names and photos of the bottles)">สีที่ร้านมี (ชื่อและรูปขวด)</li>
+            <li data-en="Services, starting prices, rules (late, cancel, fix-free days)">บริการ ราคาเริ่มต้น กติกา (มาสาย ยกเลิก แก้ฟรีกี่วัน)</li>
+            <li data-en="A short chat about your studio, for the copy">คุยสั้น ๆ เรื่องร้าน เพื่อเขียนข้อความ</li>
+          </ul>
+        </div>
+      </div>
+      <p class="small" data-en="This page books by LINE chat: the studio still confirms each time by hand. A page that only offers times that are really free, with each tech's day kept for you, is the Advanced plan. Delivery time depends on scope and is in the quote. Unlimited revisions within the brief, 30 days of free bug fixes. You own the site, no monthly fee.">หน้านี้จองผ่านแชทไลน์ ร้านยังยืนยันเวลาเอง ถ้าอยากให้หน้าเว็บให้เลือกเฉพาะเวลาที่ว่างจริงและเก็บตารางของช่างแต่ละคนให้ ดูแบบ Advanced ระยะเวลาส่งงานตามขอบเขต ระบุในใบเสนอราคา แก้ได้ไม่จำกัดภายในขอบเขตงาน 30 วันหลังส่งมอบแก้บั๊กฟรี เว็บเป็นของร้าน ไม่มีค่ารายเดือน</p>
+    </section>
+
+  </main>
+
+  <footer>
+    <svg aria-hidden="true"><use href="#mark"/></svg>
+    <div data-en="Plai Niw nail studio · Phahonyothin Soi 7, Phaya Thai, Bangkok">ปลายนิ้ว เนลสตูดิโอ ซอยพหลโยธิน 7 พญาไท กรุงเทพฯ</div>
+    <div class="credits"><span data-en="Demo website. The shop, names, sketch, prices and rules are made up. The LINE link is a test account and the map shows the Saphan Khwai area, not a real shop. Photos are not from a Bangkok shop: all CC0 (public domain) from the WordPress Photo Directory, resized only. The hand and nail sets are drawn for this demo.">เว็บตัวอย่าง ร้าน ชื่อ ภาพร่าง ราคา และกติกาแต่งขึ้น ลิงก์ LINE เป็นบัญชีทดสอบ แผนที่ชี้ย่านสะพานควาย ไม่ใช่ร้านจริง รูปไม่ได้ถ่ายที่ร้านในกรุงเทพฯ ทุกรูป CC0 (สาธารณสมบัติ) จาก WordPress Photo Directory ปรับขนาดเท่านั้น มือและลายเล็บเป็นภาพวาดสำหรับเดโม</span>
+      <ul class="credit-list">
+        <li><span data-en="Red nails">เล็บสีแดง</span>: <a href="https://wordpress.org/photos/photo/85968d22cb/">Alina Kakshapati</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+        <li><span data-en="White tips">เล็บปลายขาว</span>: <a href="https://wordpress.org/photos/photo/7606a14304/">Manjil Aryal</a>, CC0</li>
+        <li><span data-en="Plum nails">เล็บสีพลัม</span>: <a href="https://wordpress.org/photos/photo/866a2272ab/">Susmita Kamal</a>, CC0</li>
+        <li><span data-en="Press-on set (reference photo)">เล็บปลอมสิบชิ้น (รูปตัวอย่างที่ลูกค้าส่ง)</span>: <a href="https://wordpress.org/photos/photo/6568a5abf0/">jhanvigajjar22</a>, CC0</li>
+        <li><span data-en="Link preview: pedicure corner">รูปตอนแชร์ลิงก์ มุมทำเล็บเท้า</span>: <a href="https://wordpress.org/photos/photo/27868db7d1/">Alina Kakshapati</a>, CC0</li>
+      </ul>
+    </div>
+  </footer>
+
+  <nav class="dock" aria-label="ปุ่มลัด" data-en-label="Quick buttons">
+    <a href="#lookbook" data-en="Lookbook">ดูลาย</a>
+    <a class="line" href="https://line.me/R/ti/p/%40318qcicc" data-en="Book on LINE">จองทางไลน์</a>
+  </nav>
+
+  <script src="hours.js"></script>
+  <script src="lang.js"></script>
+  <script src="custom.js"></script>
+</body>
+</html>
