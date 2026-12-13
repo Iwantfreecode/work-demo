@@ -280,6 +280,9 @@
     summary();
   });
 
+  /* ---- the colour or lookbook set picked at the top of the page (picker.js), both languages ---- */
+  const lookNow = () => (typeof window.NailLook === "function" ? window.NailLook() : null);
+
   /* ---- summary line + send button ---- */
   function summary() {
     const s = svcById(svcId), el = $("b-sum");
@@ -287,6 +290,8 @@
     const b = BARBERS[start.bi], end = start.t + total(s), est = estimate(s).toLocaleString("en-US");
     el.textContent = T(`${s.th}${s.art ? ` ${artOf(s).th}` : ""} กับ${b.th} · ${dayText(day)} ${hhmm(start.t)}–${hhmm(end)} · ประมาณ ${est} บาทขึ้นไป${s.ext ? ` · มัดจำ ${DEPOSIT} บาท` : ""}`,
       `${s.en}${s.art ? `, ${artOf(s).en.toLowerCase()}` : ""} with ${b.en} · ${dayText(day)} ${hhmm(start.t)}–${hhmm(end)} · about ${est} baht and up${s.ext ? ` · ${DEPOSIT} baht deposit` : ""}`);
+    const lk = lookNow();
+    if (lk) { const c = document.createElement("span"); c.className = "est"; c.textContent = T(`สี/ลาย: ${lk.th}`, `Colour/set: ${lk.en}`); el.append(c); }
     const n = document.createElement("span"); n.className = "est";
     n.textContent = T("ราคาประมาณจากราคาเริ่มต้น ช่างดูเล็บและรูปลายของคุณ แล้วแจ้งราคาจริงก่อนเริ่มทำ", "An estimate from starting prices. Your tech checks your nails and design photo, then confirms the real price before starting.");
     el.append(n);
@@ -303,7 +308,7 @@
     if (!/^0\d{8,9}$/.test(phone)) { $("phone").focus(); return err(T("ใส่เบอร์โทร 9–10 หลัก ขึ้นต้นด้วย 0", "Enter a 9–10 digit phone number starting with 0")); }
     if (!fits(day, start.bi, s, start.t)) { buildDays(); buildTimes(); return err(T("เวลานี้เพิ่งถูกจองไป เลือกเวลาอื่น", "That time was just taken. Pick another")); }
     const x = { id: ++bookingNo, svc: s.id, art: artOf(s).id, off: offOf(s).id, len: total(s), est: estimate(s), b: BARBERS[start.bi].id, date: day, s: start.t, e: start.t + total(s) + CLEAN, name, phone,
-      note: $("note").value.trim(), deposit: s.ext ? DEPOSIT : 0, depPaid: false, state: "new" };
+      note: $("note").value.trim(), look: lookNow(), deposit: s.ext ? DEPOSIT : 0, depPaid: false, state: "new" };
     bookings.push(x); lastBooking = x;
     addCard(x); showDone();
     start = null; buildDays(); buildTimes(); summary();
@@ -324,6 +329,7 @@
       : x.state === "new" ? T("ส่งคำขอจองแล้ว รอร้านยืนยัน", "Booking sent, waiting for the shop to confirm") : T("ร้านยืนยันคิวแล้ว", "The shop has confirmed your booking"));
     add("div", "big", `#${x.id}`);
     add("p", "", `${nm(s)}${s.art ? ` · ${nm(ARTS[x.art])}` : ""} · ${nm(b)} · ${dayText(x.date)} ${hhmm(x.s)}–${hhmm(x.s + x.len)}`);
+    if (x.look) add("p", "", T(`สี/ลาย: ${x.look.th}`, `Colour/set: ${x.look.en}`));
     add("p", "small", T(`ราคาประมาณ ${x.est.toLocaleString("en-US")} บาทขึ้นไป ช่างแจ้งราคาจริงก่อนเริ่มทำ ส่งรูปลายที่ชอบในไลน์ได้เลย`, `About ${x.est.toLocaleString("en-US")} baht and up; your tech confirms before starting. Send your design photo in LINE.`));
     if (x.deposit) {
       const dp = add("div", "deposit", "");
@@ -350,6 +356,7 @@
     add(bd, "div", "", `${x.name}  ${x.phone.length === 10 ? x.phone.replace(/(\d{3})(\d{3})(\d+)/, "$1-$2-$3") : x.phone}`).style.fontWeight = 700;
     add(bd, "div", "", `${s.th} / ${s.en}`);
     if (s.art) add(bd, "div", "", `ลาย / Design: ${ARTS[x.art].th} / ${ARTS[x.art].en}`);
+    if (x.look) add(bd, "div", "", `สี / Colour: ${x.look.th} / ${x.look.en}`);
     if (x.off !== "none") { const o = OFFS.find((k) => k.id === x.off); add(bd, "div", "", `ถอด / Remove: ${o.th} / ${o.en}`); }
     add(bd, "div", "cap", "ช่าง / Nail tech"); add(bd, "div", "", `${b.th} / ${b.en}${s.chair ? " · เก้าอี้เท้า / pedicure chair" : ""}`);
     add(bd, "div", "cap", "วันเวลา / When"); add(bd, "div", "", `${dayBoth(x.date)} ${hhmm(x.s)}–${hhmm(x.s + x.len)}`).style.fontWeight = 700;
@@ -427,6 +434,18 @@
       [T("ราคา", "Prices"), T("ราคาเริ่มต้น ช่างแจ้งราคาจริงก่อนเริ่ม", "Starting prices; the tech confirms before starting")]]);
     fill($("rules-team"), BARBERS.map((b) => [nm(b), `${b.can.map((id) => nm(svcById(id))).join(", ")} · ${T("ลายได้ถึง", "designs up to")} ${nm(ARTS[b.art])} · ${T("พัก", "break")} ${hhmm(b.brk[0])}–${hhmm(b.brk[1])}${b.off.length ? ` · ${T("หยุด", "off")} ${b.off.map((w) => T(TH_DAYS[w], EN_DAYS[w])).join(", ")}` : ""}`]));
   }
+
+  /* ---- called by picker.js ---- */
+  window.NailBook = {
+    setArt(id) {
+      if (!ARTS.some((a) => a.id === id)) return;
+      if (!svcById(svcId).art) svcId = "gel";
+      artId = id; start = null;
+      if (who !== "any" && !able(barberById(who), svcById(svcId))) who = "any";
+      buildServices(); buildExtras(); buildBarbers(); buildDays(); buildTimes(); summary();
+    },
+    refresh: () => summary(),
+  };
 
   /* ---- start ---- */
   const empty = document.createElement("div"); empty.className = "empty"; $("chat").append(empty);

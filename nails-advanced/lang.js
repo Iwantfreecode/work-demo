@@ -3,7 +3,7 @@
    Parts drawn by script (order.js, hours.js) call I18N.t(th, en) and re-draw through I18N.onChange.
    The choice is remembered in the browser. */
 window.I18N = (() => {
-  const TITLE = { th: document.title, en: "Plai Niw nail studio | Book a nail tech and a free time" };
+  const TITLE = { th: document.title, en: "Plai Niw nail studio | Pick a colour, book a free time" };
   const subs = [];
   let lang = "th";
   const api = {
