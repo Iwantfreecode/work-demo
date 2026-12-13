@@ -26,167 +26,159 @@
   <link rel="stylesheet" href="tokens.css">
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=Mitr:wght@400&display=swap" rel="stylesheet">
   <style>
-    /* LUNCH BOX, FULL PRE-ORDER VERSION (Advanced plan). Same look as lunch-brand/, plus a working pre-order form (demo mode), a LINE shop-side mock and the shop's rules.
-       To re-skin for a client: change the colours here, the logo symbol, and the two font names. */
+    /* CUSTOM PLAN. A layout drawn for this shop: the menu changes every weekday, so the page is a week board, then shows how a team lunch plan is agreed.
+       Same brand family as lunch-brand (leaf green, marigold, Mitr), different page structure. */
     :root {
-      --wall:   #F6F9F2;   /* warm white with a trace of pink, like a bakery box lining */
-      --leaf:  #1F5A43;   /* brand colour: sign, menu board, footer (raspberry jam) */
-      --marigold: #F2B632;   /* accent: borders and small marks only */
-      --marigold-soft: #F6D277;  /* accent on dark berry */
-      --marigold-ink:  #1F5A43;  /* accent as text on light backgrounds */
+      --wall:   #F6F9F2;
+      --leaf:  #1F5A43;
+      --leaf-deep: #123B2B;
+      --marigold: #F2B632;
+      --marigold-soft: #F6D277;
       --ink:    #16261D;
       --muted:  #4C6055;
       --paper:  #FFFFFF;
-      --line-green: #06C755;   /* LINE's own button colour. Text on it is dark: white is only 2.3:1 */
-      --line-ink:   #04612A;   /* darker LINE green for small text on light */
+      --line-green: #06C755;
       --hair: rgb(31 90 67 / .16);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
-    body { font-family: "IBM Plex Sans Thai", sans-serif; background: var(--wall); color: var(--ink); line-height: 1.6; font-size: 17px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+    body { font-family: "IBM Plex Sans Thai", sans-serif; background: var(--wall); color: var(--ink); line-height: 1.65; font-size: 17px; }
     img { display: block; width: 100%; height: 100%; object-fit: cover; background: #e3e9dc; }
     a { color: inherit; }
-    .wrap { max-width: 1000px; margin: 0 auto; padding-inline: 16px; }
-    @media (min-width: 760px) { .wrap { padding-inline: 24px; } }
-    .nb { white-space: nowrap; }     /* keeps a Thai phrase from breaking in the middle */
-    h1, h2, .sign-name { font-family: "Mitr", sans-serif; font-weight: 400; line-height: 1.3; }
-    h1 { text-wrap: balance; }
-    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--marigold-ink); outline-offset: 2px; }
-    [id] { scroll-margin-top: 64px; }
-
-    /* Photos are toned toward the brand colour so they all look like one set */
-    .tone { position: relative; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding-inline: 16px; }
+    @media (min-width: 760px) { .wrap { padding-inline: 32px; } }
+    .nb { white-space: nowrap; }
+    h1, h2, h3, .serif { font-family: "Mitr", sans-serif; font-weight: 400; line-height: 1.3; }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--leaf); outline-offset: 2px; }
+    [id] { scroll-margin-top: 112px; }
+    .tone { position: relative; overflow: hidden; }
     .tone::after { content: ""; position: absolute; inset: 0; background: var(--leaf); mix-blend-mode: soft-light; opacity: .07; pointer-events: none; }
-    .tone img { filter: saturate(.95); }
 
-    /* ---------- 0. Demo label + plan picker (demo only, delete for a real client) ---------- */
+    /* demo strip (demo only) */
     .demo-strip { background: var(--ink); color: var(--paper); font-size: 14px; }
     .demo-strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; padding-block: 4px; }
-    .picker { display: flex; align-items: center; gap: 4px; }
-    .picker a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; font-weight: 600; color: #F6D277; }
-    .picker a[aria-current="page"] { background: var(--paper); color: var(--ink); }
+    .mode { display: flex; align-items: center; gap: 4px; }
+    .mode a, .mode button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font: inherit; font-weight: 600; color: var(--marigold-soft); text-decoration: none; background: none; border: 0; cursor: pointer; border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; }
+    .mode a[aria-current="page"] { background: var(--paper); color: var(--ink); }
 
-    /* Sticky bar: section links, language switch, the one main button (add on LINE) */
-    .bar { background: var(--leaf); color: var(--paper); position: sticky; top: 0; z-index: 10; }
-    .bar .wrap { display: flex; justify-content: space-between; align-items: center; height: 56px; gap: 12px; }
-    .bar nav { display: flex; gap: 4px; }
-    .bar nav a { text-decoration: none; padding: 12px 8px; font-size: 16px; }
-    .bar .wordmark { display: none; font-family: "Mitr", sans-serif; font-size: 1.15rem; }
-    .bar .right { display: flex; align-items: center; gap: 12px; }
-    .bar .line { background: var(--line-green); color: var(--ink); text-decoration: none; padding: 8px 16px; font-weight: 600; white-space: nowrap; }
-    .lang { display: flex; border: 1.5px solid rgb(255 255 255 / .55); }
-    .lang button { font: inherit; font-size: 15px; font-weight: 600; min-width: 48px; min-height: 40px; background: none; color: var(--paper); border: 0; cursor: pointer; touch-action: manipulation; }
-    .lang button[aria-pressed="true"] { background: var(--paper); color: var(--leaf); }
+    /* top bar: wordmark, occasion chips that follow the page, language, LINE */
+    .top { position: sticky; top: 0; z-index: 10; background: rgb(246 249 242 / .92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--hair); }
+    .top .wrap { display: flex; align-items: center; gap: 12px; min-height: 60px; }
+    .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; margin-right: auto; }
+    .brand svg { width: 32px; height: 32px; color: var(--leaf); }
+    .brand b { font-family: "Mitr", sans-serif; font-weight: 400; font-size: 1.25rem; color: var(--leaf); }
+    .brand b { white-space: nowrap; }
+    @media (max-width: 899px) { .top .cta { display: none; } }
+    .chips { display: none; gap: 4px; }
+    @media (min-width: 900px) { .chips { display: flex; } }
+    .chips a { text-decoration: none; padding: 8px 16px; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; font-size: 15px; border-radius: 999px; transition: background 120ms var(--ease-out), color 120ms var(--ease-out); }
+    .chips a[aria-current="true"] { background: var(--leaf); color: var(--paper); }
+    .lang { display: flex; border: 1.5px solid var(--leaf); border-radius: var(--r-sm); corner-shape: var(--corner); overflow: hidden; }
+    .lang button { font: inherit; font-size: 15px; font-weight: 600; min-width: 48px; min-height: 40px; background: none; color: var(--leaf); border: 0; cursor: pointer; touch-action: manipulation; }
+    .lang button[aria-pressed="true"] { background: var(--leaf); color: var(--paper); }
+    .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 20px; background: var(--line-green); color: var(--ink); font-weight: 600; text-decoration: none; border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; transition: transform var(--press) var(--ease-out); white-space: nowrap; }
+    .cta:active, .btn:active { transform: scale(.97); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 20px; border: 1.5px solid var(--leaf); color: var(--leaf); font-weight: 600; text-decoration: none; border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; transition: transform var(--press) var(--ease-out); }
+    .btn.solid { background: var(--leaf); color: var(--paper); }
 
-    /* ---------- 1-2. Hero: signboard, big photo, today's status ---------- */
-    .print { background: var(--paper); padding: 8px 8px 12px; box-shadow: 0 2px 0 rgb(0 0 0 / .08); }
-    .print .img { aspect-ratio: 16 / 10; overflow: hidden; }
-    .print figcaption { font-size: 14px; color: var(--muted); padding-top: 8px; }
-    .sign { background: var(--leaf); color: var(--paper); display: flex; align-items: center; gap: 12px; }
-    .sign svg { width: 48px; height: 48px; flex: none; color: var(--marigold-soft); }
-    .sign-name { font-size: 2.2rem; line-height: 1.1; }
-    .sign-sub { font-size: 15px; opacity: .92; }
-    .hero h1 { font-size: clamp(1.8rem, 7vw, 2.7rem); color: var(--leaf); }
-    .hero-text p { max-width: 34em; margin-top: 8px; }
-    .now {
-      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 16px;
-      font-weight: 600; color: var(--marigold-ink); min-height: 44px;
-    }
-    .now span { display: inline-flex; align-items: center; gap: 8px; }
-    .now span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
-    .now.is-open { color: var(--line-ink); }
-    .now a { color: var(--muted); font-weight: 400; display: inline-flex; align-items: center; min-height: 44px; }
-
-    /* Signboard hangs over the bottom of the photo, like a shop front */
-    .hero { display: grid; }
-    .hero-photo { grid-row: 1; aspect-ratio: 4 / 5; max-height: 72svh; width: 100%; overflow: hidden; }
+    /* hero: headline left, one tall photo right */
+    .hero { display: grid; gap: 32px; padding: 32px 0 64px; align-items: center; }
+    @media (min-width: 900px) { .hero { grid-template-columns: 1.05fr .95fr; gap: 64px; padding: 64px 0 96px; } }
+    .hero h1 { font-size: clamp(2.2rem, 7.5vw, 3.9rem); color: var(--leaf-deep); text-wrap: balance; }
+    .hero p.lead { margin-top: 16px; max-width: 30em; font-size: 1.1rem; }
+    .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .now { margin-top: 16px; font-weight: 600; color: var(--leaf); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+    .now::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+    .hero-photo { aspect-ratio: 4 / 5; border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-float); }
     .hero-photo img { object-position: 50% 45%; }
-    .sign { grid-row: 2; margin: -56px 16px 0; padding: 16px 20px; position: relative;
-            border-bottom: 6px solid var(--marigold); box-shadow: 0 2px 0 rgb(0 0 0 / .12); width: fit-content; }
-    .hero-text { grid-row: 3; padding: 24px 16px 8px; }
-    @media (min-width: 760px) {
-      .hero-photo { aspect-ratio: 21 / 9; max-height: 70svh; }
-      .sign { margin: -72px 0 0 max(24px, calc(50% - 476px)); padding: 20px 28px; }
-      .sign-name { font-size: 3.2rem; }
-      .hero-text { width: min(1000px, 100%); margin: 0 auto; padding: 24px 24px 8px; }
-    }
+    @media (min-width: 900px) { .hero-photo { aspect-ratio: 4 / 5; max-height: 78svh; } }
 
-    /* ---------- 3. Wall menu board (filled from menu.csv) ---------- */
-    .board { margin: 40px 0 0; background: var(--leaf); color: var(--paper); padding: 32px 24px; }
-    .board h2 { font-size: 1.9rem; text-align: center; }
-    .board .note { text-align: center; opacity: .88; font-size: 15px; margin-bottom: 24px; }
-    .board-grid { display: grid; gap: 0 48px; }
-    @media (min-width: 760px) { .board-grid { grid-template-columns: 1fr 1fr; } }
-    .item { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px dashed rgb(255 255 255 / .3); }
-    .item .name { font-weight: 600; font-size: 1.08rem; }
-    .item .price { white-space: nowrap; flex: none; margin-left: auto; font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 600; font-size: 1.3rem; color: var(--marigold-soft); font-variant-numeric: tabular-nums; }
-    .item .price::after { content: " ฿"; font-family: "IBM Plex Sans Thai", sans-serif; font-size: 15px; opacity: .85; }
-    .hot { white-space: nowrap; background: var(--marigold); color: var(--ink); font-size: 13px; font-weight: 600; padding: 0 8px; }
-    .item.out .name, .item.out .price { opacity: .55; }
-    .item.out .price { text-decoration: line-through; }
-    .hot.out { background: transparent; color: var(--paper); border: 1px solid rgb(255 255 255 / .6); }
-    .board .sheet-note { text-align: center; font-size: 14px; opacity: .85; margin-top: 16px; }
+    /* occasion chapters: big photo one side, items on hairline rows the other, sides swap */
+    .chapter { display: grid; gap: 24px; padding: 48px 0; border-top: 1px solid var(--hair); align-items: center; }
+    @media (min-width: 900px) { .chapter { grid-template-columns: 7fr 5fr; gap: 64px; padding: 80px 0; } .chapter.flip { grid-template-columns: 5fr 7fr; } .chapter.flip .photos { order: 2; } }
+    .chapter .kicker { font-weight: 600; color: var(--leaf); font-size: 15px; }
+    .chapter h2 { font-size: clamp(1.8rem, 5vw, 2.7rem); color: var(--leaf-deep); margin-top: 4px; }
+    .chapter p.about { margin-top: 12px; max-width: 28em; }
+    .rows { margin-top: 20px; }
+    .rows .row { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; padding: 12px 0; border-top: 1px solid var(--hair); }
+    .rows .row:last-child { border-bottom: 1px solid var(--hair); }
+    .rows .row .nm { font-weight: 600; }
+    .rows .row .lead-days { grid-column: 1; font-size: 14px; color: var(--muted); }
+    .rows .row .pr { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 600; font-size: 1.35rem; color: var(--leaf); font-variant-numeric: tabular-nums; }
+    .rows .row .pr::after { content: " ฿"; font-family: "IBM Plex Sans Thai", sans-serif; font-size: 15px; color: var(--muted); }
+    .rows .row.out .nm, .rows .row.out .pr { opacity: .5; }
+    .rows .row.out .pr { text-decoration: line-through; }
+    .tagx { display: inline-block; margin-left: 8px; padding: 0 8px; font-size: 13px; font-weight: 600; background: var(--marigold); color: var(--ink); border-radius: 6px; vertical-align: 2px; }
+    .photos { display: grid; gap: 12px; }
+    .photos .big { aspect-ratio: 4 / 3; border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
+    .photos.pair { grid-template-columns: 1fr 1fr; }
+    .photos.pair .big { aspect-ratio: 4 / 5; }
+    .photos.pair .big:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
+    .photos figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
 
-    /* Drink photos pinned under the board like snapshots */
-    .snaps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 24px; }
-    @media (min-width: 760px) { .snaps { grid-template-columns: repeat(4, 1fr); } }
-    .snaps .print .img { aspect-ratio: 4 / 5; }
-    .snaps .print:nth-child(odd)  { transform: rotate(-1.2deg); }
-    .snaps .print:nth-child(even) { transform: rotate(1deg); }
-    .snaps figcaption { color: var(--ink); font-weight: 600; }
+    /* from idea to cake: brief, mockup, final */
+    .path { background: var(--leaf-deep); color: var(--paper); border-radius: var(--r-lg); corner-shape: var(--corner); padding: 40px 20px; margin-top: 16px; }
+    @media (min-width: 760px) { .path { padding: 64px 48px; } }
+    .path h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); }
+    .path .sub { opacity: .9; max-width: 34em; margin-top: 8px; }
+    .steps { display: grid; gap: 16px; margin-top: 32px; }
+    @media (min-width: 900px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 24px; } }
+    .step { background: var(--paper); color: var(--ink); border-radius: var(--r-md); corner-shape: var(--corner); padding: 8px; display: grid; gap: 0; align-content: start; }
+    .step .cap { padding: 12px 12px 8px; }
+    .step .cap b { display: block; font-family: "Mitr", sans-serif; font-weight: 400; font-size: 1.2rem; color: var(--leaf); }
+    .step .cap span { font-size: 15px; color: var(--muted); }
+    .step .body { margin: 0 4px 4px; border-radius: var(--r-md-in); corner-shape: var(--corner); overflow: hidden; }
+    .step { grid-template-rows: auto 1fr; }
+    .step .photo { min-height: 200px; }
+    .step .photo img { position: absolute; inset: 0; }
+    .spec { background: var(--wall); padding: 16px; font-size: 15px; min-height: 100%; }
+    .spec dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+    .spec dt { color: var(--muted); }
+    .spec dd { font-weight: 600; }
+    .spec .stamp { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgb(31 90 67 / .4); font-size: 14px; color: var(--muted); }
+    .path .note { margin-top: 20px; font-size: 15px; opacity: .88; max-width: 40em; }
 
-    /* ---------- 4. NEW in Brand: promotion ---------- */
-    .promo { margin-top: 48px; background: var(--marigold); color: var(--ink); padding: 24px; display: grid; gap: 8px 32px; align-items: center; }
-    @media (min-width: 760px) { .promo { grid-template-columns: 1.4fr 1fr; padding: 32px; } }
-    .promo .tag { font-size: 14px; font-weight: 600; }
-    .promo h2 { font-size: 1.7rem; }
-    .promo .when { font-weight: 600; }
-    .promo .how { font-size: 15px; }
+    /* free days */
+    .days { padding: 80px 0 24px; }
+    .days h2 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); color: var(--leaf-deep); }
+    .days .sample { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--leaf); border: 1.5px solid var(--leaf); padding: 0 8px; border-radius: 6px; }
+    .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 20px; }
+    .day { text-align: center; padding: 8px 0 10px; background: var(--paper); border-radius: var(--r-sm); corner-shape: var(--corner); box-shadow: var(--shadow-raised); font-variant-numeric: tabular-nums; }
+    .day small { display: block; font-size: 12px; color: var(--muted); }
+    .day b { display: block; font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 600; font-weight: 400; font-size: 1.15rem; }
+    .day i { display: block; font-style: normal; font-size: 12px; font-weight: 600; }
+    .day.free i { color: #1E6B3A; }
+    .day.few i { color: #8A5A00; }
+    .day.full, .day.closed { background: transparent; box-shadow: inset 0 0 0 1px var(--hair); color: var(--muted); }
+    .day.full i, .day.closed i { color: var(--muted); font-weight: 400; }
+    .legend { margin-top: 12px; font-size: 14px; color: var(--muted); }
 
-    /* ---------- 5. Story ---------- */
-    .story { display: grid; gap: 24px; align-items: center; padding: 64px 0 48px; }
-    @media (min-width: 760px) { .story { grid-template-columns: 1fr 1fr; gap: 48px; } }
-    .story h2 { color: var(--marigold-ink); font-size: 1.8rem; margin-bottom: 8px; }
-    .story p + p { margin-top: 12px; }
-    .story .print .img { aspect-ratio: 4 / 3; }
-
-    /* ---------- 6. NEW in Brand: reviews (sample text, clearly labelled) ---------- */
-    .reviews { padding: 0 0 56px; }
-    .reviews h2 { font-size: 1.8rem; color: var(--leaf); }
-    .reviews .sample { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--marigold-ink); border: 1.5px solid var(--marigold-ink); padding: 0 8px; }
+    /* reviews (sample) */
     .quotes { display: grid; gap: 0; margin-top: 16px; }
-    @media (min-width: 760px) { .quotes { grid-template-columns: repeat(3, 1fr); } .quotes figure + figure { border-left: 1px solid var(--hair); } }
+    @media (min-width: 760px) { .quotes { grid-template-columns: repeat(3, 1fr); gap: 32px; } }
     .quotes figure { padding: 16px 0; border-top: 1px solid var(--hair); }
-    @media (min-width: 760px) { .quotes figure { padding: 16px 24px; } .quotes figure:first-child { padding-left: 0; } .quotes figure:last-child { padding-right: 0; } }
-    .quotes blockquote { font-family: "Mitr", sans-serif; font-size: 1.15rem; line-height: 1.5; }
+    .quotes blockquote { font-family: "Mitr", sans-serif; font-size: 1.15rem; line-height: 1.55; }
     .quotes figcaption { margin-top: 8px; font-size: 15px; color: var(--muted); }
+    .reviews { padding: 48px 0 24px; }
+    .reviews h2 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); color: var(--leaf-deep); }
+    .reviews .sample { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--leaf); border: 1.5px solid var(--leaf); padding: 0 8px; border-radius: 6px; }
 
-    /* ---------- 7. Visit: map, buttons, hours ---------- */
-    .visit { background: var(--paper); padding: 32px 24px; border-top: 6px solid var(--marigold); }
-    .visit h2 { color: var(--leaf); font-size: 1.7rem; margin-bottom: 8px; }
-    .visit h3 { font-size: 17px; margin: 24px 0 8px; }
-    .visit-grid { display: grid; gap: 32px; }
-    @media (min-width: 760px) { .visit-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
-    .map { aspect-ratio: 4 / 3; margin-top: 16px; background: var(--wall); border: 1px solid rgb(0 0 0 / .12); }
-    .map iframe { width: 100%; height: 100%; border: 0; display: block; }
-    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .btn {
-      display: flex; align-items: center; justify-content: center; min-height: 48px; text-align: center;
-      text-decoration: none; padding: 8px 12px; border: 1.5px solid var(--leaf); color: var(--leaf); font-weight: 600;
-      touch-action: manipulation; transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
-    }
-    .btn:active, .bar .line:active { transform: scale(0.97); }
-    .btn.line { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
-    .btn.line, .btn.wide { grid-column: 1 / -1; }
+    /* closing: order + pickup */
+    .close { margin-top: 56px; background: var(--paper); border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-raised); padding: 32px 20px; display: grid; gap: 32px; }
+    @media (min-width: 760px) { .close { grid-template-columns: 1fr 1fr; gap: 56px; padding: 48px; } }
+    .close h2 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); color: var(--leaf-deep); }
+    .close h3 { font-size: 1.05rem; margin: 20px 0 8px; font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 600; }
+    .close p + p { margin-top: 8px; }
     .hours-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgb(0 0 0 / .08); font-variant-numeric: tabular-nums; }
-    .hours-row.today { color: var(--marigold-ink); font-weight: 600; }
+    .hours-row.today { color: var(--leaf); font-weight: 600; }
+    .btns { display: grid; gap: 8px; margin-top: 16px; }
 
-    /* ---------- 8. What this package includes (demo only, removed for a real shop) ---------- */
-    .package { margin: 48px 0 64px; border: 2px dashed var(--leaf); padding: 24px; background: rgb(255 255 255 / .55); }
+    /* what this package includes (demo only) */
+    .package { margin: 48px 0 64px; border: 2px dashed rgb(31 90 67 / .5); padding: 24px; background: rgb(255 255 255 / .55); border-radius: var(--r-lg); corner-shape: var(--corner); }
     .package h2 { color: var(--leaf); font-size: 1.5rem; }
-    .package .price-tag { color: var(--marigold-ink); }
-    .package h3 { font-size: 17px; margin-bottom: 8px; }
+    .package h3 { font-size: 17px; margin: 0 0 8px; font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 600; }
+    .package .price-tag { color: var(--leaf); }
     .package-grid { display: grid; gap: 24px; margin-top: 16px; }
     @media (min-width: 760px) { .package-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
     .package ul { padding-left: 20px; }
@@ -194,55 +186,71 @@
     .package .small { font-size: 15px; color: var(--muted); margin-top: 16px; }
     .compare { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 15px; }
     .compare th, .compare td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--hair); }
-    .compare thead th { font-weight: 600; color: var(--leaf); }
-    .compare tbody th { font-weight: 400; color: var(--muted); width: 32%; }
+    .compare thead th { color: var(--leaf); }
+    .compare tbody th { font-weight: 400; color: var(--muted); width: 28%; }
     .compare td:last-child { font-weight: 600; }
     .pkg-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-    .pkg-links .btn { padding-inline: 16px; }
-    details { margin-top: 16px; }
-    summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--leaf); }
-    pre { background: var(--paper); border: 1px solid var(--hair); padding: 12px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
 
-    footer { background: var(--leaf); color: var(--paper); text-align: center; padding: 32px 16px; font-size: 15px; }
+    footer { margin-top: 64px; background: var(--leaf); color: var(--paper); text-align: center; padding: 40px 16px; font-size: 15px; border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
     footer svg { width: 36px; height: 36px; color: var(--marigold-soft); margin: 0 auto 8px; display: block; }
-    footer .credits { opacity: .88; font-size: 13px; margin-top: 12px; max-width: 46em; margin-inline: auto; }
+    footer .credits { opacity: .9; font-size: 13px; margin-top: 12px; max-width: 46em; margin-inline: auto; }
+    footer .credit-list { list-style: none; margin-top: 4px; }
+    footer .credit-list a { color: inherit; }
 
-    /* ---------- Phone: LINE + map bar fixed at the bottom, in thumb reach ---------- */
+    /* phone dock */
     .dock { display: none; }
-    @media (max-width: 759px) {
-      .bar nav, .bar .line { display: none; }          /* the dock below carries these on phones */
-      .bar .wordmark { display: block; }
-      .dock {
-        display: grid; grid-template-columns: 1fr 1fr 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-        background: var(--leaf); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); gap: 8px;
-        box-shadow: 0 -2px 8px rgb(0 0 0 / .15);
-      }
-      .dock a { min-height: 48px; display: flex; align-items: center; justify-content: center; color: #fff;
-                text-decoration: none; font-weight: 600; border: 1.5px solid rgb(255 255 255 / .5); touch-action: manipulation; }
-      .dock a.line { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
+    @media (max-width: 899px) {
+      .dock { display: grid; grid-template-columns: 1fr 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--leaf); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); gap: 8px; box-shadow: var(--shadow-float); border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
+      .dock a { min-height: 48px; display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; font-weight: 600; border: 1.5px solid rgb(255 255 255 / .5); border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; }
+      .dock a.go { background: var(--marigold); border-color: var(--marigold); color: var(--ink); }
       body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
     }
   
-    /* ---------- ADVANCED: pre-order, LINE side, no-GP ---------- */
-    .btn.primary { background: var(--leaf); border-color: var(--leaf); color: var(--paper); }
-    .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; }
-    .hero-cta .btn { padding-inline: 24px; }
+    /* week board: weekday tabs swap one big featured dish */
+    .week { padding: 8px 0 64px; }
+    .week h2 { font-size: clamp(1.8rem, 5vw, 2.7rem); color: var(--leaf-deep); }
+    .week .about { margin-top: 8px; max-width: 34em; }
+    .tabs { display: flex; gap: 8px; margin-top: 24px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: 1 0 auto; min-width: 64px; min-height: 52px; padding: 4px 16px; font: inherit; font-weight: 600; color: var(--leaf); background: var(--paper); border: 0; cursor: pointer; text-align: center; line-height: 1.2;
+           border-radius: var(--r-sm); corner-shape: var(--corner); box-shadow: inset 0 0 0 1px var(--hair); touch-action: manipulation; transition: transform var(--press) var(--ease-out), background 120ms var(--ease-out), color 120ms var(--ease-out); }
+    .tab small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+    .tab:active { transform: scale(.97); }
+    .tab[aria-selected="true"] { background: var(--leaf); color: var(--paper); box-shadow: none; }
+    .tab[aria-selected="true"] small { color: var(--leaf-soft, #CFE3D6); }
+    .panel { display: grid; gap: 24px; margin-top: 16px; background: var(--paper); border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-raised); padding: 8px; align-items: center; }
+    @media (min-width: 900px) { .panel { grid-template-columns: 7fr 5fr; gap: 48px; } }
+    .panel .shot { aspect-ratio: 4 / 3; border-radius: calc(var(--r-lg-in)); corner-shape: var(--corner); }
+    .panel .txt { padding: 8px 16px 20px; }
+    @media (min-width: 900px) { .panel .txt { padding: 24px 24px 24px 0; } }
+    .panel .when { font-weight: 600; color: var(--leaf); font-size: 15px; }
+    .panel h3 { font-size: clamp(1.6rem, 4vw, 2.2rem); color: var(--leaf-deep); margin-top: 4px; }
+    .panel .desc { margin-top: 8px; max-width: 28em; }
+    .panel .cost { margin-top: 16px; display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; }
+    .panel .cost b { font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 600; font-weight: 400; font-size: 2rem; color: var(--leaf); }
+    .panel .cost span { color: var(--muted); }
+    .panel .cutoff { margin-top: 12px; padding: 8px 12px; background: var(--wall); border-radius: var(--r-sm); corner-shape: var(--corner); font-size: 15px; box-shadow: inset 4px 0 0 var(--marigold); }
+    .panel .actions { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .always { padding: 24px 0 8px; display: grid; gap: 24px; }
+    @media (min-width: 900px) { .always { grid-template-columns: 5fr 7fr; gap: 64px; } }
+    .always h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); color: var(--leaf-deep); }
+    .strip.two { grid-template-columns: repeat(7, 1fr); }
+    /* ---------- ADVANCED: pre-order, LINE side, daily summary, rules (same palette and fonts as Custom) ---------- */
     .small { font-size: 15px; color: var(--muted); }
-    @media (max-width: 759px) { .dock a.go { background: var(--leaf); border-color: var(--leaf); } }
 
     .order { margin-top: 48px; background: var(--paper); border-top: 6px solid var(--leaf); padding: 32px 16px 24px; }
     @media (min-width: 760px) { .order { padding: 32px 24px; } }
     .order h2, .lineside h2, .nogp h2 { font-size: 1.7rem; color: var(--leaf); }
     .order .lead { margin: 4px 0 16px; max-width: 36em; }
-    .mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-    .mode button, .seg button {
+    .order .mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .order .mode button, .seg button {
       min-height: 52px; padding: 8px 12px; border: 1.5px solid var(--leaf); background: var(--paper); color: var(--leaf);
       font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation; text-align: center;
       transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
     }
-    .mode button:active, .seg button:active, .qty button:active, .send:active { transform: scale(0.97); }
-    .mode button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--leaf); color: var(--paper); }
-    .mode small, .seg small { display: block; font-weight: 400; font-size: 14px; }
+    .order .mode button:active, .seg button:active, .qty button:active, .send:active { transform: scale(0.97); }
+    .order .mode button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--leaf); color: var(--paper); }
+    .order .mode small, .seg small { display: block; font-weight: 400; font-size: 14px; }
     .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .seg button:disabled { border-color: rgb(0 0 0 / .15); color: #6b6b6b; background: var(--wall); cursor: default; }
     .order-grid { display: grid; gap: 24px; margin-top: 16px; }
@@ -275,18 +283,18 @@
     .lineside li + li { margin-top: 8px; }
     .phone { background: #8CABD9; border: 8px solid var(--ink); border-radius: 28px; padding: 12px; min-height: 360px; }
     .phone .who { color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 8px; text-shadow: 0 1px 0 rgb(0 0 0 / .25); }
-    .card { background: #fff; border-radius: 12px; overflow: hidden; margin-bottom: 8px; font-size: 15px; box-shadow: 0 1px 2px rgb(0 0 0 / .15); }
-    .card .hd { background: #123B2B; color: #fff; padding: 12px 16px; }
-    .card .hd b { display: block; font-size: 17px; }
-    .card .hd span { color: #DCE5DF; font-size: 14px; }
-    .card .bd { padding: 12px 16px; line-height: 1.5; }
-    .card .bd .cap { color: #707070; font-size: 13px; margin-top: 8px; }
-    .card .bd .tot { display: flex; justify-content: space-between; border-top: 1px solid #e6e6e6; margin-top: 8px; padding-top: 8px; font-weight: 700; }
-    .card .ft { padding: 0 16px 16px; display: grid; gap: 8px; }
-    .card .ft button { min-height: 48px; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
-    .card .ft .p { background: #123B2B; color: #fff; border: 0; }
-    .card .ft .c { background: #fff; color: #555; border: 1px solid #D0D0D0; font-weight: 400; }
-    .card .ft button:disabled { opacity: .5; cursor: default; }
+    .phone .card { background: #fff; border-radius: 12px; overflow: hidden; margin-bottom: 8px; font-size: 15px; box-shadow: 0 1px 2px rgb(0 0 0 / .15); }
+    .phone .card .hd { background: #123B2B; color: #fff; padding: 12px 16px; }
+    .phone .card .hd b { display: block; font-size: 17px; }
+    .phone .card .hd span { color: #DCE5DF; font-size: 14px; }
+    .phone .card .bd { padding: 12px 16px; line-height: 1.5; }
+    .phone .card .bd .cap { color: #707070; font-size: 13px; margin-top: 8px; }
+    .phone .card .bd .tot { display: flex; justify-content: space-between; border-top: 1px solid #e6e6e6; margin-top: 8px; padding-top: 8px; font-weight: 700; }
+    .phone .card .ft { padding: 0 16px 16px; display: grid; gap: 8px; }
+    .phone .card .ft button { min-height: 48px; border-radius: 8px; font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+    .phone .card .ft .p { background: #123B2B; color: #fff; border: 0; }
+    .phone .card .ft .c { background: #fff; color: #555; border: 1px solid #D0D0D0; font-weight: 400; }
+    .phone .card .ft button:disabled { opacity: .5; cursor: default; }
     .echo { background: #fff; width: fit-content; max-width: 90%; margin: 0 0 8px auto; padding: 4px 12px; border-radius: 16px; font-size: 14px; background: #d9f2c4; }
     .sysnote { font-size: 13px; color: #fff; text-align: center; margin: 8px 0; text-shadow: 0 1px 0 rgb(0 0 0 / .25); }
     .phone .empty { color: #fff; font-size: 15px; padding: 24px 8px; text-align: center; text-shadow: 0 1px 0 rgb(0 0 0 / .25); }
@@ -307,40 +315,6 @@
     @media (min-width: 760px) { .rules-grid { grid-template-columns: 1fr 1fr; } }
     .rules .row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px dashed rgb(255 255 255 / .3); font-variant-numeric: tabular-nums; }
     .rules .row b { color: var(--marigold-soft); font-weight: 600; white-space: nowrap; }
-    .item .lead { font-size: 13px; opacity: .8; }
-    @media (max-width: 759px) { .bar .go { display: none; } }
-    .bar .go { background: var(--marigold); color: var(--ink); text-decoration: none; padding: 8px 16px; font-weight: 600; white-space: nowrap; }
-    .dock a.go { background: var(--marigold); border-color: var(--marigold); color: var(--ink); }
-
-    /* ---------- SHAPE: smooth corners and soft shadows (tokens.css, same as cafe-starter) ---------- */
-    .print { border-radius: var(--r-md); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
-    .print .img { border-radius: var(--r-md-in); corner-shape: var(--corner); }
-    .sign { border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: inset 0 -6px 0 var(--marigold), var(--shadow-float); border-bottom: 0; }
-    .board, .promo, .visit, .rules { border-radius: var(--r-lg); corner-shape: var(--corner); }
-    .visit { border-top: 0; box-shadow: var(--shadow-raised); }
-    .package, .compose, .order { border-radius: var(--r-lg); corner-shape: var(--corner); }
-    .order { border-top: 0; box-shadow: var(--shadow-raised); }
-    .compose { box-shadow: var(--shadow-raised); }
-    .btn, .bar .line, .bar .go, .send, .dock a, .picker a, .lang, .lang button, .qty button, .mode button, .seg button,
-    .field input, .field select, .field textarea, .order input, .order select, .order textarea, .hot, .sample {
-      border-radius: var(--r-sm); corner-shape: var(--corner);
-    }
-    .lang { overflow: hidden; }
-    .lang button { border-radius: 0; }
-    .rule, .cakeopts, .deposit, .preview pre, pre { border-radius: var(--r-sm); corner-shape: var(--corner); }
-    .qrbox { border-radius: var(--r-sm); corner-shape: var(--corner); }
-    .phone { border-radius: var(--r-lg); corner-shape: var(--corner); }
-    .card { border-radius: var(--r-md); corner-shape: var(--corner); }
-    .card .ft button { border-radius: var(--r-sm); corner-shape: var(--corner); }
-    .dock { border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); box-shadow: var(--shadow-float); }
-    .btn, .bar .line, .bar .go, .send, .qty button, .dock a { transition: transform var(--press) var(--ease-out); }
-    /* Full-width parts get rounded outer corners too, so no hard square edge is left */
-    .demo-strip { border-radius: 0 0 var(--r-sm) var(--r-sm); corner-shape: var(--corner); }
-    .bar { border-radius: 0 0 var(--r-md) var(--r-md); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
-    .hero-photo { border-radius: 0 0 var(--r-lg) var(--r-lg); corner-shape: var(--corner); }
-    footer { border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
-    .hero-photo img, .tone img, .tone::after { border-radius: inherit; }
-    @media (max-width: 759px) { footer { margin-bottom: -1px; } }
 
     /* daily summary: the LINE message and the cook list */
     .summary { margin-top: 48px; }
@@ -360,6 +334,16 @@
     .cook-run { margin-top: 12px; font-size: 15px; }
     .cook-run .row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--hair); }
     .tag-build { display: inline-block; font-size: 13px; font-weight: 600; padding: 0 8px; border-radius: 6px; border: 1.5px solid var(--leaf); color: var(--leaf); margin-left: 8px; vertical-align: 2px; }
+    .order { border-top: 0; border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
+    .order input, .order select, .order textarea, .qty button, .order .mode button, .seg button, .send, .cakeopts, .deposit, .qrbox { border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .phone { border-radius: var(--r-lg); corner-shape: var(--corner); }
+    .phone .card { border-radius: var(--r-md); corner-shape: var(--corner); }
+    .phone .card .ft button { border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .rules { border-radius: var(--r-lg); corner-shape: var(--corner); }
+    .order h2, .lineside h2, .summary h2, .rules h2 { font-size: clamp(1.7rem, 4.5vw, 2.2rem); }
+    @media (max-width: 759px) { .dock { grid-template-columns: 1fr 1fr 1.3fr; } }
+    #p-order { margin-top: 16px; }
+    a.cta[href="#order"] { background: var(--leaf); border-color: var(--leaf); color: #fff; }
 </style>
 </head>
 <body>
@@ -367,15 +351,15 @@
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="mark" viewBox="0 0 48 48">
       <rect x="5" y="11" width="38" height="28" rx="6" fill="currentColor"/>
-      <g fill="#1F5A43"><rect x="10" y="16" width="12" height="18" rx="3"/><rect x="26" y="16" width="12" height="7" rx="3"/><rect x="26" y="27" width="12" height="7" rx="3"/></g>
+      <g fill="#F6F9F2"><rect x="10" y="16" width="12" height="18" rx="3"/><rect x="26" y="16" width="12" height="7" rx="3"/><rect x="26" y="27" width="12" height="7" rx="3"/></g>
     </symbol>
   </svg>
 
-  <!-- DEMO LABEL + VERSION PICKER (delete for a real client) -->
+  <!-- DEMO LABEL + LADDER LINKS (delete for a real client) -->
   <div class="demo-strip">
     <div class="wrap">
       <span data-en="Sample: Full pre-order lunch box site, Advanced plan ฿5,900. Try ordering below (demo mode, nothing is sent).">ตัวอย่างเว็บร้านข้าวกล่อง แบบสั่งล่วงหน้าเต็ม Advanced ฿5,900 ลองสั่งด้านล่างได้ (โหมดตัวอย่าง ไม่ส่งไปที่ไหน)</span>
-      <div class="picker" role="group" aria-label="เลือกแบบ" data-en-label="Pick a version">
+      <div class="mode" role="group" aria-label="เลือกแบบ" data-en-label="Pick a version">
         <a href="../lunch-starter/">Starter ฿1,500</a>
         <a href="../lunch-brand/">Brand ฿2,500</a>
         <a href="../lunch-custom/">Custom ฿3,900</a>
@@ -384,55 +368,105 @@
     </div>
   </div>
 
-  <div class="bar">
+  <div class="top">
     <div class="wrap">
-      <nav aria-label="ส่วนของหน้า" data-en-label="Page sections">
-        <a href="#menu" data-en="Menu">เมนู</a><a href="#order" data-en="Order">สั่งของ</a><a href="#line" data-en="Shop side">ฝั่งร้าน</a><a href="#summary" data-en="Daily summary">สรุปรายวัน</a>
+      <a class="brand" href="#top" aria-label="Krua Mali"><svg aria-hidden="true"><use href="#mark"/></svg><b>Krua Mali</b></a>
+      <nav class="chips" aria-label="ส่วนของหน้า" data-en-label="Page sections">
+        <a href="#week" data-en="This week">สัปดาห์นี้</a><a href="#always" data-en="Every day">ทุกวัน</a><a href="#order" data-en="Pre-order">สั่งล่วงหน้า</a><a href="#line" data-en="Shop side">ฝั่งร้าน</a><a href="#process" data-en="Team plan">แผนสำหรับทีม</a><a href="#days" data-en="Boxes left">กล่องที่เหลือ</a><a href="#visit" data-en="Pickup">รับของ</a>
       </nav>
-      <span class="wordmark">Krua Mali</span>
-      <div class="right">
-        <div class="lang" role="group" aria-label="ภาษา / Language">
-          <button type="button" data-lang="th" aria-pressed="true" lang="th">TH</button>
-          <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
-        </div>
-        <a class="go" href="#order" data-en="Pre-order">สั่งล่วงหน้า</a>
+      <div class="lang" role="group" aria-label="ภาษา / Language">
+        <button type="button" data-lang="th" aria-pressed="true" lang="th">TH</button>
+        <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
       </div>
+      <a class="cta" href="#order" data-en="Pre-order">สั่งล่วงหน้า</a>
     </div>
   </div>
 
-  <header class="hero">
-    <div class="hero-photo tone"><img src="img/hero.jpg" alt="ข้าวกล่องแบ่งช่อง มีข้าวสวย ผลไม้ และกับข้าวหลายอย่าง" data-en-alt="A compartment lunch box with rice, fruit and several side dishes" width="1600" height="1202" fetchpriority="high"></div>
-    <div class="sign">
-      <svg aria-hidden="true"><use href="#mark"/></svg>
+  <main class="wrap" id="top">
+
+    <!-- HERO -->
+    <header class="hero">
       <div>
-        <div class="sign-name">ครัวมะลิ</div>
-        <div class="sign-sub" data-en="Krua Mali · lunch boxes for offices, Bang Sue">Krua Mali · ข้าวกล่องส่งออฟฟิศ บางซื่อ</div>
+        <h1 data-en="A different lunch box every weekday.">ข้าวกล่องเมนูใหม่ทุกวันทำการ</h1>
+        <p class="lead" data-en="Cooked in the morning in Bang Sue, one order at a time. Pick today's box below, or tell us about your team and we plan the whole week with you.">ทำตอนเช้าที่บางซื่อ ทีละออเดอร์ เลือกเมนูของวันด้านล่าง หรือบอกเราว่าทีมคุณมีกี่คน เราวางแผนทั้งสัปดาห์ให้</p>
+        <div class="actions">
+          <a class="cta" href="#order" data-en="Pre-order lunch boxes">สั่งข้าวกล่องล่วงหน้า</a>
+          <a class="btn" href="#process" data-en="See the team plan">ดูแผนสำหรับทีม</a>
+        </div>
+        <p class="now" data-now>จันทร์–ศุกร์ 10:00–14:00</p>
       </div>
-    </div>
-    <div class="hero-text">
-      <h1 data-en="Order tomorrow's lunch for the whole team.">สั่งข้าวกล่องมื้อเที่ยงพรุ่งนี้ให้ทั้งทีม</h1>
-      <p data-en="Choose the boxes on this page, pick the day and time, and the shop gets the order in LINE right away. Full days cannot be picked, and every evening the shop gets a summary of what to cook.">เลือกข้าวกล่องในหน้านี้ เลือกวันและเวลา ร้านได้ออเดอร์ใน LINE ทันที วันที่เต็มเลือกไม่ได้ และทุกเย็นร้านได้สรุปว่าต้องทำอะไรบ้าง</p>
-      <p class="now"><span data-now>จันทร์–ศุกร์ 10:00–14:00</span><a href="#visit" data-en="Pickup times">เวลารับของ</a></p>
-    </div>
-  </header>
+      <figure class="hero-photo tone"><img src="img/hero.jpg" alt="ข้าวกล่องแบ่งช่อง มีข้าวสวย ผลไม้ และกับข้าวหลายอย่าง" data-en-alt="A compartment lunch box with rice, fruit and several side dishes" width="1600" height="1202" fetchpriority="high"></figure>
+    </header>
 
-  <main class="wrap">
-
-    <section id="menu" class="board">
-      <h2 data-en="Menu">เมนูข้าวกล่อง</h2>
-      <p class="note" data-en="Price per box, in baht. Order before 15:00 for the next working day; 10 boxes or more, 2 working days ahead.">ราคาต่อกล่อง หน่วยบาท สั่งก่อน 15:00 รับวันทำการถัดไป 10 กล่องขึ้นไปสั่งก่อน 2 วันทำการ</p>
-      <div class="board-grid" id="menu-grid"></div>
+    <!-- WEEK BOARD: the menu changes each weekday. Tap a day. -->
+    <section id="week" class="week" aria-labelledby="h-week">
+      <h2 id="h-week" data-en="This week's lunch box">กล่องข้าวประจำสัปดาห์นี้</h2>
+      <p class="about" data-en="One main box per weekday. Tap a day to see it. Order by 15:00 the day before." >กล่องหลักวันละอย่าง แตะวันที่ต้องการเพื่อดู สั่งก่อน 15:00 ของวันก่อนหน้า</p>
+      <div class="tabs" role="tablist" id="tabs" aria-label="วันในสัปดาห์" data-en-label="Weekday"></div>
+      <div class="panel" role="tabpanel" id="panel" aria-live="polite">
+        <div class="shot tone"><img id="p-img" src="img/khaomangai.jpg" alt="" width="1600" height="1200"></div>
+        <div class="txt">
+          <p class="when" id="p-when"></p>
+          <h3 id="p-name"></h3>
+          <p class="desc" id="p-desc"></p>
+          <p class="cost"><b id="p-price"></b><span id="p-unit"></span></p>
+          <p class="cutoff" id="p-cut"></p>
+          <div class="actions"><a class="cta" id="p-line" href="#order" data-en="Pre-order this box">สั่งกล่องนี้ล่วงหน้า</a></div>
+        </div>
+      </div>
     </section>
 
-    <div class="snaps">
-      <figure class="print"><div class="img tone"><img src="img/khaomangai.jpg" alt="ข้าวมันไก่ เนื้อไก่ลวกหั่นบนข้าว มีน้ำจิ้มและแตงกวา" data-en-alt="Chicken rice: sliced poached chicken on rice with dipping sauce and cucumber" loading="lazy" width="1200" height="1600"></div><figcaption data-en="Chicken rice">ข้าวมันไก่</figcaption></figure>
-      <figure class="print"><div class="img tone"><img src="img/stirfry.jpg" alt="ไก่ผัดผักราดข้าว มีแตงกวาข้างจาน" data-en-alt="Stir-fried chicken and vegetables on rice with cucumber" loading="lazy" width="1600" height="900"></div><figcaption data-en="Stir-fried chicken on rice">ไก่ผัดผักราดข้าว</figcaption></figure>
-      <figure class="print"><div class="img tone"><img src="img/friedrice.jpg" alt="ข้าวผัดกุ้งบนจานขาว" data-en-alt="Prawn fried rice on a white plate" loading="lazy" width="1600" height="1066"></div><figcaption data-en="Prawn fried rice">ข้าวผัดกุ้ง</figcaption></figure>
-      <figure class="print"><div class="img tone"><img src="img/eggrice.jpg" alt="ข้าวไข่ดาวในกล่องพลาสติกใส มีกับข้าวห่อใส่ข้างกัน" data-en-alt="Fried egg on rice in a clear plastic box, with a wrapped side dish" loading="lazy" width="1600" height="1200"></div><figcaption data-en="Fried egg rice">ข้าวไข่ดาว</figcaption></figure>
-    </div>
+    <!-- EVERY DAY: items that are always available -->
+    <section id="always" class="always" aria-labelledby="h-always">
+      <div>
+        <p class="kicker" style="font-weight:600;color:var(--leaf);font-size:15px" data-en="Always on the menu">มีทุกวัน</p>
+        <h2 id="h-always" data-en="Add to any box" style="margin-top:4px">เพิ่มกับกล่องไหนก็ได้</h2>
+        <p style="margin-top:12px;max-width:28em" data-en="Soup, fruit and drinks are made every day. Change a dish or leave something out? Tell us in the chat.">ซุป ผลไม้ และน้ำ มีทุกวัน อยากเปลี่ยนเมนูหรือไม่ใส่อะไร บอกในแชท</p>
+      </div>
+      <div class="rows" id="rows-always"></div>
+    </section>
 
-    <!-- ORDER (demo mode: nothing is sent anywhere, see order.js) -->
-    <section id="order" class="order" aria-labelledby="order-h">
+    <!-- FROM YOUR TEAM TO THE PLAN: brief, plan, first delivery -->
+    <section id="process" class="path" aria-labelledby="h-process">
+      <h2 id="h-process" data-en="From your team to a weekly plan">จากทีมของคุณ ถึงแผนข้าวกล่องรายสัปดาห์</h2>
+      <p class="sub" data-en="An office plan is agreed in three steps, so lunch is settled before the first delivery.">แผนสำหรับออฟฟิศตกลงกัน 3 ขั้น เพื่อมื้อเที่ยงเรียบร้อยก่อนส่งวันแรก</p>
+      <div class="steps">
+        <div class="step">
+          <div class="cap"><b data-en="1. Your brief">1. โจทย์ของคุณ</b><span data-en="You tell us in LINE:">คุณบอกเราในไลน์:</span></div>
+          <div class="body spec">
+            <dl>
+              <dt data-en="Team">ทีม</dt><dd data-en="18 people">18 คน</dd>
+              <dt data-en="Days">วัน</dt><dd data-en="Mon to Fri">จันทร์–ศุกร์</dd>
+              <dt data-en="Arrive by">ส่งถึง</dt><dd data-en="11:30, building A, floor 5">11:30 ตึก A ชั้น 5</dd>
+              <dt data-en="Diet">ข้อจำกัด</dt><dd data-en="No pork for 2 people">2 คนไม่ทานหมู</dd>
+              <dt data-en="Budget">งบ</dt><dd data-en="Up to 75 baht a box">ไม่เกิน 75 บาทต่อกล่อง</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="step">
+          <div class="cap"><b data-en="2. Our plan">2. แผนจากเรา</b><span data-en="We send a week to approve:">เราส่งแผน 1 สัปดาห์ให้คุณอนุมัติ:</span></div>
+          <div class="body spec">
+            <dl>
+              <dt data-en="Mon">จ.</dt><dd data-en="Chicken rice, 60">ข้าวมันไก่ 60</dd>
+              <dt data-en="Tue">อ.</dt><dd data-en="Stir-fried chicken on rice, 65">ไก่ผัดผักราดข้าว 65</dd>
+              <dt data-en="Wed">พ.</dt><dd data-en="Prawn fried rice, 75">ข้าวผัดกุ้ง 75</dd>
+              <dt data-en="Thu">พฤ.</dt><dd data-en="Fried egg rice, 55">ข้าวไข่ดาว 55</dd>
+              <dt data-en="Fri">ศ.</dt><dd data-en="Chicken rice, 60">ข้าวมันไก่ 60</dd>
+              <dt data-en="Week">สัปดาห์</dt><dd data-en="18 x 315 = 5,670 baht">18 × 315 = 5,670 บาท</dd>
+            </dl>
+            <p class="stamp" data-en="Reply “OK” and the plan starts next Monday. One round of changes included.">ตอบ “ตกลง” แผนเริ่มวันจันทร์หน้า แก้ได้ 1 รอบ</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="cap"><b data-en="3. The first delivery">3. กล่องแรกที่ส่งถึง</b><span data-en="At 11:30, on the desk:">11:30 ถึงโต๊ะ:</span></div>
+          <div class="body photo tone"><img src="img/box2.jpg" alt="ข้าวกล่องมีข้าว ไก่ทอด ผัก ไข่ต้ม และถ้วยขนม" data-en-alt="A meal box with rice, fried chicken, vegetables, a boiled egg and a cup of dessert" loading="lazy" width="1600" height="884"></div>
+        </div>
+      </div>
+      <p class="note" data-en="Sample brief and plan, written for this demo. The last photo is a stand-in for a real delivery.">ใบโจทย์และแผนเป็นตัวอย่างเขียนขึ้นสำหรับเว็บตัวอย่าง รูปสุดท้ายเป็นรูปแทนกล่องที่ส่งจริง</p>
+    </section>
+
+    <!-- PRE-ORDER (demo mode: nothing is sent). Drawn by order.js. The daily limit replaces the sample "boxes left" strip -->
+    <section id="order" class="order adv-sec" aria-labelledby="order-h">
       <h2 id="order-h" data-en="Pre-order">สั่งล่วงหน้า</h2>
       <p class="lead" data-en="Choose the boxes, then a day and a time window. Days that are full or closed cannot be picked. Pay by transfer before the day, or in cash when you receive the boxes.">เลือกข้าวกล่อง แล้วเลือกวันและช่วงเวลา วันที่เต็มหรือร้านปิดจะเลือกไม่ได้ จ่ายโอนก่อนวันส่ง หรือเงินสดตอนรับกล่อง</p>
       <p class="small" data-en="Demo mode: nothing is sent. Booked boxes on the calendar are sample data." >โหมดตัวอย่าง ไม่ได้ส่งไปที่ไหน จำนวนกล่องที่ถูกจองในปฏิทินเป็นข้อมูลสมมติ</p>
@@ -474,7 +508,6 @@
       <div class="done" id="done" hidden aria-live="polite"></div>
     </section>
 
-    <!-- SHOP SIDE: the same cards the shop gets in LINE -->
     <section id="line" class="lineside">
       <div>
         <h2 data-en="Shop side: orders arrive as cards in LINE" >ฝั่งร้าน: ออเดอร์มาเป็นการ์ดใน LINE</h2>
@@ -492,7 +525,6 @@
       </div>
     </section>
 
-    <!-- DAILY SUMMARY: the LINE message the shop gets every evening, and what to cook for the day -->
     <section id="summary" class="summary" aria-labelledby="sum-h">
       <h2 id="sum-h" data-en="Daily summary: what to cook">สรุปรายวัน: วันนี้ต้องทำอะไรบ้าง</h2>
       <p data-en="Every evening at 21:00 the shop gets a summary in LINE. Pick a day to see it. Boxes labelled “sample” are made-up orders, the rest come from orders you accept above.">ทุกเย็น 21:00 ร้านได้สรุปใน LINE เลือกวันเพื่อดู กล่องที่เป็น “ตัวอย่าง” คือออเดอร์สมมติ ส่วนที่เหลือมาจากออเดอร์ที่คุณกดรับด้านบน</p>
@@ -516,7 +548,6 @@
       </div>
     </section>
 
-    <!-- THE SHOP'S RULES: what the shop sets once -->
     <section id="rules" class="rules" aria-labelledby="rules-h">
       <h2 id="rules-h" data-en="What the shop sets, once">สิ่งที่ร้านตั้งค่าไว้ครั้งเดียว</h2>
       <div class="rules-grid">
@@ -525,39 +556,53 @@
       </div>
       <p class="small" data-en="Each of these is one line in the shop's settings, changed in a few minutes. Boxes left are counted from accepted orders.">ทุกข้อเป็นค่าบรรทัดเดียวในหน้าตั้งค่าของร้าน เปลี่ยนได้ในไม่กี่นาที จำนวนกล่องที่ว่างนับจากออเดอร์ที่ร้านรับแล้ว</p>
     </section>
+    <div id="menu-grid" hidden></div>
 
-    <section id="story" class="story">
-      <figure class="print"><div class="img tone"><img src="img/bkk.jpg" alt="ข้าวกล่องแบ่งช่อง มีข้าว เต้าหู้ ปลาย่าง และกับข้าว" data-en-alt="A compartment lunch box with rice, tofu, grilled fish and side dishes" loading="lazy" width="1600" height="1600"></div></figure>
+    <!-- REVIEWS (sample text) -->
+    <section id="reviews" class="reviews" aria-labelledby="h-rev">
+      <h2 id="h-rev" data-en="What customers say">เสียงจากลูกค้า</h2>
+      <span class="sample" data-en="Sample reviews, written for this demo">ตัวอย่างรีวิว แต่งขึ้นเพื่อสาธิต</span>
+      <div class="quotes">
+        <figure><blockquote data-en="“She sent a plan for the whole week first, so I could show my boss the cost.”">“ส่งแผนทั้งสัปดาห์มาให้ก่อน เลยเอาไปให้หัวหน้าดูค่าใช้จ่ายได้”</blockquote><figcaption data-en="Sample customer A">ลูกค้าตัวอย่าง A</figcaption></figure>
+        <figure><blockquote data-en="“A new box each day, so nobody in the office complains about repeats.”">“เมนูเปลี่ยนทุกวัน ที่ออฟฟิศเลยไม่มีใครบ่นว่าซ้ำ”</blockquote><figcaption data-en="Sample customer B">ลูกค้าตัวอย่าง B</figcaption></figure>
+        <figure><blockquote data-en="“They remembered the two people who do not eat pork.”">“จำได้ว่าสองคนไม่ทานหมู ไม่ต้องบอกซ้ำ”</blockquote><figcaption data-en="Sample customer C">ลูกค้าตัวอย่าง C</figcaption></figure>
+      </div>
+    </section>
+
+    <!-- ORDER + PICKUP -->
+    <section id="visit" class="close" aria-labelledby="h-visit">
       <div>
-        <h2 data-en="A small kitchen, cooked in the morning">ครัวเล็ก ทำตอนเช้า ส่งก่อนเที่ยง</h2>
-        <p data-en="Mali started making lunch boxes for her colleagues in 2023, ten a day. Now she delivers to offices around Bang Sue every working day.">คุณมะลิเริ่มทำข้าวกล่องให้เพื่อนร่วมงานเมื่อปี 2566 วันละ 10 กล่อง ตอนนี้ส่งออฟฟิศแถวบางซื่อทุกวันทำการ</p>
-        <p data-en="One kitchen can cook only so many boxes in a morning. That is why the page shows which days are still free.">ครัวหนึ่งครัวทำได้จำกัดต่อเช้า หน้านี้จึงบอกว่าวันไหนยังว่าง</p>
-      </div>
-    </section>
-
-    <section id="visit" class="visit">
-      <div class="visit-grid">
-        <div>
-          <h2 data-en="Pickup and delivery">รับของและส่ง</h2>
-          <p data-en="Pickup at our kitchen door in Bang Sue, Bangkok. We send the exact pin once your order is accepted.">รับที่หน้าครัวเรา บางซื่อ กรุงเทพฯ ส่งพิกัดให้หลังร้านรับออเดอร์</p>
-          <p style="margin-top:12px" data-en="Want it delivered to your office? Book a Grab or LINE MAN rider to our door. You pay the rider directly.">ให้ส่งถึงออฟฟิศ? เรียกไรเดอร์ Grab หรือ LINE MAN มารับที่หน้าครัวเรา ค่าส่งจ่ายกับไรเดอร์เอง</p>
+        <h2 id="h-visit" data-en="Ready when you are">พร้อมเมื่อคุณพร้อม</h2>
+        <p data-en="Order by 15:00 for the next working day. 10 boxes or more: 2 days ahead. Pickup at our kitchen door in Bang Sue, and we send the pin once your order is confirmed.">สั่งก่อน 15:00 รับวันทำการถัดไป 10 กล่องขึ้นไปสั่งก่อน 2 วัน รับที่หน้าครัวเรา บางซื่อ ส่งพิกัดให้หลังยืนยันออเดอร์</p>
+        <p data-en="Want it delivered to your office? Book a Grab or LINE MAN rider to our door. You pay the rider directly.">ให้ส่งถึงออฟฟิศ? เรียกไรเดอร์ Grab หรือ LINE MAN มารับที่หน้าครัวเรา ค่าส่งจ่ายกับไรเดอร์เอง</p>
+        <div class="btns">
+          <a class="cta" href="#order" data-en="Pre-order">สั่งล่วงหน้า</a>
+          <a class="btn" href="https://lineman.line.me/" data-en="Book a LINE MAN rider">เรียก LINE MAN</a>
+          <a class="btn" href="https://food.grab.com/th/th/" data-en="Book a Grab rider">เรียก Grab</a>
         </div>
-        <div>
-          <h3 data-en="Pickup hours">เวลารับของ</h3>
-          <div id="hours">
-            <div class="hours-row"><span>จันทร์–ศุกร์</span><span>10:00–14:00</span></div>
-            <div class="hours-row"><span>เสาร์–อาทิตย์</span><span>ปิด</span></div>
-          </div>
-          <div class="btns" style="margin-top:16px">
-            <a class="btn line" href="https://line.me/R/ti/p/%40318qcicc" data-en="Add on LINE and ask us">แอดไลน์ ถามร้าน</a>
-          </div>
+      </div>
+      <div>
+        <h3 data-en="Pickup hours">เวลารับของ</h3>
+        <div id="hours">
+          <div class="hours-row"><span>จันทร์–ศุกร์</span><span>10:00–14:00</span></div>
+          <div class="hours-row"><span>เสาร์–อาทิตย์</span><span>ปิด</span></div>
         </div>
       </div>
     </section>
 
+    <!-- WHAT THIS PACKAGE INCLUDES (demo only, delete for a real client) -->
     <section id="package" class="package">
       <h2><span data-en="Full pre-order lunch box site">เว็บร้านข้าวกล่อง แบบสั่งล่วงหน้าเต็ม</span> <span class="price-tag nb">฿5,900</span></h2>
-      <p data-en="Everything in the Brand plan, plus pre-orders with a delivery day, a daily limit of boxes and orders straight into the shop's LINE.">ทุกอย่างในแพ็กเกจ Brand บวกระบบสั่งล่วงหน้าเลือกวันส่ง จำกัดจำนวนกล่องต่อวัน และออเดอร์เข้า LINE ของร้านทันที</p>
+      <p data-en="Everything in the Custom plan (this same layout), plus pre-orders with a delivery day, a daily limit of boxes and orders straight into the shop's LINE.">ทุกอย่างในแพ็กเกจ Custom (หน้าตาเดียวกันนี้) บวกระบบสั่งล่วงหน้าเลือกวันส่ง จำกัดจำนวนกล่องต่อวัน และออเดอร์เข้า LINE ของร้านทันที</p>
+      <table class="compare">
+        <thead><tr><th scope="col"></th><th scope="col">Custom ฿3,900</th><th scope="col">Advanced ฿5,900</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-en="Layout">หน้าตา</th><td data-en="Drawn for your shop">ออกแบบให้ร้านคุณโดยเฉพาะ</td><td data-en="The same">เหมือนกัน</td></tr>
+          <tr><th scope="row" data-en="Ordering">การสั่ง</th><td data-en="LINE chat, the shop answers each one">ทักไลน์ ร้านตอบเอง</td><td data-en="Pre-order on the page, full days cannot be picked">สั่งล่วงหน้าบนหน้าเว็บ วันที่เต็มเลือกไม่ได้</td></tr>
+          <tr><th scope="row" data-en="Daily limit">จำนวนต่อวัน</th><td data-en="Sample strip, the shop counts">แถบตัวอย่าง ร้านนับเอง</td><td data-en="Counted for you, up to 60 boxes">นับให้เอง ไม่เกิน 60 กล่อง</td></tr>
+          <tr><th scope="row" data-en="Shop side">ฝั่งร้าน</th><td data-en="LINE chat">แชทไลน์</td><td data-en="LINE cards with buttons, a cook list for each day">การ์ดไลน์มีปุ่ม สรุปรายการที่ต้องทำแต่ละวัน</td></tr>
+        </tbody>
+      </table>
       <div class="package-grid">
         <div>
           <h3 data-en="What you get">ได้อะไรบ้าง</h3>
@@ -590,19 +635,28 @@
   <footer>
     <svg aria-hidden="true"><use href="#mark"/></svg>
     <div data-en="Krua Mali · Bang Sue, Bangkok">ครัวมะลิ บางซื่อ กรุงเทพฯ</div>
-    <div class="credits" data-en="Demo website. The shop, name, story, booked boxes and orders are made up. The LINE link is a test account. Photos (all CC0, public domain, from the WordPress Photo Directory, resized and lightly toned): lunch box by Raju Alam; chicken rice by KafleG; stir-fried chicken and egg rice by Faisal Ahammad; fried rice by RL WEB WORK; compartment box by Michelle Frechette. Source: wordpress.org/photos">เว็บตัวอย่าง ร้าน ชื่อ เรื่องราว จำนวนกล่องที่ถูกจอง และออเดอร์แต่งขึ้น ลิงก์ LINE เป็นบัญชีทดสอบ
-      รูป (ทุกรูป CC0 สาธารณสมบัติ จาก WordPress Photo Directory ปรับขนาดและโทนสีเล็กน้อย): ข้าวกล่องบนสุด โดย Raju Alam; ข้าวมันไก่ โดย KafleG; ไก่ผัดและข้าวไข่ดาว โดย Faisal Ahammad; ข้าวผัดกุ้ง โดย RL WEB WORK; ข้าวกล่องแบ่งช่อง โดย Michelle Frechette
-      แหล่งที่มา: wordpress.org/photos</div>
+    <div class="credits">
+      <span data-en="Demo website. The shop, name, story, reviews, brief and box counts are made up. The LINE link is a test account. Photos are CC0 (public domain) from the WordPress Photo Directory, resized and lightly toned:">เว็บตัวอย่าง ร้าน ชื่อ เรื่องราว รีวิว ใบโจทย์ และจำนวนกล่องแต่งขึ้น ลิงก์ LINE เป็นบัญชีทดสอบ ทุกรูป CC0 (สาธารณสมบัติ) จาก WordPress Photo Directory ปรับขนาดและโทนสีเล็กน้อย:</span>
+      <ul class="credit-list">
+        <li>Lunch box: <a href="https://wordpress.org/photos/photo/78163ef3f2/">Raju Alam</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+        <li>Chicken rice: <a href="https://wordpress.org/photos/photo/23264a8f1c/">KafleG</a>, CC0</li>
+        <li>Stir-fried chicken on rice, fried egg rice: <a href="https://wordpress.org/photos/photo/67269d9d89/">Faisal Ahammad</a> (<a href="https://wordpress.org/photos/photo/22365b8ced/">egg rice</a>), CC0</li>
+        <li>Fried rice: <a href="https://wordpress.org/photos/photo/60663eeff3/">RL WEB WORK</a>, CC0</li>
+        <li>Compartment box, soup set: <a href="https://wordpress.org/photos/photo/89363f1e1a/">Michelle Frechette</a>, <a href="https://wordpress.org/photos/photo/961655753b/">KafleG</a>, CC0</li>
+        <li>Meal box: <a href="https://wordpress.org/photos/photo/5166a67dde/">Noelia Segura</a>, CC0</li>
+      </ul>
+    </div>
   </footer>
 
   <nav class="dock" aria-label="ปุ่มลัด" data-en-label="Quick buttons">
-    <a href="#menu" data-en="Menu">เมนู</a>
+    <a href="#week" data-en="This week">สัปดาห์นี้</a>
+    <a href="#line" data-en="Shop side">ฝั่งร้าน</a>
     <a class="go" href="#order" data-en="Pre-order">สั่งล่วงหน้า</a>
-    <a class="line" href="https://line.me/R/ti/p/%40318qcicc" data-en="LINE">ไลน์</a>
   </nav>
 
   <script src="hours.js"></script>
   <script src="lang.js"></script>
+  <script src="week.js"></script>
   <script src="order.js"></script>
 </body>
 </html>
