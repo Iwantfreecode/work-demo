@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ลองคุยกับแชทบอท LINE ร้านกาแฟ | ตัวอย่าง</title>
+<meta name="description" content="ตัวอย่างแชทบอท LINE สำหรับร้าน: ตอบคำถามอัตโนมัติ Rich menu การ์ดเมนู และเช็กออเดอร์ด้วยเบอร์โทร ลองกดได้เลย">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../cafe-starter/tokens.css">
+<style>
+  /* Template colours: the café demo's (bottle green, mint, red). A real shop gets its own. */
+  :root { --green: #1F4B3F; --mint: #DCEAE2; --red: #B3261E; --ink: #1C1C1C; --muted: #4A5550; --paper: #fff;
+          --chat: #EEF3F0; --r-lg: 22px; --r-md: 16px; --r-sm: 12px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Sarabun", sans-serif; background: var(--mint); color: var(--ink); line-height: 1.55; font-size: 16px; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 24px 16px 40px; display: grid; gap: 20px 40px;
+          grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "phone" "more"; }
+  .intro { grid-area: intro; } .more { grid-area: more; } .phone { grid-area: phone; }
+  @media (min-width: 900px) {
+    .wrap { grid-template-columns: minmax(0, 1fr) 420px; grid-template-rows: auto 1fr; grid-template-areas: "intro phone" "more phone"; align-items: start; padding-top: 48px; }
+    .more { align-self: start; }
+    .phone { position: sticky; top: 16px; height: min(820px, calc(100dvh - 32px)); }
+  }
+
+  .label { display: inline-block; background: var(--green); color: #fff; font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 999px; }
+  h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.2; margin: 12px 0 10px; }
+  .lead { color: var(--muted); font-size: 17px; max-width: 34em; }
+  .try { margin-top: 20px; background: var(--paper); border-radius: var(--r-lg); padding: 18px 20px; box-shadow: 0 1px 2px rgb(0 0 0 / .06), 0 6px 20px rgb(31 75 63 / .08); }
+  .try h2 { font-size: 17px; margin-bottom: 8px; }
+  .try ul { list-style: none; display: grid; gap: 8px; }
+  .try li { display: flex; gap: 10px; align-items: baseline; }
+  .try li b { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; background: var(--mint); color: var(--green); font-size: 13px; display: inline-grid; place-items: center; }
+  .try code { background: var(--mint); padding: 1px 6px; border-radius: 6px; font-family: inherit; font-weight: 600; }
+  .feat { margin-top: 18px; display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+  .feat div { background: rgb(255 255 255 / .6); border-radius: var(--r-md); padding: 12px 14px; font-size: 15px; }
+  .feat b { display: block; font-size: 15px; }
+  .real { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 18px; border-radius: var(--r-sm);
+         font-weight: 600; text-decoration: none; border: 1.5px solid var(--green); color: var(--green); background: transparent; cursor: pointer; }
+  .btn.primary { background: var(--green); color: #fff; }
+  .small { font-size: 13px; color: var(--muted); }
+
+  /* ---------- the phone ---------- */
+  .phone { background: var(--paper); border-radius: 36px; padding: 10px; box-shadow: 0 2px 4px rgb(0 0 0 / .08), 0 20px 50px rgb(31 75 63 / .18);
+           height: calc(100dvh - 24px); min-height: 560px; max-height: 820px; display: flex; flex-direction: column; min-width: 0; }
+  .screen { flex: 1; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; background: var(--chat); }
+  .top { background: var(--green); color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 36px; height: 36px; border-radius: 50%; background: #fff; color: var(--green); display: grid; place-items: center; font-weight: 700; }
+  .top b { display: block; font-size: 16px; line-height: 1.2; }
+  .top span { font-size: 12px; opacity: .8; }
+  .log { flex: 1; overflow-y: auto; padding: 14px 10px 6px; display: flex; flex-direction: column; gap: 8px; scroll-behavior: smooth; }
+  .row { display: flex; gap: 6px; align-items: flex-end; max-width: 100%; }
+  .row.me { justify-content: flex-end; }
+  .bub { max-width: 78%; padding: 8px 12px; border-radius: 18px; white-space: pre-wrap; word-wrap: break-word; font-size: 15px; background: #fff; }
+  .me .bub { background: #CDE8D6; }
+  .note { align-self: center; max-width: 92%; background: #FFF4D6; border: 1px dashed #D9B44A; color: #5C4A12; font-size: 13px; border-radius: 12px; padding: 6px 10px; white-space: pre-wrap; }
+  .typing { width: 46px; text-align: center; color: var(--muted); }
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 4px 10px 8px; scrollbar-width: none; }
+  .chips:empty { display: none; }
+  .chips button { flex: 0 0 auto; border: 1.5px solid var(--green); background: #fff; color: var(--green); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 600; cursor: pointer; min-height: 36px; }
+  .input { display: flex; gap: 6px; padding: 8px; background: #fff; border-top: 1px solid #E2E8E4; }
+  .input input { flex: 1; min-width: 0; border: 1px solid #D5DDD8; border-radius: 999px; padding: 10px 14px; font: inherit; font-size: 16px; }
+  .input button { border: 0; background: var(--green); color: #fff; border-radius: 999px; padding: 0 16px; font-weight: 600; cursor: pointer; min-height: 44px; }
+  .menubar { background: #fff; border-top: 1px solid #E2E8E4; }
+  .menubar > button { width: 100%; border: 0; background: #fff; padding: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+  .rich { display: block; width: 100%; aspect-ratio: 2500 / 1686; position: relative; }
+  .rich img { width: 100%; height: 100%; display: block; }
+  .rich button { position: absolute; border: 0; background: transparent; cursor: pointer; border-radius: 10px; }
+  .rich button:active { background: rgb(0 0 0 / .08); }
+  .menubar.closed .rich { display: none; }
+
+  /* ---------- Flex cards (a small renderer for the card format LINE uses) ---------- */
+  .flexwrap { max-width: 100%; }
+  .carousel { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; max-width: calc(100% + 10px); margin-right: -10px; padding-right: 10px; }
+  .fbubble { flex: 0 0 auto; width: 260px; background: #fff; border-radius: 18px; overflow: hidden; scroll-snap-align: start; display: flex; flex-direction: column; }
+  .fbubble .fhero img { width: 100%; display: block; object-fit: cover; }
+  .fbox { display: flex; min-width: 0; }
+  .fbox.v { flex-direction: column; }
+  .fbox.h { flex-direction: row; }
+  .ftext { min-width: 0; }
+  .fsep { border-top: 1px solid #E5EAE7; flex: 0 0 auto; }
+  .fbtn { border: 0; border-radius: 10px; min-height: 40px; padding: 6px 10px; font-weight: 600; cursor: pointer; font-size: 15px; width: 100%; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="intro">
+    <span class="label">ตัวอย่างแชทบอท LINE</span>
+    <h1>แชทบอทตอบลูกค้าแทนร้าน <span style="white-space:nowrap">24 ชั่วโมง</span></h1>
+    <p class="lead">ลูกค้าถามเมนู เวลาเปิด ส่งไหม จอดรถได้ไหม บอทตอบทันที เป็นภาษาไทยหรืออังกฤษ ตามที่ลูกค้าพิมพ์ เรื่องที่บอทตอบไม่ได้ ส่งต่อให้คนในร้าน</p>
+  </section>
+
+  <section class="more">
+
+    <div class="try">
+      <h2>ลองเลย ในจอแชท</h2>
+      <ul>
+        <li><b>1</b><span>กดปุ่มในเมนูด้านล่างของแชท</span></li>
+        <li><b>2</b><span>พิมพ์คำถามเอง เช่น <code>เปิดกี่โมง</code> <code>มีที่จอดรถไหม</code> <code>do you deliver?</code></span></li>
+        <li><b>3</b><span>เช็กออเดอร์: พิมพ์เบอร์ <code>0812345678</code> หรือ <code>0899990000</code></span></li>
+        <li><b>4</b><span>กด "คุยกับพนักงาน" แล้วดูว่าเจ้าของร้านได้รับอะไร (กล่องสีเหลือง)</span></li>
+      </ul>
+    </div>
+
+    <div class="feat">
+      <div><b>Rich menu 6 ปุ่ม</b>แถบเมนูถาวรด้านล่างแชท</div>
+      <div><b>การ์ดเมนูมีรูป</b>เลื่อนดู กดสั่งได้</div>
+      <div><b>ตอบอัตโนมัติ</b>คำถามที่ลูกค้าถามบ่อย ไทย/อังกฤษ</div>
+      <div><b>เช็กออเดอร์</b>ดึงสถานะจาก Google Sheet ของร้าน</div>
+    </div>
+
+    <div class="real">
+      <a class="btn primary" href="https://line.me/R/ti/p/%40318qcicc" target="_blank" rel="noopener">ลองกับ LINE จริง</a>
+      <button class="btn" id="restart" type="button">เริ่มแชทใหม่</button>
+    </div>
+    <p class="small" style="margin-top:10px">ร้านกาแฟเหมือนเดิมเป็นร้านสมมติ บัญชี LINE เป็นบัญชีทดสอบ ออเดอร์ในจอนี้เป็นข้อมูลตัวอย่าง
+      · <a href="https://github.com/Iwantfreecode/work-demo/blob/main/cafe-starter/img/CREDITS.md" target="_blank" rel="noopener">เครดิตรูป</a></p>
+  </section>
+
+  <div class="phone" aria-label="ตัวอย่างแชท">
+    <div class="screen">
+      <div class="top"><div class="avatar" aria-hidden="true">ม</div><div><b>กาแฟเหมือนเดิม</b><span>ตอบอัตโนมัติ · ตัวอย่าง</span></div></div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form class="input" id="form" autocomplete="off">
+        <input id="text" placeholder="พิมพ์ข้อความ / Type a message" aria-label="ข้อความ" enterkeyhint="send">
+        <button type="submit">ส่ง</button>
+      </form>
+      <div class="menubar" id="menubar">
+        <button type="button" id="menuToggle" aria-expanded="true">เมนู / Menu ▾</button>
+        <div class="rich" id="rich"><img src="../order-system/richmenu-customer.png" alt="เมนูร้าน 6 ปุ่ม"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* This page runs the real chatbot code (order-system/Code.gs, Board.gs, Bot.gs) in the browser,
+   with pretend Google services and a pretend order sheet. What you see is what LINE customers get. */
+const FILES = ['../order-system/Code.gs', '../order-system/Board.gs', '../order-system/Bot.gs'];
+const CUSTOMER = 'U_visitor', OWNER = 'U_owner';
+const $ = id => document.getElementById(id);
+let bot = null;
+
+// ---------- pretend Google Apps Script ----------
+function makeServices() {
+  const propStore = { WEBHOOK_KEY: 'k', LINE_TOKEN: 't', ADMIN_IDS: JSON.stringify([OWNER]), LAST_ID: '2' };
+  const props = { getProperty: k => (k in propStore ? propStore[k] : null), setProperty: (k, v) => { propStore[k] = String(v); }, deleteProperty: k => { delete propStore[k]; } };
+  const cacheStore = {};
+  const cache = { get: k => { const e = cacheStore[k]; return e && e.exp > Date.now() ? e.v : null; },
+                  put: (k, v, s) => { cacheStore[k] = { v: String(v), exp: Date.now() + (s || 600) * 1000 }; }, remove: k => { delete cacheStore[k]; } };
+  const rows = [];
+  const store = v => (typeof v === 'string' && v.startsWith("'") ? v.slice(1) : v);
+  const range = (r, c, nr = 1, nc = 1) => ({
+    getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => { const row = rows[r - 1 + i]; return row && row[c - 1 + j] !== undefined ? row[c - 1 + j] : ''; })),
+    getValue: () => (rows[r - 1] && rows[r - 1][c - 1] !== undefined ? rows[r - 1][c - 1] : ''),
+    setValue: v => { rows[r - 1][c - 1] = store(v); return range(r, c, nr, nc); },
+    setFontWeight: () => range(r, c, nr, nc),
+  });
+  const sheet = { appendRow: a => rows.push(a.map(store)), getLastRow: () => rows.length, getMaxColumns: () => 12, insertColumnsAfter() {},
+                  setFrozenRows() {}, getRange: range, getDataRange: () => range(1, 1, rows.length, 12) };
+  const ss = { getSheetByName: () => sheet, insertSheet: () => sheet };
+  const sent = [];
+  const UrlFetchApp = { fetch: (url, o) => {
+    if (url.includes('/profile/')) return { getResponseCode: () => 200, getContentText: () => '{"displayName":"คุณลูกค้า (ทดลอง)"}' };
+    sent.push({ url, body: o && o.payload ? JSON.parse(o.payload) : null });
+    return { getResponseCode: () => 200, getContentText: () => '{}' };
+  } };
+  const pad = n => String(n).padStart(2, '0');
+  const Utilities = { formatDate: (d, tz, pat) => { const t = new Date(d.getTime() + 7 * 3600000);
+    return pat.replace('yyyy', t.getUTCFullYear()).replace('MM', pad(t.getUTCMonth() + 1)).replace('dd', pad(t.getUTCDate())).replace('HH', pad(t.getUTCHours())).replace('mm', pad(t.getUTCMinutes())); },
+    getUuid: () => crypto.randomUUID() };
+  return { rows, sent, services: {
+    PropertiesService: { getScriptProperties: () => props }, CacheService: { getScriptCache: () => cache },
+    LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ss, flush() {} }, UrlFetchApp, Utilities,
+    ContentService: { createTextOutput: t => ({ text: t, setMimeType() { return this; } }), MimeType: { JSON: 'json' } },
+    ScriptApp: {}, console: { log() {}, warn() {}, error() {} } } };
+}
+
+async function boot() {
+  const src = (await Promise.all(FILES.map(f => fetch(f).then(r => { if (!r.ok) throw new Error(f); return r.text(); })))).join('\n');
+  const world = makeServices();
+  const names = Object.keys(world.services);
+  const run = new Function(...names, src + '\n;return { doPost: doPost, g: function (n) { return eval(n); } };');
+  const api = run(...names.map(n => world.services[n]));
+  const g = api.g;
+  g('BOT').photoBase = new URL('../cafe-starter/img/', location.href).href;    // same pictures, served from this site
+  // Two sample orders in the pretend sheet, so "my order" has something to find
+  const S = g('STATUS'), P = g('PAY');
+  const now = new Date(), bkk = g('bangkokNow')();
+  const soon = m => g('hhmm')(Math.min(Math.max(bkk.minutes, 7 * 60) + m, 16 * 60));
+  world.rows.push(g('HEADERS'));
+  world.rows.push([1, now, 'Ann', '0812345678', 'ลาเต้เย็น / Iced latte x2', 130, `รับเลย / ASAP ~${soon(15)}`, 'หวานน้อย', S.accepted, P.atPickup, `${bkk.today} ${soon(15)}`, '']);
+  world.rows.push([2, now, 'Ben', '0899990000', 'โอเลี้ยง / Oliang x1\nชาไทย / Thai tea x1', 95, `รับเลย / ASAP ~${soon(5)}`, '', S.ready, P.atPickup, `${bkk.today} ${soon(5)}`, '']);
+  bot = { api, world, g };
+}
+
+// ---------- sending events to the bot ----------
+function send(ev) {
+  const before = bot.world.sent.length;
+  bot.api.doPost({ postData: { contents: JSON.stringify({ events: [Object.assign({ replyToken: 'r', source: { userId: CUSTOMER } }, ev)] }) }, parameter: { key: 'k' } });
+  const calls = bot.world.sent.slice(before);
+  const typing = addRow('them', el('div', 'bub typing', '•••'));
+  setTimeout(() => {
+    typing.remove();
+    let any = false;
+    calls.forEach(c => {
+      if (c.url.endsWith('/message/push')) {
+        c.body.messages.forEach(m => addNote('🔔 เจ้าของร้านได้รับข้อความนี้ใน LINE / The owner gets:\n' + (m.text || m.altText)));
+      } else if (c.url.endsWith('/message/reply')) {
+        any = true;
+        c.body.messages.forEach(renderMessage);
+      }
+    });
+    if (!any && ev.type === 'message') addNote('บอทเงียบอยู่ ให้พนักงานตอบ (พิมพ์ "บอท" เพื่อกลับมา)');
+  }, 350);
+}
+
+function say(text) { addRow('me', el('div', 'bub', text)); clearChips(); send({ type: 'message', message: { type: 'text', text } }); }
+function tap(data, shown) { if (shown) addRow('me', el('div', 'bub', shown)); clearChips(); send({ type: 'postback', postback: { data } }); }
+
+// ---------- drawing the chat ----------
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function addRow(who, child) { const r = el('div', 'row ' + who); r.appendChild(child); $('log').appendChild(r); scrollDown(); return r; }
+function addNote(text) { $('log').appendChild(el('div', 'note', text)); scrollDown(); }
+function scrollDown() { requestAnimationFrame(() => { $('log').scrollTop = $('log').scrollHeight; }); }
+function clearChips() { $('chips').innerHTML = ''; }
+
+function renderMessage(m) {
+  if (m.type === 'text') addRow('them', el('div', 'bub', m.text));
+  if (m.type === 'flex') { const w = el('div', 'flexwrap'); w.appendChild(flexNode(m.contents)); addRow('them', w).style.display = 'block'; }
+  if (m.quickReply) {
+    clearChips();
+    m.quickReply.items.forEach(i => { const b = el('button', '', i.action.label); b.type = 'button'; b.onclick = () => doAction(i.action); $('chips').appendChild(b); });
+  }
+}
+
+function doAction(a) {
+  if (a.type === 'uri') return window.open(a.uri, '_blank', 'noopener');
+  if (a.type === 'postback') return tap(a.data, a.displayText);
+  if (a.type === 'message') return say(a.text);
+}
+
+// A small renderer for LINE's Flex card format: enough for the cards this bot sends.
+const SIZE = { xxs: 11, xs: 13, sm: 14, md: 16, lg: 19, xl: 22, xxl: 28, '3xl': 34 };
+const SPACE = { none: 0, xs: 2, sm: 4, md: 8, lg: 12, xl: 16, xxl: 20 };
+const px = v => (v == null ? null : (/px$/.test(v) ? v : (SPACE[v] != null ? SPACE[v] + 'px' : v)));
+function flexNode(n, parentLayout) {
+  if (n.type === 'carousel') { const c = el('div', 'carousel'); n.contents.forEach(b => c.appendChild(flexNode(b))); return c; }
+  if (n.type === 'bubble') {
+    const b = el('div', 'fbubble');
+    if (n.hero) { const h = el('div', 'fhero'); h.appendChild(flexNode(n.hero, 'vertical')); b.appendChild(h); }
+    ['body', 'footer'].forEach(k => { if (n[k]) b.appendChild(flexNode(n[k], 'vertical')); });
+    return b;
+  }
+  let e;
+  if (n.type === 'box') {
+    e = el('div', 'fbox ' + (n.layout === 'vertical' ? 'v' : 'h'));
+    if (n.spacing) e.style.gap = px(n.spacing);
+    ['paddingAll', 'paddingTop', 'paddingStart', 'paddingEnd'].forEach(k => {
+      if (n[k] == null) return;
+      const v = px(n[k]);
+      if (k === 'paddingAll') e.style.padding = v; else e.style[{ paddingTop: 'paddingTop', paddingStart: 'paddingLeft', paddingEnd: 'paddingRight' }[k]] = v;
+    });
+    if (n.backgroundColor) e.style.background = n.backgroundColor;
+    if (n.cornerRadius) e.style.borderRadius = px(n.cornerRadius);
+    if (n.width) { e.style.width = n.width; e.style.flexShrink = 0; }
+    if (n.height) e.style.height = n.height;
+    if (n.justifyContent) e.style.justifyContent = n.justifyContent;
+    if (n.alignItems) e.style.alignItems = n.alignItems;
+    (n.contents || []).forEach(c => e.appendChild(flexNode(c, n.layout)));
+  } else if (n.type === 'text') {
+    e = el('div', 'ftext', n.text);
+    e.style.fontSize = (SIZE[n.size] || 16) + 'px';
+    if (n.weight === 'bold') e.style.fontWeight = 700;
+    if (n.color) e.style.color = n.color;
+    if (n.align) e.style.textAlign = n.align === 'end' ? 'right' : n.align;
+    e.style.whiteSpace = n.wrap ? 'pre-wrap' : 'nowrap';
+    e.style.lineHeight = 1.35;
+  } else if (n.type === 'button') {
+    e = el('button', 'fbtn', n.action.label); e.type = 'button';
+    e.style.background = n.style === 'primary' ? (n.color || '#1F4B3F') : (n.color || '#EEF2EF');
+    e.style.color = n.style === 'primary' ? '#fff' : '#1F4B3F';
+    e.onclick = () => doAction(n.action);
+  } else if (n.type === 'image') {
+    e = el('img'); e.src = n.url; e.alt = ''; e.loading = 'lazy';
+    const [w, h] = String(n.aspectRatio || '1:1').split(':').map(Number);
+    e.style.aspectRatio = w + ' / ' + h; e.style.width = '100%'; e.style.objectFit = n.aspectMode === 'cover' ? 'cover' : 'contain';
+  } else if (n.type === 'separator') {
+    e = el('div', 'fsep');
+  } else {
+    e = el('div');
+  }
+  const def = parentLayout === 'horizontal' ? 1 : 0;
+  const f = n.flex != null ? n.flex : def;
+  if (n.type !== 'separator' && !(n.type === 'box' && n.width)) e.style.flex = f ? `${f} 1 0` : '0 0 auto';
+  return e;
+}
+
+// ---------- Rich menu: 3 x 2 buttons, same order as CUSTOMER_MENU in Bot.gs ----------
+function buildRichMenu() {
+  const items = bot.g('CUSTOMER_MENU');
+  items.forEach((b, i) => {
+    const btn = el('button'); btn.type = 'button'; btn.setAttribute('aria-label', b.label);
+    Object.assign(btn.style, { left: (i % 3) * 33.333 + '%', top: Math.floor(i / 3) * 50 + '%', width: '33.333%', height: '50%' });
+    btn.onclick = () => tap('bot:' + b.id, b.label);
+    $('rich').appendChild(btn);
+  });
+}
+
+$('form').addEventListener('submit', e => { e.preventDefault(); const t = $('text').value.trim(); if (!t) return; $('text').value = ''; say(t); });
+$('menuToggle').addEventListener('click', () => {
+  const closed = $('menubar').classList.toggle('closed');
+  $('menuToggle').textContent = closed ? 'เมนู / Menu ▴' : 'เมนู / Menu ▾';
+  $('menuToggle').setAttribute('aria-expanded', String(!closed));
+});
+$('restart').addEventListener('click', async () => { $('log').innerHTML = ''; clearChips(); await boot(); start(); });
+
+function start() { addNote('ลูกค้าเพิ่มร้านเป็นเพื่อน / A customer adds the shop'); send({ type: 'follow' }); }
+
+boot().then(() => { buildRichMenu(); start(); })
+      .catch(() => addNote('โหลดบอทไม่สำเร็จ ลองรีเฟรชหน้า / Could not load the bot, please refresh'));
+</script>
+</body>
+</html>

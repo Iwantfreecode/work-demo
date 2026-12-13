@@ -334,6 +334,8 @@ function resolvePickup(pickup, today, nowMin) {
 function handleLineEvent(ev) {
   // A button tap on an order card
   if (ev.type === 'postback') return handlePostback(ev);
+  // A customer added the shop as a friend: the chatbot says hello (Bot.gs). Owners are left alone.
+  if (ev.type === 'follow') return typeof botFollow === 'function' && !getAdmins().includes(ev.source.userId) ? botFollow(ev) : undefined;
   if (ev.type !== 'message' || ev.message.type !== 'text') return;
 
   const text = ev.message.text.trim();
@@ -345,8 +347,11 @@ function handleLineEvent(ev) {
   const reg = text.match(/^(?:ลงทะเบียน|register)\s*(\S+)$/i);
   if (reg) return handleRegister(ev, userId, reg[1], admins);
 
-  // Customers chatting with the shop: leave them to the shop's normal LINE chat.
-  if (!admins.includes(userId)) return;
+  // Customers chatting with the shop: the chatbot answers (Bot.gs), or, without it, the shop's normal LINE chat.
+  if (!admins.includes(userId)) return typeof botMessage === 'function' ? botMessage(ev, text) : undefined;
+
+  // Owner trying the chatbot as a customer: "ทดสอบบอท" / "test bot" … "จบทดสอบ" / "end test" (Bot.gs)
+  if (typeof botOwnerTest === 'function' && botOwnerTest(ev, text)) return;
 
   // "รับ 12" / "accept 12" / "เสร็จ 12" / "ready 12" / "รับแล้ว 12" / "picked 12" / "ยกเลิก 12" / "cancel 12"
   const cmd = text.match(/^(\S+)\s*#?(\d+)$/);
@@ -365,6 +370,8 @@ function handleLineEvent(ev) {
 
 // Button data looks like "accept:12" (or "accept:12:b" from the board). Only registered owners can use the buttons.
 function handlePostback(ev) {
+  // Chatbot buttons (Rich menu and cards) carry "bot:<id>". Anyone can tap those; they never touch orders.
+  if (/^bot:/.test(String(ev.postback.data))) return typeof botPostback === 'function' ? botPostback(ev) : undefined;
   if (!getAdmins().includes(ev.source.userId)) return;
   const m = String(ev.postback.data).match(/^(accept|ready|picked|cancel|view):(\d+)(:b)?$/);   // ":b" = tapped on the board
   if (!m) return;

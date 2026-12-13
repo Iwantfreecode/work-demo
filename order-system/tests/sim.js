@@ -96,7 +96,7 @@ function makeWorld(dir, opts = {}) {
     ScriptApp: {},
   };
   vm.createContext(ctx);
-  const src = (opts.noBoard ? ['Code.gs'] : ['Code.gs', 'Board.gs']).map(f => fs.readFileSync(dir + '/' + f, 'utf8')).join('\n');
+  const src = (opts.noBoard ? ['Code.gs'] : ['Code.gs', 'Board.gs'].concat(opts.noBot || !fs.existsSync(dir + '/Bot.gs') ? [] : ['Bot.gs'])).map(f => fs.readFileSync(dir + '/' + f, 'utf8')).join('\n');
   // expose top-level functions/consts to the test via a getter object
   vm.runInContext(src + '\n;this.__get = n => eval(n);', ctx, { filename: 'apps-script.js' });
   const g = ctx.__get;
