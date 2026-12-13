@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>ปลายนิ้ว เนลสตูดิโอ | จองคิวทำเล็บ เลือกช่างและเวลาว่างจริง ใกล้ BTS สะพานควาย</title>
+  <title>ปลายนิ้ว เนลสตูดิโอ | เลือกสี เลือกช่าง จองเวลาที่ว่างจริง ใกล้ BTS สะพานควาย</title>
 
   <!-- Link preview for LINE / Facebook. og:image must be a full https:// address, 1200x630. -->
-  <meta name="description" content="จองคิวทำเล็บออนไลน์ เลือกบริการ ลาย ถอดเจลเก่า ช่าง และเวลาที่ว่างจริง ร้านยืนยันทางไลน์ ใกล้ BTS สะพานควาย ปิดวันอังคาร">
+  <meta name="description" content="เลือกสีเล็บบนหน้าเว็บ ดูลายตามโอกาส แล้วจองคิวออนไลน์ เลือกบริการ ลาย ถอดเจลเก่า ช่าง และเวลาที่ว่างจริง ร้านยืนยันทางไลน์ ใกล้ BTS สะพานควาย ปิดวันอังคาร">
   <meta property="og:site_name" content="ปลายนิ้ว Plai Niw">
   <meta property="og:title" content="ปลายนิ้ว เนลสตูดิโอ จองคิวออนไลน์">
   <meta property="og:description" content="เลือกช่างและเวลาที่ว่างจริง ดูราคาประมาณ ร้านยืนยันทางไลน์ Thai / English">
@@ -19,179 +19,151 @@
   <meta property="og:locale" content="th_TH">
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#4A2340">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%234A2340'/%3E%3Cpath d='M17 40V22C17 14 20.5 8 24 8S31 14 31 22V40Q24 44 17 40Z' fill='%23F2C6CD'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#1E1B1A">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%231E1B1A'/%3E%3Cpath d='M17 40V22C17 14 20.5 8 24 8S31 14 31 22V40Q24 44 17 40Z' fill='%239E1F3A'/%3E%3C/svg%3E">
 
-  <!-- Mitr: soft, rounded Thai display font for headings. Anuphan: plain Thai + Latin body text. Both free on Google Fonts. -->
+  <!-- Bai Jamjuree: clean, geometric Thai display font. IBM Plex Sans Thai: plain body text. Both free on Google Fonts. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <!-- Corner, shadow and motion tokens shared by the whole ladder -->
   <link rel="stylesheet" href="tokens.css">
-  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=Mitr:wght@400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 
   <style>
-    /* NAIL STUDIO, FULL BOOKING VERSION (Advanced plan). Built on the nail studio Brand page (same colours, logo and fonts); the LINE message builder is replaced by real booking rules (design and removal time, techs' skills, 2 pedicure chairs), the shop's LINE card and the day's tech schedule.
-       To re-skin for a client: change the colours here, the logo symbol, and the two font names. */
+    /* NAIL STUDIO, ADVANCED PLAN. The Custom look (colour picker that repaints a drawn hand, lookbook by occasion)
+       plus real booking: the picked colour or set goes into the booking form, the estimate and the shop's LINE card.
+       Booking rules live in booking.js (design and removal time, techs' skills, 2 pedicure chairs, deposit). The picked colour also tints the page accent.
+       Colours: gallery white walls, ink, one accent that follows the polish you pick (cherry by default). */
     :root {
-      --wall:   #F6F1EE;   /* pale nude, like the studio walls */
-      --navy:   #4A2340;   /* brand colour: sign, service board, footer (deep plum) */
-      --brass:  #D99AA5;   /* accent: borders and small marks only (soft rose) */
-      --brass-soft: #F2C6CD;  /* accent on plum */
-      --brass-ink:  #8E3550;  /* accent as text on light backgrounds */
-      --ink:    #23161F;
-      --muted:  #5E4D57;
-      --paper:  #FFFFFF;
+      --bg: #F5F3F0;        /* gallery wall */
+      --ink: #1E1B1A;
+      --muted: #5A5450;
+      --paper: #FFFFFF;
+      --line: rgb(30 27 26 / .14);
+      --polish: #9E1F3A;    /* set by the colour picker */
+      --accent-ink: #8A1B33;   /* accent for text: a darker, readable version of the polish (set by script) */
+      --skin: #E8C3A6;
       --line-green: #06C755;   /* LINE's own button colour. Text on it is dark: white is only 2.3:1 */
-      --line-ink:   #04612A;   /* darker LINE green for small text on light */
-      --hair: rgb(74 35 64 / .16);
+      --line-ink: #04612A;     /* darker LINE green for small text on light */
+      --rose-soft: #F2C6CD;    /* small accent on the dark ink parts */
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
-    body { font-family: "Anuphan", sans-serif; background: var(--wall); color: var(--ink); line-height: 1.6; font-size: 17px; }
-    img { display: block; width: 100%; height: 100%; object-fit: cover; background: #EADFDA; }
+    body { font-family: "IBM Plex Sans Thai", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; font-size: 17px; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; background: #E7E1DC; }
     a { color: inherit; }
-    .wrap { max-width: 1000px; margin: 0 auto; padding-inline: 16px; }
-    @media (min-width: 760px) { .wrap { padding-inline: 24px; } }
-    .nb { white-space: nowrap; }     /* keeps a Thai phrase from breaking in the middle */
-    h1, h2, .sign-name { font-family: "Mitr", sans-serif; font-weight: 400; line-height: 1.3; }
-    h1 { text-wrap: balance; }
-    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--brass-ink); outline-offset: 2px; }
-    [id] { scroll-margin-top: 64px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding-inline: 16px; }
+    @media (min-width: 760px) { .wrap { padding-inline: 32px; } }
+    .nb { white-space: nowrap; }
+    h1, h2, h3, .logo span { font-family: "Bai Jamjuree", sans-serif; font-weight: 600; line-height: 1.2; }
+    h1, h2 { text-wrap: balance; }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    [id] { scroll-margin-top: 72px; }
+    .fine { font-size: 14px; color: var(--muted); margin-top: 12px; }
 
-    /* Photos are toned toward the brand colour so they all look like one set */
-    .tone { position: relative; }
-    .tone::after { content: ""; position: absolute; inset: 0; background: var(--navy); mix-blend-mode: soft-light; opacity: .07; pointer-events: none; }
-    .tone img { filter: saturate(.95); }
-
-    /* ---------- 0. Demo label + plan picker (demo only, delete for a real client) ---------- */
+    /* ---------- Demo label ---------- */
     .demo-strip { background: var(--ink); color: var(--paper); font-size: 14px; }
     .demo-strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; padding-block: 4px; }
-    .picker { display: flex; align-items: center; gap: 4px; }
-    .picker a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; font-weight: 600; color: var(--brass-soft); }
+    .picker { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+    .picker a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; font-weight: 600; color: #F2C6CD; border-radius: var(--r-sm); corner-shape: var(--corner); }
     .picker a[aria-current="page"] { background: var(--paper); color: var(--ink); }
 
-    /* Sticky bar: section links, language switch, the one main button (add on LINE) */
-    .bar { background: var(--navy); color: var(--paper); position: sticky; top: 0; z-index: 10; }
-    .bar .wrap { display: flex; justify-content: space-between; align-items: center; height: 56px; gap: 12px; }
-    .bar nav { display: flex; gap: 4px; }
-    .bar nav a { text-decoration: none; padding: 12px 8px; font-size: 16px; }
-    .bar .wordmark { display: none; font-family: "Mitr", sans-serif; font-size: 1.15rem; }
-    .bar .right { display: flex; align-items: center; gap: 12px; }
-    .bar .line { background: var(--line-green); color: var(--ink); text-decoration: none; padding: 8px 16px; font-weight: 600; white-space: nowrap; }
-    .lang { display: flex; border: 1.5px solid rgb(255 255 255 / .55); }
-    .lang button { font: inherit; font-size: 15px; font-weight: 600; min-width: 48px; min-height: 40px; background: none; color: var(--paper); border: 0; cursor: pointer; touch-action: manipulation; }
-    .lang button[aria-pressed="true"] { background: var(--paper); color: var(--navy); }
+    /* ---------- Top bar ---------- */
+    .top { position: sticky; top: 0; z-index: 10; background: rgb(245 243 240 / .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .top .wrap { display: flex; align-items: center; gap: 16px; height: 60px; }
+    .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+    .logo svg { width: 28px; height: 28px; color: var(--polish); transition: color .3s; }
+    .logo span { font-size: 1.25rem; }
+    .logo small { font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 600; font-size: 12px; letter-spacing: .12em; color: var(--muted); margin-left: 4px; }
+    .top nav { display: none; gap: 4px; margin-left: auto; }
+    .top nav a { text-decoration: none; padding: 12px 10px; font-size: 16px; }
+    @media (min-width: 900px) { .top nav { display: flex; } }
+    .lang { display: flex; margin-left: auto; border: 1.5px solid var(--ink); overflow: hidden; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    @media (min-width: 900px) { .lang { margin-left: 8px; } }
+    .lang button { font: inherit; font-size: 15px; font-weight: 600; min-width: 48px; min-height: 40px; background: none; border: 0; color: var(--ink); cursor: pointer; }
+    .lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 
-    /* ---------- 1-2. Hero: signboard, big photo, today's status ---------- */
-    .print { background: var(--paper); padding: 8px 8px 12px; box-shadow: 0 2px 0 rgb(0 0 0 / .08); }
-    .print .img { aspect-ratio: 16 / 10; overflow: hidden; }
-    .print figcaption { font-size: 14px; color: var(--muted); padding-top: 8px; }
-    .sign { background: var(--navy); color: var(--paper); display: flex; align-items: center; gap: 12px; }
-    .sign svg { width: 48px; height: 48px; flex: none; color: var(--brass-soft); }
-    .sign-name { font-size: 2.2rem; line-height: 1.1; }
-    .sign-sub { font-size: 15px; opacity: .92; }
-    .hero h1 { font-size: clamp(1.8rem, 7vw, 2.7rem); color: var(--navy); }
-    .hero-text p { max-width: 34em; margin-top: 8px; }
-    .now {
-      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 16px;
-      font-weight: 600; color: var(--brass-ink); min-height: 44px;
-    }
-    .now span { display: inline-flex; align-items: center; gap: 8px; }
-    .now span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
-    .now.is-open { color: var(--line-ink); }
-    .now a { color: var(--muted); font-weight: 400; display: inline-flex; align-items: center; min-height: 44px; }
-
-    /* Signboard hangs over the bottom of the photo, like a shop front */
-    .hero { display: grid; }
-    .hero-photo { grid-row: 1; aspect-ratio: 4 / 5; max-height: 72svh; width: 100%; overflow: hidden; }
-    .hero-photo img { object-position: 50% 45%; }
-    .sign { grid-row: 2; margin: -56px 16px 0; padding: 16px 20px; position: relative;
-            border-bottom: 6px solid var(--brass); box-shadow: 0 2px 0 rgb(0 0 0 / .12); width: fit-content; }
-    .hero-text { grid-row: 3; padding: 24px 16px 8px; }
-    @media (min-width: 760px) {
-      .hero-photo { aspect-ratio: 21 / 9; max-height: 70svh; }
-      .sign { margin: -72px 0 0 max(24px, calc(50% - 476px)); padding: 20px 28px; }
-      .sign-name { font-size: 3.2rem; }
-      .hero-text { width: min(1000px, 100%); margin: 0 auto; padding: 24px 24px 8px; }
-    }
-
-    /* ---------- 3. Wall menu board (filled from menu.csv) ---------- */
-    .board { margin: 40px 0 0; background: var(--navy); color: var(--paper); padding: 32px 24px; }
-    .board h2 { font-size: 1.9rem; text-align: center; }
-    .board .note { text-align: center; opacity: .88; font-size: 15px; margin-bottom: 24px; }
-    .board-grid { display: grid; gap: 0 48px; }
-    @media (min-width: 760px) { .board-grid { grid-template-columns: 1fr 1fr; } }
-    .item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px dashed rgb(255 255 255 / .3); }
-    .item .name { font-weight: 600; font-size: 1.08rem; }
-    .item .price { white-space: nowrap; flex: none; margin-left: auto; font-family: "Anuphan", sans-serif; font-weight: 600; font-size: 1.3rem; color: var(--brass-soft); font-variant-numeric: tabular-nums; }
-    .item .dur { display: block; font-weight: 400; font-size: 14px; opacity: .8; }
-    .item .price small { font-size: 14px; font-weight: 400; opacity: .85; }
-    .item .price::after { content: " ฿"; font-family: "Anuphan", sans-serif; font-size: 15px; opacity: .85; }
-    .hot { white-space: nowrap; background: var(--brass); color: var(--ink); font-size: 13px; font-weight: 600; padding: 0 8px; }
-    .item.out .name, .item.out .price { opacity: .55; }
-    .item.out .price { text-decoration: line-through; }
-    .hot.out { background: transparent; color: var(--paper); border: 1px solid rgb(255 255 255 / .6); }
-    .board .sheet-note { text-align: center; font-size: 14px; opacity: .85; margin-top: 16px; }
-
-    /* Work photos pinned under the board like snapshots */
-    .snaps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 24px; }
-    @media (min-width: 760px) { .snaps { grid-template-columns: repeat(4, 1fr); } }
-    .snaps .print .img { aspect-ratio: 4 / 5; }
-    .snaps .print:nth-child(odd)  { transform: rotate(-1.2deg); }
-    .snaps .print:nth-child(even) { transform: rotate(1deg); }
-    .snaps figcaption { color: var(--ink); font-weight: 600; }
-
-    /* ---------- 4. NEW in Brand: promotion ---------- */
-    .promo { margin-top: 48px; background: var(--brass); color: var(--ink); padding: 24px; display: grid; gap: 8px 32px; align-items: center; }
-    @media (min-width: 760px) { .promo { grid-template-columns: 1.4fr 1fr; padding: 32px; } }
-    .promo .tag { font-size: 14px; font-weight: 600; }
-    .promo h2 { font-size: 1.7rem; }
-    .promo .when { font-weight: 600; }
-    .promo .how { font-size: 15px; }
-
-    /* ---------- 5. Story ---------- */
-    .story { display: grid; gap: 24px; align-items: center; padding: 64px 0 48px; }
-    @media (min-width: 760px) { .story { grid-template-columns: 1fr 1fr; gap: 48px; } }
-    .story h2 { color: var(--brass-ink); font-size: 1.8rem; margin-bottom: 8px; }
-    .story p + p { margin-top: 12px; }
-    .story .print .img { aspect-ratio: 4 / 3; }
-
-    /* ---------- 6. NEW in Brand: reviews (sample text, clearly labelled) ---------- */
-    .reviews { padding: 0 0 56px; }
-    .reviews h2 { font-size: 1.8rem; color: var(--navy); }
-    .reviews .sample { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--brass-ink); border: 1.5px solid var(--brass-ink); padding: 0 8px; }
-    .quotes { display: grid; gap: 0; margin-top: 16px; }
-    @media (min-width: 760px) { .quotes { grid-template-columns: repeat(3, 1fr); } .quotes figure + figure { border-left: 1px solid var(--hair); } }
-    .quotes figure { padding: 16px 0; border-top: 1px solid var(--hair); }
-    @media (min-width: 760px) { .quotes figure { padding: 16px 24px; } .quotes figure:first-child { padding-left: 0; } .quotes figure:last-child { padding-right: 0; } }
-    .quotes blockquote { font-family: "Mitr", sans-serif; font-size: 1.15rem; line-height: 1.5; }
-    .quotes figcaption { margin-top: 8px; font-size: 15px; color: var(--muted); }
-
-    /* ---------- 7. Visit: map, buttons, hours ---------- */
-    .visit { background: var(--paper); padding: 32px 24px; border-top: 6px solid var(--brass); }
-    .visit h2 { color: var(--navy); font-size: 1.7rem; margin-bottom: 8px; }
-    .visit h3 { font-size: 17px; margin: 24px 0 8px; }
-    .visit-grid { display: grid; gap: 32px; }
-    @media (min-width: 760px) { .visit-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
-    .map { aspect-ratio: 4 / 3; margin-top: 16px; background: var(--wall); border: 1px solid rgb(0 0 0 / .12); }
-    .map iframe { width: 100%; height: 100%; border: 0; display: block; }
-    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .btn {
-      display: flex; align-items: center; justify-content: center; min-height: 48px; text-align: center;
-      text-decoration: none; padding: 8px 12px; border: 1.5px solid var(--navy); color: var(--navy); font-weight: 600;
-      touch-action: manipulation; transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
-    }
-    .btn:active, .bar .line:active { transform: scale(0.97); }
+    /* ---------- 1. Colour studio ---------- */
+    .studio { padding: 32px 0 48px; }
+    .studio-grid { display: grid; gap: 24px; align-items: center; }
+    @media (min-width: 860px) { .studio-grid { grid-template-columns: 1.05fr .95fr; gap: 48px; padding-block: 24px; } }
+    .kicker { font-weight: 600; color: var(--accent-ink); font-size: 15px; transition: color .3s; }
+    .studio h1 { font-size: clamp(2.1rem, 8vw, 3.6rem); margin-top: 4px; }
+    .lead { margin-top: 12px; max-width: 32em; color: var(--muted); }
+    .pick { margin-top: 24px; }
+    .pick-label { font-size: 15px; }
+    .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 8px; max-width: 420px; }
+    .sw { aspect-ratio: 1; min-width: 44px; border: 0; border-radius: 50%; background: var(--c); cursor: pointer; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12), inset 0 -6px 10px rgb(0 0 0 / .12), inset 0 6px 8px rgb(255 255 255 / .35); transition: transform var(--press) var(--ease-out); touch-action: manipulation; }
+    .sw:active { transform: scale(.94); }
+    .sw[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 3px; }
+    .seg-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+    .seg { display: inline-flex; border: 1.5px solid var(--ink); overflow: hidden; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .seg button { font: inherit; font-size: 15px; min-height: 44px; padding: 0 14px; background: var(--paper); border: 0; color: var(--ink); cursor: pointer; }
+    .seg button + button { border-left: 1.5px solid var(--ink); }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 20px; text-decoration: none; font-weight: 600; border: 1.5px solid var(--ink); color: var(--ink); background: var(--paper); border-radius: var(--r-sm); corner-shape: var(--corner); transition: transform var(--press) var(--ease-out); touch-action: manipulation; }
+    .btn:active { transform: scale(.97); }
     .btn.line { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
-    .btn.line, .btn.wide { grid-column: 1 / -1; }
-    .hours-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgb(0 0 0 / .08); font-variant-numeric: tabular-nums; }
-    .hours-row.today { color: var(--brass-ink); font-weight: 600; }
+    .pick .btn.line { margin-top: 20px; width: 100%; max-width: 420px; }
+    .hand-stage { background: linear-gradient(180deg, #ECE7E2 0 62%, #E2DBD4 62%); border-radius: var(--r-lg); corner-shape: var(--corner); aspect-ratio: 5 / 6; display: grid; place-items: center; overflow: hidden; }
+    .hand-stage svg { width: 82%; height: auto; align-self: end; }
+    @media (max-width: 859px) { .hand-stage { order: -1; aspect-ratio: 4 / 3; } .hand-stage svg { width: 62%; } }
 
-    /* ---------- 8. What this package includes (demo only, removed for a real shop) ---------- */
-    .package { margin: 48px 0 64px; border: 2px dashed var(--navy); padding: 24px; background: rgb(255 255 255 / .55); }
-    .package h2 { color: var(--navy); font-size: 1.5rem; }
-    .package .price-tag { color: var(--brass-ink); }
+    /* ---------- 2. Lookbook ---------- */
+    .lookbook { padding: 56px 0; background: var(--paper); }
+    .head h2 { font-size: clamp(1.7rem, 5vw, 2.4rem); }
+    .head p { color: var(--muted); margin-top: 4px; max-width: 40em; }
+    .tabs { display: flex; gap: 8px; margin-top: 24px; overflow-x: auto; padding-bottom: 4px; }
+    .tabs button { font: inherit; font-weight: 600; font-size: 16px; min-height: 44px; padding: 0 18px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); white-space: nowrap; cursor: pointer; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+    .panel-lead { margin-top: 16px; font-size: 1.05rem; }
+    .sets { display: grid; gap: 12px; margin-top: 16px; grid-auto-flow: column; grid-auto-columns: 74%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+    .sets .set { scroll-snap-align: start; }
+    @media (min-width: 700px) { .sets { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, 1fr); gap: 16px; overflow: visible; } }
+    .set { background: var(--bg); padding: 8px 8px 16px; border-radius: var(--r-md); corner-shape: var(--corner); }
+    .set .art { background: #E9E2DC; padding: 16px 12px 6px; border-radius: var(--r-md-in); corner-shape: var(--corner); }
+    .set svg { display: block; width: 100%; height: auto; }
+    .set figcaption { padding: 12px 8px 0; display: grid; gap: 2px; }
+    .set b { font-family: "Bai Jamjuree", sans-serif; font-size: 1.15rem; }
+    .set .meta { font-size: 14px; color: var(--muted); }
+    .set .cost { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .set .ask { margin-top: 8px; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--ink); }
+
+    /* ---------- 3. Photo band ---------- */
+    .band { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .band figure { aspect-ratio: 3 / 4; overflow: hidden; }
+    @media (min-width: 760px) { .band figure { aspect-ratio: 4 / 3; } }
+
+    /* ---------- 5. Prices ---------- */
+    .prices { padding: 56px 0; background: var(--ink); color: var(--paper); }
+    .price-grid { display: grid; gap: 24px; }
+    @media (min-width: 860px) { .price-grid { grid-template-columns: .8fr 1.2fr; gap: 48px; } }
+    .prices h2 { font-size: clamp(1.7rem, 5vw, 2.4rem); }
+    .prices .from { margin-top: 12px; color: rgb(255 255 255 / .85); }
+    .prices .from strong { color: var(--paper); display: block; font-size: 1.1rem; }
+
+    /* ---------- 6. Visit + FAQ ---------- */
+    .visit { padding: 56px 0; }
+    .visit-grid { display: grid; gap: 40px; }
+    @media (min-width: 860px) { .visit-grid { grid-template-columns: 1fr 1fr; gap: 56px; } }
+    .visit h2, .faq h2 { font-size: clamp(1.5rem, 4vw, 2rem); margin-bottom: 8px; }
+    .visit h3 { font-size: 1.15rem; margin: 24px 0 8px; }
+    .map { aspect-ratio: 4 / 3; margin-top: 16px; background: #E7E1DC; border-radius: var(--r-md); corner-shape: var(--corner); overflow: hidden; }
+    .map iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .btns { display: grid; gap: 8px; margin-top: 12px; }
+    @media (min-width: 520px) { .btns { grid-template-columns: 1fr 1fr; } }
+    .hours-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+    .hours-row.today { font-weight: 600; color: var(--accent-ink); }
+    .faq details { border-bottom: 1px solid var(--line); }
+    .faq summary { cursor: pointer; font-weight: 600; min-height: 48px; display: flex; align-items: center; padding: 8px 0; }
+    .faq details p { padding: 0 0 16px; color: var(--muted); }
+
+    /* ---------- Package (demo only) ---------- */
+    .package { margin: 8px auto 64px; border: 2px dashed var(--ink); padding: 24px; background: rgb(255 255 255 / .6); border-radius: var(--r-lg); corner-shape: var(--corner); }
+    @media (min-width: 760px) { .package { padding: 32px; } }
+    .package h2 { font-size: 1.5rem; }
+    .package .price-tag { color: var(--accent-ink); }
     .package h3 { font-size: 17px; margin-bottom: 8px; }
     .package-grid { display: grid; gap: 24px; margin-top: 16px; }
     @media (min-width: 760px) { .package-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
@@ -199,168 +171,94 @@
     .package li + li { margin-top: 4px; }
     .package .small { font-size: 15px; color: var(--muted); margin-top: 16px; }
     .compare { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 15px; }
-    .compare th, .compare td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--hair); }
-    .compare thead th { font-weight: 600; color: var(--navy); }
-    .compare tbody th { font-weight: 400; color: var(--muted); width: 32%; }
+    .compare th, .compare td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--line); }
+    .compare tbody th { font-weight: 400; color: var(--muted); width: 28%; }
     .compare td:last-child { font-weight: 600; }
-    .pkg-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-    .pkg-links .btn { padding-inline: 16px; }
-    details { margin-top: 16px; }
-    summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--navy); }
-    pre { background: var(--paper); border: 1px solid var(--hair); padding: 12px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
 
-    footer { background: var(--navy); color: var(--paper); text-align: center; padding: 32px 16px; font-size: 15px; }
-    footer svg { width: 36px; height: 36px; color: var(--brass-soft); margin: 0 auto 8px; display: block; }
-    footer .credits { opacity: .88; font-size: 13px; margin-top: 12px; max-width: 46em; margin-inline: auto; }
+    footer { background: var(--ink); color: var(--paper); text-align: center; padding: 32px 16px; font-size: 15px; border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
+    footer svg { width: 32px; height: 32px; color: var(--polish); margin: 0 auto 8px; display: block; }
+    footer .credits { opacity: .85; font-size: 13px; margin-top: 12px; max-width: 46em; margin-inline: auto; }
+    footer .credit-list { list-style: none; margin-top: 4px; }
 
-    /* ---------- Phone: LINE + map bar fixed at the bottom, in thumb reach ---------- */
+    /* ---------- Phone dock ---------- */
     .dock { display: none; }
     @media (max-width: 759px) {
-      .bar nav, .bar .line { display: none; }          /* the dock below carries these on phones */
-      .bar .wordmark { display: block; }
-      .dock {
-        display: grid; grid-template-columns: 1fr 1fr 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-        background: var(--navy); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); gap: 8px;
-        box-shadow: 0 -2px 8px rgb(0 0 0 / .15);
-      }
-      .dock a { min-height: 48px; display: flex; align-items: center; justify-content: center; color: #fff;
-                text-decoration: none; font-weight: 600; border: 1.5px solid rgb(255 255 255 / .5); touch-action: manipulation; }
+      .dock { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--ink); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); box-shadow: var(--shadow-float); }
+      .dock a { min-height: 48px; display: flex; align-items: center; justify-content: center; color: var(--paper); text-decoration: none; font-weight: 600; border: 1.5px solid rgb(255 255 255 / .45); border-radius: var(--r-sm); corner-shape: var(--corner); }
       .dock a.line { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
+      .dock a.go { background: var(--paper); border-color: var(--paper); color: var(--ink); }
       body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+      footer { margin-bottom: -1px; }
     }
-  
-    /* ---------- NEW for booking shops: how to book + LINE message builder ---------- */
-    .order { padding: 56px 0 8px; display: grid; gap: 32px; }
-    @media (min-width: 760px) { .order { grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: start; } }
-    .order h2 { color: var(--navy); font-size: 1.8rem; margin-bottom: 8px; }
-    .steps { list-style: none; counter-reset: s; margin-top: 16px; }
-    .steps li { counter-increment: s; display: grid; grid-template-columns: 32px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--hair); }
-    .steps li::before { content: counter(s); font-family: "Anuphan", sans-serif; font-weight: 600; font-size: 1.3rem; color: var(--navy); line-height: 1.4; font-variant-numeric: tabular-nums; }
-    .steps strong { display: block; }
-    .steps span { color: var(--muted); font-size: 15px; }
-    .rule { margin-top: 16px; padding: 12px 16px; background: var(--paper); border-left: 4px solid var(--brass); font-size: 15px; }
-    .compose { background: var(--paper); padding: 24px; box-shadow: 0 0 0 1px rgb(74 35 64 / .10), 0 12px 24px -12px rgb(35 22 31 / .18); }
-    .compose h3 { font-size: 1.15rem; margin-bottom: 12px; font-family: "Mitr", sans-serif; font-weight: 500; }
-    .field { display: grid; gap: 4px; margin-top: 12px; }
-    .field label { font-size: 15px; font-weight: 600; }
-    .field input, .field select, .field textarea { font: inherit; font-size: 16px; min-height: 48px; padding: 8px 12px; border: 1.5px solid rgb(35 22 31 / .35); background: var(--paper); color: var(--ink); width: 100%; border-radius: 0; }
-    .field textarea { min-height: 72px; resize: vertical; }
-    .field .hint { font-size: 14px; color: var(--muted); }
-    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--navy); outline-offset: 1px; }
-    .preview { margin-top: 16px; font-size: 14px; color: var(--muted); }
-    .preview pre { margin-top: 4px; white-space: pre-wrap; background: var(--wall); border: 1px solid var(--hair); padding: 12px; color: var(--ink); font-family: inherit; font-size: 15px; }
-    .compose .btn.line { margin-top: 16px; width: 100%; }
-    .compose .btn.line[aria-disabled="true"] { opacity: .5; pointer-events: none; }
-    .compose .demo-note { margin-top: 8px; font-size: 14px; color: var(--muted); }
-    .price-note { font-variant-numeric: tabular-nums; }
-
-    /* ---------- SHAPE: smooth corners and soft shadows (tokens.css, same as cafe-starter) ---------- */
-    .print { border-radius: var(--r-md); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
-    .print .img { border-radius: var(--r-md-in); corner-shape: var(--corner); }
-    .sign { border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: inset 0 -6px 0 var(--brass), var(--shadow-float); border-bottom: 0; }
-    .board, .promo, .visit, .rules { border-radius: var(--r-lg); corner-shape: var(--corner); }
-    .visit { border-top: 0; box-shadow: var(--shadow-raised); }
-    .package, .compose, .order { border-radius: var(--r-lg); corner-shape: var(--corner); }
-    .order { border-top: 0; }   /* plain section: only the form inside is a card */
-    .compose { box-shadow: var(--shadow-raised); }
-    .btn, .bar .line, .bar .go, .send, .dock a, .picker a, .lang, .lang button, .qty button, .mode button, .seg button,
-    .field input, .field select, .field textarea, .order input, .order select, .order textarea, .hot, .sample {
-      border-radius: var(--r-sm); corner-shape: var(--corner);
+    .now {
+      display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 12px; margin-top: 16px;
+      font-weight: 600; color: var(--accent-ink); min-height: 44px;
     }
-    .lang { overflow: hidden; }
-    .lang button { border-radius: 0; }
-    .rule, .cakeopts, .deposit, .preview pre, pre { border-radius: var(--r-sm); corner-shape: var(--corner); }
-    .qrbox { border-radius: var(--r-sm); corner-shape: var(--corner); }
-    .phone { border-radius: var(--r-lg); corner-shape: var(--corner); }
-    .card { border-radius: var(--r-md); corner-shape: var(--corner); }
-    .card .ft button { border-radius: var(--r-sm); corner-shape: var(--corner); }
-    .dock { border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); box-shadow: var(--shadow-float); }
-    .btn, .bar .line, .bar .go, .send, .qty button, .dock a { transition: transform var(--press) var(--ease-out); }
-    /* Full-width parts get rounded outer corners too, so no hard square edge is left */
-    .demo-strip { border-radius: 0 0 var(--r-sm) var(--r-sm); corner-shape: var(--corner); }
-    .bar { border-radius: 0 0 var(--r-md) var(--r-md); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
-    .hero-photo { border-radius: 0 0 var(--r-lg) var(--r-lg); corner-shape: var(--corner); }
-    footer { border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
-    .hero-photo img, .tone img, .tone::after { border-radius: inherit; }
-    @media (max-width: 759px) { footer { margin-bottom: -1px; } }
-
-    /* ---------- NEW in Brand for booking shops: the team (names and skills, no made-up faces) ---------- */
-    .team { padding: 0 0 56px; }
-    .team h2 { font-size: 1.8rem; color: var(--navy); }
-    .team > p { color: var(--muted); margin-top: 4px; }
-    .people { display: grid; margin-top: 16px; }
-    @media (min-width: 760px) { .people { grid-template-columns: repeat(3, 1fr); } .people div + div { border-left: 1px solid var(--hair); padding-left: 24px; } }
-    .people div { padding: 16px 0; border-top: 1px solid var(--hair); }
-    @media (min-width: 760px) { .people div { padding-right: 24px; } }
-    .people strong { font-family: "Mitr", sans-serif; font-weight: 400; font-size: 1.3rem; display: block; color: var(--navy); }
-    .people span { display: block; color: var(--muted); font-size: 15px; }
-    .people em { font-style: normal; display: block; margin-top: 4px; }
-    footer .credit-list { list-style: none; margin-top: 4px; }
-    footer .credit-list a { color: inherit; }
-    p.hint { font-size: 14px; color: var(--muted); }
-
+    .now span { display: inline-flex; align-items: center; gap: 8px; }
+    .now span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+    .now.is-open { color: var(--line-ink); }
+    .now a { color: var(--muted); font-weight: 400; display: inline-flex; align-items: center; min-height: 44px; }
     /* ---------- ADVANCED: booking, LINE side, chair schedule, rules ---------- */
-    .btn.primary { background: var(--navy); border-color: var(--navy); color: var(--paper); }
+    .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
     .hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; }
     .hero-cta .btn { padding-inline: 24px; }
     .small { font-size: 15px; color: var(--muted); }
     .book { margin-top: 48px; background: var(--paper); padding: 32px 16px 24px; border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
     @media (min-width: 760px) { .book { padding: 40px 32px; } }
-    .book h2, .lineside h2, .sched h2, .rules h2 { font-size: 1.7rem; color: var(--navy); }
+    .book h2, .lineside h2, .sched h2, .rules h2 { font-size: 1.7rem; color: var(--ink); }
     .book .lead { margin: 4px 0 8px; max-width: 38em; color: var(--muted); }
-    .bstep { padding: 20px 0; border-top: 1px solid var(--hair); }
+    .bstep { padding: 20px 0; border-top: 1px solid var(--line); }
     .bstep:first-of-type { border-top: 0; }
     .bstep h3 { font-size: 17px; margin-bottom: 8px; display: flex; gap: 8px; align-items: baseline; }
-    .bstep h3 .no { font-family: "Mitr", sans-serif; font-weight: 400; color: var(--brass-ink); font-variant-numeric: tabular-nums; }
+    .bstep h3 .no { font-family: "Bai Jamjuree", sans-serif; font-weight: 600; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
     .opts { display: grid; gap: 8px; }
     @media (min-width: 760px) { .opts { grid-template-columns: 1fr 1fr; } }
-    .opt { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: center; padding: 12px 16px; border: 1.5px solid rgb(35 22 31 / .18); cursor: pointer; min-height: 56px;
+    .opt { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; align-items: center; padding: 12px 16px; border: 1.5px solid rgb(30 27 26 / .18); cursor: pointer; min-height: 56px;
            border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; transition: transform var(--press) var(--ease-out); }
     .opt:active { transform: scale(.99); }
-    .opt input { grid-row: 1 / span 2; width: 20px; height: 20px; accent-color: var(--navy); }
+    .opt input { grid-row: 1 / span 2; width: 20px; height: 20px; accent-color: var(--ink); }
     .opt .nm { font-weight: 600; }
     .opt .mt { grid-column: 2; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .opt.on { border-color: var(--navy); background: rgb(74 35 64 / .05); }
-    .opt:has(input:focus-visible) { outline: 3px solid var(--brass-ink); outline-offset: 2px; }
+    .opt.on { border-color: var(--ink); background: rgb(30 27 26 / .04); }
+    .opt:has(input:focus-visible) { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-    .chip { font: inherit; font-weight: 600; min-height: 48px; padding: 0 18px; border: 1.5px solid rgb(35 22 31 / .25); background: var(--paper); color: var(--ink); cursor: pointer;
+    .chip { font: inherit; font-weight: 600; min-height: 48px; padding: 0 18px; border: 1.5px solid rgb(30 27 26 / .25); background: var(--paper); color: var(--ink); cursor: pointer;
             border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; transition: transform var(--press) var(--ease-out); }
     .chip:active { transform: scale(.97); }
-    .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--paper); }
-    .chip.muted { color: #6E7280; background: var(--wall); border-style: dashed; }
+    .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .chip.muted { color: #6E7280; background: var(--bg); border-style: dashed; }
     .chip.time { min-width: 76px; font-variant-numeric: tabular-nums; }
     .days { display: grid; grid-auto-flow: column; grid-auto-columns: 68px; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin;
             -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
     .day { font: inherit; display: grid; align-content: center; text-align: center; min-height: 76px; padding: 6px 2px; cursor: pointer; background: var(--paper); color: var(--ink);
-           border: 1.5px solid rgb(35 22 31 / .18); border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; transition: transform var(--press) var(--ease-out); }
+           border: 1.5px solid rgb(30 27 26 / .18); border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; transition: transform var(--press) var(--ease-out); }
     .day:active { transform: scale(.97); }
     .day .w { font-size: 13px; color: var(--muted); }
-    .day .n { font-family: "Mitr", sans-serif; font-size: 1.3rem; line-height: 1.2; }
+    .day .n { font-family: "Bai Jamjuree", sans-serif; font-size: 1.3rem; line-height: 1.2; }
     .day .f { font-size: 12px; }
-    .day[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: var(--paper); }
-    .day[aria-pressed="true"] .w { color: var(--brass-soft); }
-    .day:disabled { background: var(--wall); color: #6E7280; cursor: default; border-style: dashed; }
+    .day[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .day[aria-pressed="true"] .w { color: var(--rose-soft); }
+    .day:disabled { background: var(--bg); color: #6E7280; cursor: default; border-style: dashed; }
     .hint { font-size: 14px; color: var(--muted); margin-top: 8px; min-height: 1.5em; }
-    .whyhint { font-size: 14px; color: var(--brass-ink); font-weight: 600; margin-top: 8px; min-height: 1.5em; }
+    .whyhint { font-size: 14px; color: var(--accent-ink); font-weight: 600; margin-top: 8px; min-height: 1.5em; }
     .book label.f { display: block; margin: 12px 0 4px; font-weight: 600; font-size: 15px; }
-    .book input[type=text], .book input[type=tel], .book textarea { width: 100%; font: inherit; font-size: 16px; min-height: 48px; padding: 8px 12px; border: 1.5px solid rgb(35 22 31 / .35);
+    .book input[type=text], .book input[type=tel], .book textarea { width: 100%; font: inherit; font-size: 16px; min-height: 48px; padding: 8px 12px; border: 1.5px solid rgb(30 27 26 / .35);
             background: var(--paper); border-radius: var(--r-sm); corner-shape: var(--corner); }
-    .book input:focus-visible, .book textarea:focus-visible { outline: 3px solid var(--navy); outline-offset: 1px; }
+    .book input:focus-visible, .book textarea:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
     .two { display: grid; gap: 0 12px; }
     @media (min-width: 760px) { .two { grid-template-columns: 1fr 1fr; } }
     .hp { position: absolute; left: -9999px; }
-    .sumrow { display: grid; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 2px solid var(--navy); }
+    .sumrow { display: grid; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 2px solid var(--ink); }
     @media (min-width: 760px) { .sumrow { grid-template-columns: 1fr auto; align-items: center; } }
     .sumrow p { font-weight: 600; }
-    .send { min-height: 52px; padding: 8px 28px; border: 0; background: var(--navy); color: var(--paper); font: inherit; font-weight: 600; cursor: pointer;
+    .send { min-height: 52px; padding: 8px 28px; border: 0; background: var(--ink); color: var(--paper); font: inherit; font-weight: 600; cursor: pointer;
             border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; transition: transform var(--press) var(--ease-out); }
     .send:active { transform: scale(.97); }
     .send:disabled { background: #6E7280; cursor: default; }
     .error { color: #9B2C1F; font-weight: 600; min-height: 1.6em; margin-top: 8px; }
     .done { text-align: center; padding: 8px 0; }
-    .done .big { font-family: "Mitr", sans-serif; font-size: 3rem; color: var(--navy); line-height: 1.2; }
-    .done .deposit { margin: 16px auto 0; max-width: 34em; padding: 12px 16px; background: var(--wall); border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .done .big { font-family: "Bai Jamjuree", sans-serif; font-size: 3rem; color: var(--ink); line-height: 1.2; }
+    .done .deposit { margin: 16px auto 0; max-width: 34em; padding: 12px 16px; background: var(--bg); border-radius: var(--r-sm); corner-shape: var(--corner); }
     .done .btn { display: inline-flex; margin-top: 16px; padding-inline: 24px; background: var(--paper); cursor: pointer; font: inherit; font-weight: 600; }
 
     /* LINE chat mock (same card as the order system) */
@@ -371,15 +269,15 @@
     .phone { background: #8CABD9; border: 8px solid var(--ink); padding: 12px; min-height: 360px; max-height: 640px; overflow-y: auto; border-radius: var(--r-lg); corner-shape: var(--corner); }
     .phone .who { color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 8px; text-shadow: 0 1px 0 rgb(0 0 0 / .25); }
     .card { background: #fff; overflow: hidden; margin-bottom: 8px; font-size: 15px; box-shadow: 0 1px 2px rgb(0 0 0 / .15); border-radius: var(--r-md); corner-shape: var(--corner); }
-    .card .hd { background: var(--navy); color: #fff; padding: 12px 16px; }
+    .card .hd { background: var(--ink); color: #fff; padding: 12px 16px; }
     .card .hd b { display: block; font-size: 17px; }
-    .card .hd span { color: var(--brass-soft); font-size: 14px; }
+    .card .hd span { color: var(--rose-soft); font-size: 14px; }
     .card .bd { padding: 12px 16px; line-height: 1.5; }
     .card .bd .cap { color: #6E6E6E; font-size: 13px; margin-top: 8px; }
     .card .bd .tot { display: flex; justify-content: space-between; border-top: 1px solid #e6e6e6; margin-top: 8px; padding-top: 8px; font-weight: 700; }
     .card .ft { padding: 0 16px 16px; display: grid; gap: 8px; }
     .card .ft button { min-height: 48px; font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; border-radius: var(--r-sm); corner-shape: var(--corner); }
-    .card .ft .p { background: var(--navy); color: #fff; border: 0; }
+    .card .ft .p { background: var(--ink); color: #fff; border: 0; }
     .card .ft .c { background: #fff; color: #555; border: 1px solid #D0D0D0; font-weight: 400; }
     .echo { width: fit-content; max-width: 90%; margin: 0 0 8px auto; padding: 4px 12px; border-radius: 16px; font-size: 14px; background: #d9f2c4; }
     .sysnote { font-size: 13px; color: #fff; text-align: center; margin: 8px 0; text-shadow: 0 1px 0 rgb(0 0 0 / .25); }
@@ -389,26 +287,26 @@
     .sched { margin-top: 56px; }
     .sched .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
     .sched .pick label { font-weight: 600; font-size: 15px; }
-    .sched select { font: inherit; min-height: 48px; padding: 8px 12px; border: 1.5px solid rgb(35 22 31 / .35); background: var(--paper); border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .sched select { font: inherit; min-height: 48px; padding: 8px 12px; border: 1.5px solid rgb(30 27 26 / .35); background: var(--paper); border-radius: var(--r-sm); corner-shape: var(--corner); }
     .board2 { margin-top: 16px; background: var(--paper); padding: 16px; border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-raised); overflow-x: auto; }
     .sgrid { min-width: 720px; }
     .shours { position: relative; height: 24px; margin-left: 72px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
     .shours span { position: absolute; transform: translateX(-50%); }
     .shours span:first-child { transform: none; }
     .shours span:last-child { transform: translateX(-100%); }
-    .srow { display: grid; grid-template-columns: 72px 1fr; align-items: center; border-top: 1px solid var(--hair); }
+    .srow { display: grid; grid-template-columns: 72px 1fr; align-items: center; border-top: 1px solid var(--line); }
     .swho { font-weight: 600; font-size: 15px; }
-    .lane { position: relative; height: 52px; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--hair) calc(10% - 1px) 10%); }
+    .lane { position: relative; height: 52px; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), var(--line) calc(10% - 1px) 10%); }
     .blk { position: absolute; top: 6px; bottom: 6px; padding: 2px 6px; font-size: 12px; line-height: 1.3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
            border-radius: 8px; background: #DCDFE6; color: var(--ink); }
     .blk.break { background: repeating-linear-gradient(135deg, #EFEFEF 0 6px, #E2E2E2 6px 12px); color: var(--muted); }
-    .blk.off { background: var(--wall); color: var(--muted); text-align: center; }
-    .blk.mine { background: var(--navy); color: #fff; font-weight: 600; }
-    .blk.wait { background: #FFF6E5; border: 1.5px dashed var(--brass-ink); color: var(--brass-ink); font-weight: 600; }
+    .blk.off { background: var(--bg); color: var(--muted); text-align: center; }
+    .blk.mine { background: var(--ink); color: #fff; font-weight: 600; }
+    .blk.wait { background: #FFF6E5; border: 1.5px dashed var(--accent-ink); color: var(--accent-ink); font-weight: 600; }
     .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font-size: 14px; color: var(--muted); }
     .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 6px; background: #DCDFE6; }
-    .legend i.mine { background: var(--navy); } .legend i.wait { background: #FFF6E5; border: 1.5px dashed var(--brass-ink); } .legend i.break { background: repeating-linear-gradient(135deg, #EFEFEF 0 3px, #D8D8D8 3px 6px); }
-    .sched-sum { margin-top: 8px; font-weight: 600; color: var(--navy); }
+    .legend i.mine { background: var(--ink); } .legend i.wait { background: #FFF6E5; border: 1.5px dashed var(--accent-ink); } .legend i.break { background: repeating-linear-gradient(135deg, #EFEFEF 0 3px, #D8D8D8 3px 6px); }
+    .sched-sum { margin-top: 8px; font-weight: 600; color: var(--ink); }
 
     /* rules */
     .rules { margin-top: 56px; background: var(--paper); padding: 32px 16px; border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
@@ -416,24 +314,48 @@
     .rules-grid { display: grid; gap: 24px; margin-top: 16px; }
     @media (min-width: 900px) { .rules-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
     .rules h3 { font-size: 17px; margin-bottom: 4px; }
-    .rules .row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--hair); font-size: 15px; }
+    .rules .row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
     .rules .row b { text-align: right; font-weight: 600; }
-    .tag-build { display: inline-block; font-size: 13px; font-weight: 600; padding: 0 8px; border-radius: 6px; border: 1.5px solid var(--navy); color: var(--navy); margin-left: 8px; vertical-align: 2px; }
-    @media (max-width: 759px) { .dock a.go { background: var(--brass); border-color: var(--brass); color: var(--ink); } }
+    .tag-build { display: inline-block; font-size: 13px; font-weight: 600; padding: 0 8px; border-radius: 6px; border: 1.5px solid var(--ink); color: var(--ink); margin-left: 8px; vertical-align: 2px; }
     .rules .row > span { flex: none; } .rules .row > b { flex: 1; }
     /* ---------- NEW for nails: estimate line and chair mark ---------- */
     .bstep p.f { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
     .est { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); }
     .blk.chair::before { content: "🦶 "; }
+
+    /* ---------- ADVANCED on the Custom look: hero buttons, prices board, booking card, chosen look ---------- */
+    .btn.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+    .hero-btns { display: grid; grid-template-columns: 1.2fr 1fr; gap: 8px; margin-top: 20px; max-width: 420px; }
+    .hero-btns .btn { padding-inline: 12px; text-align: center; }
+    .studio .now { margin-top: 8px; }
+    .prices .board-grid { display: grid; gap: 0 48px; }
+    @media (min-width: 760px) { .prices .board-grid { grid-template-columns: 1fr 1fr; } }
+    .item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgb(255 255 255 / .18); }
+    .item .name { font-weight: 600; }
+    .item .dur { display: block; font-weight: 400; font-size: 14px; color: rgb(255 255 255 / .7); }
+    .item .price { margin-left: auto; white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .item .price small { font-size: 14px; font-weight: 400; color: rgb(255 255 255 / .7); }
+    .item .price::after { content: " ฿"; font-weight: 400; color: rgb(255 255 255 / .7); }
+    .hot { white-space: nowrap; background: var(--rose-soft); color: var(--ink); font-size: 13px; font-weight: 600; padding: 0 8px; border-radius: 6px; margin-left: 4px; }
+    .booking { padding-block: 8px 56px; }
+    .hero-btns .btn, .pick .hero-btns .btn.line { margin-top: 0; width: auto; }
+    .book .head { margin-bottom: 8px; }
+    .look { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 16px; background: var(--bg); border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .look .dot { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--polish); box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12), inset 0 4px 6px rgb(255 255 255 / .35); transition: background .3s; }
+    .look .dot.set { background: conic-gradient(var(--polish) 0 25%, #F2D3CC 0 50%, var(--polish) 0 75%, #F7F1EC 0); }
+    .look p { font-size: 15px; line-height: 1.4; }
+    .look b { display: block; }
+    .look a { margin-left: auto; font-size: 15px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; }
+    .set .ask { cursor: pointer; }
+    .book h2, .lineside h2, .sched h2, .rules h2 { font-size: clamp(1.7rem, 5vw, 2.4rem); }
+
   </style>
 </head>
 <body>
 
-  <!-- Logo: one almond nail. Drawn once and reused. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="mark" viewBox="0 0 48 48">
       <path d="M15 42V22C15 13 19 6 24 6S33 13 33 22V42Q24 46 15 42Z" fill="currentColor"/>
-      <path d="M19 20C19 15 21 11 24 10" fill="none" stroke="#4A2340" stroke-width="2.5" stroke-linecap="round" opacity=".45"/>
     </symbol>
   </svg>
 
@@ -450,53 +372,186 @@
     </div>
   </div>
 
-  <div class="bar">
+  <header class="top">
     <div class="wrap">
+      <a class="logo" href="#"><svg aria-hidden="true"><use href="#mark"/></svg><span>ปลายนิ้ว <small>PLAI NIW</small></span></a>
       <nav aria-label="ส่วนของหน้า" data-en-label="Page sections">
-        <a href="#menu" data-en="Services">บริการ</a><a href="#book" data-en="Book">จองคิว</a><a href="#line" data-en="Shop side">ฝั่งร้าน</a><a href="#visit" data-en="Find us">แผนที่</a>
+        <a href="#colour" data-en="Colours">เลือกสี</a><a href="#lookbook" data-en="Lookbook">ลาย</a><a href="#book" data-en="Book">จองคิว</a><a href="#line" data-en="Shop side">ฝั่งร้าน</a><a href="#visit" data-en="Find us">มาที่ร้าน</a>
       </nav>
-      <span class="wordmark">Plai Niw</span>
-      <div class="right">
-        <div class="lang" role="group" aria-label="ภาษา / Language">
-          <button type="button" data-lang="th" aria-pressed="true" lang="th">TH</button>
-          <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
-        </div>
-        <a class="line" href="#book" data-en="Book now">จองคิว</a>
+      <div class="lang" role="group" aria-label="ภาษา / Language">
+        <button type="button" data-lang="th" aria-pressed="true" lang="th">TH</button>
+        <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
       </div>
-    </div>
-  </div>
-
-  <header class="hero">
-    <div class="hero-photo tone"><img src="img/hero.jpg" alt="มุมทำเล็บเท้า เก้าอี้สีน้ำเงินสองตัวกับอ่างแช่เท้าสีขาว ม่านสีชมพู" data-en-alt="Pedicure corner: two blue chairs over white foot basins, pink curtains" width="1600" height="1200" fetchpriority="high"></div>
-    <div class="sign">
-      <svg aria-hidden="true"><use href="#mark"/></svg>
-      <div>
-        <div class="sign-name">ปลายนิ้ว</div>
-        <div class="sign-sub" data-en="Plai Niw nail studio · near BTS Saphan Khwai">Plai Niw · เนลสตูดิโอ ใกล้ BTS สะพานควาย</div>
-      </div>
-    </div>
-    <div class="hero-text">
-      <h1 data-en="Pick your nail tech and a time that is really free.">เลือกช่าง และเวลาที่ว่างจริง จองได้เลย</h1>
-      <p data-en="The page only offers times that fit: how long your set takes with design and removal, each tech's skills, breaks and bookings, and the two pedicure chairs. You see a price estimate; the studio confirms in LINE.">หน้าเว็บให้เลือกเฉพาะเวลาที่ลงตัว นับเวลาทำลายและถอดเจลเก่า ความถนัด เวลาพัก และคิวของช่างแต่ละคน รวมถึงเก้าอี้ทำเล็บเท้า 2 ตัว เห็นราคาประมาณก่อน ร้านยืนยันในไลน์</p>
-      <div class="hero-cta">
-        <a class="btn primary" href="#book" data-en="Book a time">จองคิว</a>
-        <a class="btn" href="#line" data-en="What the shop sees">ดูฝั่งร้าน</a>
-      </div>
-      <p class="now"><span data-now>ทุกวัน 10:00–20:00 ปิดวันอังคาร</span><a href="#visit" data-en="Opening hours">เวลาเปิด</a></p>
     </div>
   </header>
 
-  <main class="wrap">
+  <main>
 
-    <!-- SERVICE BOARD: drawn by booking.js from the same list the booking uses -->
-    <section id="menu" class="board">
-      <h2 data-en="Services and prices">บริการและราคา</h2>
-      <p class="note" data-en="Starting prices in baht. The real price depends on length, design and the state of your nails; your tech confirms it before starting. Extension sets need a 300 baht deposit.">ราคาเริ่มต้นเป็นบาท ราคาจริงขึ้นกับความยาว ลาย และสภาพเล็บ ช่างแจ้งก่อนเริ่มทำ งานต่อเล็บมัดจำ 300 บาท</p>
-      <div class="board-grid" id="menu-grid">
-        <div><div class="item"><span class="name">ทาสีเจลมือ<span class="dur">1 ชม.</span></span><span class="price"><small>เริ่ม </small>350</span></div></div>
+    <!-- 1. COLOUR PICKER HERO: pick a colour, shape and finish; the drawn hand repaints; book it straight away -->
+    <section id="colour" class="studio" aria-labelledby="h-colour">
+      <div class="wrap studio-grid">
+        <div class="studio-copy">
+          <p class="kicker" data-en="Nail studio · BTS Saphan Khwai">เนลสตูดิโอ · BTS สะพานควาย</p>
+          <h1 id="h-colour" data-en="Pick your colour. Book a time that is really free.">เลือกสี แล้วจองเวลาที่ว่างจริง</h1>
+          <p class="lead" data-en="Tap a colour, a shape and a finish and the hand changes as you go. Then book: the page only offers times your tech is really free, and your colour goes with the booking.">แตะเลือกสี ทรง และความเงา มือด้านข้างเปลี่ยนตามทันที แล้วจองได้เลย หน้าเว็บให้เลือกเฉพาะเวลาที่ช่างว่างจริง สีที่เลือกแนบไปกับคิว</p>
+          <div class="pick">
+            <p class="pick-label"><span data-en="Colour">สี</span>: <b id="sw-name">แดงเชอร์รี่</b></p>
+            <div class="swatches" role="group" aria-label="สีทาเล็บ" data-en-label="Polish colours">
+          <button type="button" class="sw" style="--c:#9E1F3A" data-c="#9E1F3A" data-th="แดงเชอร์รี่" data-name-en="Cherry red" aria-pressed="true" aria-label="แดงเชอร์รี่" data-en-label="Cherry red"></button>
+          <button type="button" class="sw" style="--c:#C99A8E" data-c="#C99A8E" data-th="นู้ดชานม" data-name-en="Milk-tea nude" aria-pressed="false" aria-label="นู้ดชานม" data-en-label="Milk-tea nude"></button>
+          <button type="button" class="sw" style="--c:#5B2338" data-c="#5B2338" data-th="พลัมไวน์" data-name-en="Plum wine" aria-pressed="false" aria-label="พลัมไวน์" data-en-label="Plum wine"></button>
+          <button type="button" class="sw" style="--c:#E9B9C2" data-c="#E9B9C2" data-th="ชมพูซากุระ" data-name-en="Sakura pink" aria-pressed="false" aria-label="ชมพูซากุระ" data-en-label="Sakura pink"></button>
+          <button type="button" class="sw" style="--c:#F0803C" data-c="#F0803C" data-th="ส้มมะม่วง" data-name-en="Mango orange" aria-pressed="false" aria-label="ส้มมะม่วง" data-en-label="Mango orange"></button>
+          <button type="button" class="sw" style="--c:#7FA88B" data-c="#7FA88B" data-th="เขียวมัทฉะ" data-name-en="Matcha green" aria-pressed="false" aria-label="เขียวมัทฉะ" data-en-label="Matcha green"></button>
+          <button type="button" class="sw" style="--c:#8FB8D8" data-c="#8FB8D8" data-th="ฟ้าน้ำแข็ง" data-name-en="Ice blue" aria-pressed="false" aria-label="ฟ้าน้ำแข็ง" data-en-label="Ice blue"></button>
+          <button type="button" class="sw" style="--c:#9A9AA3" data-c="#9A9AA3" data-th="เทาหมอก" data-name-en="Mist grey" aria-pressed="false" aria-label="เทาหมอก" data-en-label="Mist grey"></button>
+          <button type="button" class="sw" style="--c:#F4EEE6" data-c="#F4EEE6" data-th="ขาวน้ำนม" data-name-en="Milky white" aria-pressed="false" aria-label="ขาวน้ำนม" data-en-label="Milky white"></button>
+          <button type="button" class="sw" style="--c:#23202A" data-c="#23202A" data-th="ดำ" data-name-en="Black" aria-pressed="false" aria-label="ดำ" data-en-label="Black"></button>
+          <button type="button" class="sw" style="--c:#B8893A" data-c="#B8893A" data-th="ทองแชมเปญ" data-name-en="Champagne gold" aria-pressed="false" aria-label="ทองแชมเปญ" data-en-label="Champagne gold"></button>
+          <button type="button" class="sw" style="--c:#3E5C8A" data-c="#3E5C8A" data-th="น้ำเงินยีนส์" data-name-en="Denim blue" aria-pressed="false" aria-label="น้ำเงินยีนส์" data-en-label="Denim blue"></button>
+            </div>
+            <div class="seg-row">
+              <div class="seg" role="group" aria-label="ทรงเล็บ" data-en-label="Nail shape">
+                <button type="button" data-shape="almond" aria-pressed="true" data-en="Almond">อัลมอนด์</button>
+                <button type="button" data-shape="square" aria-pressed="false" data-en="Soft square">เหลี่ยมมน</button>
+                <button type="button" data-shape="short" aria-pressed="false" data-en="Short round">สั้นกลม</button>
+              </div>
+              <div class="seg" role="group" aria-label="ความเงา" data-en-label="Finish">
+                <button type="button" data-finish="gloss" aria-pressed="true" data-en="Gloss">เงา</button>
+                <button type="button" data-finish="matte" aria-pressed="false" data-en="Matte">ด้าน</button>
+              </div>
+            </div>
+            <div class="hero-btns">
+              <a class="btn primary" id="book-colour" href="#book" data-en="Book this colour">จองคิวสีนี้</a>
+              <a class="btn line" id="send-colour" href="https://line.me/R/ti/p/%40318qcicc" data-en="Ask on LINE">ถามทางไลน์</a>
+            </div>
+            <p class="now"><span data-now>ทุกวัน 10:00–20:00 ปิดวันอังคาร</span><a href="#visit" data-en="Opening hours">เวลาเปิด</a></p>
+            <p class="fine" data-en="Screen colours are close, not exact. We show you the real bottle before starting.">สีบนจอใกล้เคียง ไม่ตรง 100% ช่างให้ดูขวดจริงก่อนทาทุกครั้ง</p>
+          </div>
+        </div>
+        <div class="hand-stage" aria-hidden="true"><svg id="hand" viewBox="0 0 300 360"></svg></div>
       </div>
     </section>
 
+
+    <!-- 2. LOOKBOOK BY OCCASION -->
+    <section id="lookbook" class="lookbook" aria-labelledby="h-look">
+      <div class="wrap">
+        <div class="head">
+          <h2 id="h-look" data-en="Sets for the occasion">ลายตามโอกาส</h2>
+          <p data-en="Starting prices for hands with gel colour included. Tap Book this set and the design level is filled in for you.">ราคาเริ่มต้น รวมทาสีเจลมือแล้ว กด “จองลายนี้” ระบบใส่ระดับลายในฟอร์มจองให้เลย</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="โอกาส" data-en-label="Occasion">
+          <button type="button" role="tab" id="t-wedding" aria-controls="p-wedding" aria-selected="true" tabindex="0" data-en="Wedding">งานแต่ง</button><button type="button" role="tab" id="t-songkran" aria-controls="p-songkran" aria-selected="false" tabindex="-1" data-en="Songkran">สงกรานต์</button><button type="button" role="tab" id="t-office" aria-controls="p-office" aria-selected="false" tabindex="-1" data-en="Office">ไปทำงาน</button><button type="button" role="tab" id="t-party" aria-controls="p-party" aria-selected="false" tabindex="-1" data-en="New Year party">ปาร์ตี้ปีใหม่</button>
+        </div>
+        <div role="tabpanel" id="p-wedding" aria-labelledby="t-wedding" class="panel on">
+          <p class="panel-lead" data-en="Milky white, nude pink, pearl. Looks good in every photo.">ขาวนม ชมพูนู้ด ไข่มุก ถ่ายรูปสวยทุกมุม</p>
+          <div class="sets">
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="เฟรนช์นู้ด"><defs><linearGradient id="wedding0-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="wedding0-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="wedding0-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="wedding0-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="wedding0-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="wedding0-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#F2D3CC"/><path clip-path="url(#wedding0-c0)" d="M15 42 Q27.0 56 39 42 V20 H15 Z" fill="#FFFDFB"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#wedding0-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#F2D3CC"/><path clip-path="url(#wedding0-c1)" d="M45 26 Q57.0 40 69 26 V4 H45 Z" fill="#FFFDFB"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#wedding0-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#F2D3CC"/><path clip-path="url(#wedding0-c2)" d="M75 20 Q87.0 34 99 20 V-2 H75 Z" fill="#FFFDFB"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#wedding0-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#F2D3CC"/><path clip-path="url(#wedding0-c3)" d="M105 26 Q117.0 40 129 26 V4 H105 Z" fill="#FFFDFB"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#wedding0-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#F2D3CC"/><path clip-path="url(#wedding0-c4)" d="M135 46 Q147.0 60 159 46 V24 H135 Z" fill="#FFFDFB"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#wedding0-g)"/></svg></div>
+            <figcaption><b data-en="Nude French">เฟรนช์นู้ด</b><span class="meta"><span data-en="Simple · 1 hr 15 min">ลายเรียบ · 1 ชม. 15 นาที</span></span><span class="cost"><span data-en="from 500 baht">เริ่ม 500 บาท</span></span>
+            <a class="ask" data-art="1" data-set-th="เฟรนช์นู้ด" data-set-en="Nude French" data-occ-th="งานแต่ง" data-occ-en="Wedding" href="#book" data-en="Book this set">จองลายนี้</a></figcaption>
+          </figure>
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="ขาวนม จุดทอง"><defs><linearGradient id="wedding1-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="wedding1-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="wedding1-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="wedding1-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="wedding1-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="wedding1-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#F7F1EC"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#wedding1-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#F7F1EC"/><circle clip-path="url(#wedding1-c1)" cx="57.0" cy="36" r="2.4" fill="#D8B26A"/><circle clip-path="url(#wedding1-c1)" cx="57.0" cy="50" r="2.4" fill="#D8B26A"/><circle clip-path="url(#wedding1-c1)" cx="57.0" cy="64" r="2.4" fill="#D8B26A"/><circle clip-path="url(#wedding1-c1)" cx="57.0" cy="78" r="2.4" fill="#D8B26A"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#wedding1-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#F7F1EC"/><path clip-path="url(#wedding1-c2)" d="M87.0 34 l4 8 -4 8 -4 -8 Z" fill="#D8B26A"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#wedding1-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#F7F1EC"/><circle clip-path="url(#wedding1-c3)" cx="117.0" cy="36" r="2.4" fill="#D8B26A"/><circle clip-path="url(#wedding1-c3)" cx="117.0" cy="50" r="2.4" fill="#D8B26A"/><circle clip-path="url(#wedding1-c3)" cx="117.0" cy="64" r="2.4" fill="#D8B26A"/><circle clip-path="url(#wedding1-c3)" cx="117.0" cy="78" r="2.4" fill="#D8B26A"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#wedding1-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#F7F1EC"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#wedding1-g)"/></svg></div>
+            <figcaption><b data-en="Milky white, gold dots">ขาวนม จุดทอง</b><span class="meta"><span data-en="Medium · 1 hr 30 min">ลายกลาง · 1 ชม. 30 นาที</span></span><span class="cost"><span data-en="from 650 baht">เริ่ม 650 บาท</span></span>
+            <a class="ask" data-art="2" data-set-th="ขาวนม จุดทอง" data-set-en="Milky white, gold dots" data-occ-th="งานแต่ง" data-occ-en="Wedding" href="#book" data-en="Book this set">จองลายนี้</a></figcaption>
+          </figure>
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="ดอกไม้ชมพูอ่อน"><defs><linearGradient id="wedding2-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="wedding2-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="wedding2-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="wedding2-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="wedding2-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="wedding2-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#F6E7E4"/><circle clip-path="url(#wedding2-c0)" cx="27.0" cy="60.8" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c0)" cx="31.9" cy="64.4" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c0)" cx="30.1" cy="70.2" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c0)" cx="23.9" cy="70.2" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c0)" cx="22.1" cy="64.4" r="4" fill="#E9B9C2"/><circle cx="27.0" cy="66" r="2.6" fill="#E7B85A"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#wedding2-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#F6E7E4"/><circle clip-path="url(#wedding2-c1)" cx="57.0" cy="40" r="2" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c1)" cx="63.0" cy="62" r="1.6" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c1)" cx="51.0" cy="74" r="1.6" fill="#E9B9C2"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#wedding2-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#F6E7E4"/><circle clip-path="url(#wedding2-c2)" cx="87.0" cy="38.8" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c2)" cx="91.9" cy="42.4" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c2)" cx="90.1" cy="48.2" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c2)" cx="83.9" cy="48.2" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c2)" cx="82.1" cy="42.4" r="4" fill="#E9B9C2"/><circle cx="87.0" cy="44" r="2.6" fill="#E7B85A"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#wedding2-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#F6E7E4"/><circle clip-path="url(#wedding2-c3)" cx="117.0" cy="40" r="2" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c3)" cx="123.0" cy="62" r="1.6" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c3)" cx="111.0" cy="74" r="1.6" fill="#E9B9C2"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#wedding2-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#F6E7E4"/><circle clip-path="url(#wedding2-c4)" cx="147.0" cy="64.8" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c4)" cx="151.9" cy="68.4" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c4)" cx="150.1" cy="74.2" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c4)" cx="143.9" cy="74.2" r="4" fill="#E9B9C2"/><circle clip-path="url(#wedding2-c4)" cx="142.1" cy="68.4" r="4" fill="#E9B9C2"/><circle cx="147.0" cy="70" r="2.6" fill="#E7B85A"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#wedding2-g)"/></svg></div>
+            <figcaption><b data-en="Soft pink flowers">ดอกไม้ชมพูอ่อน</b><span class="meta"><span data-en="Full art · 2 hr">ลายเต็ม · 2 ชม.</span></span><span class="cost"><span data-en="from 850 baht">เริ่ม 850 บาท</span></span>
+            <a class="ask" data-art="3" data-set-th="ดอกไม้ชมพูอ่อน" data-set-en="Soft pink flowers" data-occ-th="งานแต่ง" data-occ-en="Wedding" href="#book" data-en="Book this set">จองลายนี้</a></figcaption>
+          </figure>
+          </div>
+        </div>
+        <div role="tabpanel" id="p-songkran" aria-labelledby="t-songkran" class="panel" hidden>
+          <p class="panel-lead" data-en="Bright, water-proof gel with flowers and dots. Lasts the whole holiday.">สีสด ทนน้ำ ลายดอกไม้และจุด ใส่เที่ยวได้ทั้งสัปดาห์</p>
+          <div class="sets">
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="ส้มมะม่วง"><defs><linearGradient id="songkran0-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="songkran0-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="songkran0-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="songkran0-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="songkran0-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="songkran0-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#F0803C"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#songkran0-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#F0803C"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#songkran0-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#F0803C"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#songkran0-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#F0803C"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#songkran0-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#F0803C"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#songkran0-g)"/></svg></div>
+            <figcaption><b data-en="Mango orange">ส้มมะม่วง</b><span class="meta"><span data-en="Plain · 1 hr">สีพื้น · 1 ชม.</span></span><span class="cost"><span data-en="from 350 baht">เริ่ม 350 บาท</span></span>
+            <a class="ask" data-art="0" data-set-th="ส้มมะม่วง" data-set-en="Mango orange" data-occ-th="สงกรานต์" data-occ-en="Songkran" href="#book" data-en="Book this set">จองลายนี้</a></figcaption>
+          </figure>
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="ฟ้าน้ำ ดอกชมพู"><defs><linearGradient id="songkran1-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="songkran1-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="songkran1-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="songkran1-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="songkran1-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="songkran1-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#BEE3F0"/><circle clip-path="url(#songkran1-c0)" cx="27.0" cy="60.8" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c0)" cx="31.9" cy="64.4" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c0)" cx="30.1" cy="70.2" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c0)" cx="23.9" cy="70.2" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c0)" cx="22.1" cy="64.4" r="4" fill="#F27C9C"/><circle cx="27.0" cy="66" r="2.6" fill="#F2C14E"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#songkran1-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#BEE3F0"/><circle clip-path="url(#songkran1-c1)" cx="57.0" cy="40" r="2" fill="#F27C9C"/><circle clip-path="url(#songkran1-c1)" cx="63.0" cy="62" r="1.6" fill="#F27C9C"/><circle clip-path="url(#songkran1-c1)" cx="51.0" cy="74" r="1.6" fill="#F27C9C"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#songkran1-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#BEE3F0"/><circle clip-path="url(#songkran1-c2)" cx="87.0" cy="38.8" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c2)" cx="91.9" cy="42.4" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c2)" cx="90.1" cy="48.2" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c2)" cx="83.9" cy="48.2" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c2)" cx="82.1" cy="42.4" r="4" fill="#F27C9C"/><circle cx="87.0" cy="44" r="2.6" fill="#F2C14E"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#songkran1-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#BEE3F0"/><circle clip-path="url(#songkran1-c3)" cx="117.0" cy="40" r="2" fill="#F27C9C"/><circle clip-path="url(#songkran1-c3)" cx="123.0" cy="62" r="1.6" fill="#F27C9C"/><circle clip-path="url(#songkran1-c3)" cx="111.0" cy="74" r="1.6" fill="#F27C9C"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#songkran1-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#BEE3F0"/><circle clip-path="url(#songkran1-c4)" cx="147.0" cy="64.8" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c4)" cx="151.9" cy="68.4" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c4)" cx="150.1" cy="74.2" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c4)" cx="143.9" cy="74.2" r="4" fill="#F27C9C"/><circle clip-path="url(#songkran1-c4)" cx="142.1" cy="68.4" r="4" fill="#F27C9C"/><circle cx="147.0" cy="70" r="2.6" fill="#F2C14E"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#songkran1-g)"/></svg></div>
+            <figcaption><b data-en="Water blue, pink flowers">ฟ้าน้ำ ดอกชมพู</b><span class="meta"><span data-en="Full art · 2 hr">ลายเต็ม · 2 ชม.</span></span><span class="cost"><span data-en="from 850 baht">เริ่ม 850 บาท</span></span>
+            <a class="ask" data-art="3" data-set-th="ฟ้าน้ำ ดอกชมพู" data-set-en="Water blue, pink flowers" data-occ-th="สงกรานต์" data-occ-en="Songkran" href="#book" data-en="Book this set">จองลายนี้</a></figcaption>
+          </figure>
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="เขียวใบตอง จุดขาว"><defs><linearGradient id="songkran2-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="songkran2-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="songkran2-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="songkran2-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="songkran2-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="songkran2-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#9ED6A0"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#songkran2-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#9ED6A0"/><circle clip-path="url(#songkran2-c1)" cx="57.0" cy="36" r="2.4" fill="#FFFFFF"/><circle clip-path="url(#songkran2-c1)" cx="57.0" cy="50" r="2.4" fill="#FFFFFF"/><circle clip-path="url(#songkran2-c1)" cx="57.0" cy="64" r="2.4" fill="#FFFFFF"/><circle clip-path="url(#songkran2-c1)" cx="57.0" cy="78" r="2.4" fill="#FFFFFF"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#songkran2-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#9ED6A0"/><path clip-path="url(#songkran2-c2)" d="M87.0 34 l4 8 -4 8 -4 -8 Z" fill="#FFFFFF"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#songkran2-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#9ED6A0"/><circle clip-path="url(#songkran2-c3)" cx="117.0" cy="36" r="2.4" fill="#FFFFFF"/><circle clip-path="url(#songkran2-c3)" cx="117.0" cy="50" r="2.4" fill="#FFFFFF"/><circle clip-path="url(#songkran2-c3)" cx="117.0" cy="64" r="2.4" fill="#FFFFFF"/><circle clip-path="url(#songkran2-c3)" cx="117.0" cy="78" r="2.4" fill="#FFFFFF"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#songkran2-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#9ED6A0"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#songkran2-g)"/></svg></div>
+            <figcaption><b data-en="Banana-leaf green, white dots">เขียวใบตอง จุดขาว</b><span class="meta"><span data-en="Medium · 1 hr 30 min">ลายกลาง · 1 ชม. 30 นาที</span></span><span class="cost"><span data-en="from 650 baht">เริ่ม 650 บาท</span></span>
+            <a class="ask" data-art="2" data-set-th="เขียวใบตอง จุดขาว" data-set-en="Banana-leaf green, white dots" data-occ-th="สงกรานต์" data-occ-en="Songkran" href="#book" data-en="Book this set">จองลายนี้</a></figcaption>
+          </figure>
+          </div>
+        </div>
+        <div role="tabpanel" id="p-office" aria-labelledby="t-office" class="panel" hidden>
+          <p class="panel-lead" data-en="Short and clean. Easy to type, neat in meetings.">สั้น เรียบ พิมพ์คีย์บอร์ดสะดวก ดูเรียบร้อยในห้องประชุม</p>
+          <div class="sets">
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="นู้ดชานม"><defs><linearGradient id="office0-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="office0-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="office0-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="office0-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="office0-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="office0-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#C99A8E"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#office0-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#C99A8E"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#office0-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#C99A8E"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#office0-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#C99A8E"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#office0-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#C99A8E"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#office0-g)"/></svg></div>
+            <figcaption><b data-en="Milk-tea nude">นู้ดชานม</b><span class="meta"><span data-en="Plain · 1 hr">สีพื้น · 1 ชม.</span></span><span class="cost"><span data-en="from 350 baht">เริ่ม 350 บาท</span></span>
+            <a class="ask" data-art="0" data-set-th="นู้ดชานม" data-set-en="Milk-tea nude" data-occ-th="ไปทำงาน" data-occ-en="Office" href="#book" data-en="Book this set">จองลายนี้</a></figcaption>
+          </figure>
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="เฟรนช์ปลายแดง"><defs><linearGradient id="office1-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="office1-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="office1-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="office1-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="office1-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="office1-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#E9D5CC"/><path clip-path="url(#office1-c0)" d="M15 42 Q27.0 56 39 42 V20 H15 Z" fill="#7A1F2B"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#office1-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#E9D5CC"/><path clip-path="url(#office1-c1)" d="M45 26 Q57.0 40 69 26 V4 H45 Z" fill="#7A1F2B"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#office1-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#E9D5CC"/><path clip-path="url(#office1-c2)" d="M75 20 Q87.0 34 99 20 V-2 H75 Z" fill="#7A1F2B"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#office1-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#E9D5CC"/><path clip-path="url(#office1-c3)" d="M105 26 Q117.0 40 129 26 V4 H105 Z" fill="#7A1F2B"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#office1-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#E9D5CC"/><path clip-path="url(#office1-c4)" d="M135 46 Q147.0 60 159 46 V24 H135 Z" fill="#7A1F2B"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#office1-g)"/></svg></div>
+            <figcaption><b data-en="Red-tip French">เฟรนช์ปลายแดง</b><span class="meta"><span data-en="Simple · 1 hr 15 min">ลายเรียบ · 1 ชม. 15 นาที</span></span><span class="cost"><span data-en="from 500 baht">เริ่ม 500 บาท</span></span>
+            <a class="ask" data-art="1" data-set-th="เฟรนช์ปลายแดง" data-set-en="Red-tip French" data-occ-th="ไปทำงาน" data-occ-en="Office" href="#book" data-en="Book this set">จองลายนี้</a></figcaption>
+          </figure>
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="พลัมไวน์"><defs><linearGradient id="office2-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="office2-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="office2-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="office2-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="office2-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="office2-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#5B2338"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#office2-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#5B2338"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#office2-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#5B2338"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#office2-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#5B2338"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#office2-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#5B2338"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#office2-g)"/></svg></div>
+            <figcaption><b data-en="Plum wine">พลัมไวน์</b><span class="meta"><span data-en="Plain · 1 hr">สีพื้น · 1 ชม.</span></span><span class="cost"><span data-en="from 350 baht">เริ่ม 350 บาท</span></span>
+            <a class="ask" data-art="0" data-set-th="พลัมไวน์" data-set-en="Plum wine" data-occ-th="ไปทำงาน" data-occ-en="Office" href="#book" data-en="Book this set">จองลายนี้</a></figcaption>
+          </figure>
+          </div>
+        </div>
+        <div role="tabpanel" id="p-party" aria-labelledby="t-party" class="panel" hidden>
+          <p class="panel-lead" data-en="Chrome, glitter and dark shades that shine under the lights.">โครม กากเพชร สีเข้ม เด่นใต้ไฟ</p>
+          <div class="sets">
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="โครมเงิน"><defs><linearGradient id="party0-ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F1FA"/><stop offset=".5" stop-color="#C9C3D6"/><stop offset="1" stop-color="#8E86A3"/></linearGradient><linearGradient id="party0-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="party0-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="party0-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="party0-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="party0-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="party0-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#party0-ch)"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#party0-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#party0-ch)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#party0-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#party0-ch)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#party0-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#party0-ch)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#party0-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#party0-ch)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#party0-g)"/></svg></div>
+            <figcaption><b data-en="Silver chrome">โครมเงิน</b><span class="meta"><span data-en="Medium · 1 hr 30 min">ลายกลาง · 1 ชม. 30 นาที</span></span><span class="cost"><span data-en="from 650 baht">เริ่ม 650 บาท</span></span>
+            <a class="ask" data-art="2" data-set-th="โครมเงิน" data-set-en="Silver chrome" data-occ-th="ปาร์ตี้ปีใหม่" data-occ-en="New Year party" href="#book" data-en="Book this set">จองลายนี้</a></figcaption>
+          </figure>
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="ดำ อะไหล่ทอง"><defs><linearGradient id="party1-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="party1-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="party1-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="party1-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="party1-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="party1-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#2E2A3B"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#party1-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#2E2A3B"/><circle clip-path="url(#party1-c1)" cx="57.0" cy="36" r="2.4" fill="#E7C97A"/><circle clip-path="url(#party1-c1)" cx="57.0" cy="50" r="2.4" fill="#E7C97A"/><circle clip-path="url(#party1-c1)" cx="57.0" cy="64" r="2.4" fill="#E7C97A"/><circle clip-path="url(#party1-c1)" cx="57.0" cy="78" r="2.4" fill="#E7C97A"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#party1-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#2E2A3B"/><path clip-path="url(#party1-c2)" d="M87.0 34 l4 8 -4 8 -4 -8 Z" fill="#E7C97A"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#party1-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#2E2A3B"/><circle clip-path="url(#party1-c3)" cx="117.0" cy="36" r="2.4" fill="#E7C97A"/><circle clip-path="url(#party1-c3)" cx="117.0" cy="50" r="2.4" fill="#E7C97A"/><circle clip-path="url(#party1-c3)" cx="117.0" cy="64" r="2.4" fill="#E7C97A"/><circle clip-path="url(#party1-c3)" cx="117.0" cy="78" r="2.4" fill="#E7C97A"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#party1-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#2E2A3B"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#party1-g)"/></svg></div>
+            <figcaption><b data-en="Black with gold charms">ดำ อะไหล่ทอง</b><span class="meta"><span data-en="Medium · 1 hr 30 min">ลายกลาง · 1 ชม. 30 นาที</span></span><span class="cost"><span data-en="from 650 baht">เริ่ม 650 บาท</span></span>
+            <a class="ask" data-art="2" data-set-th="ดำ อะไหล่ทอง" data-set-en="Black with gold charms" data-occ-th="ปาร์ตี้ปีใหม่" data-occ-en="New Year party" href="#book" data-en="Book this set">จองลายนี้</a></figcaption>
+          </figure>
+          <figure class="set">
+            <div class="art"><svg viewBox="0 0 170 110" role="img" aria-label="แดงเชอร์รี่ เส้นทอง"><defs><linearGradient id="party2-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="party2-c0"><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z"/></clipPath><clipPath id="party2-c1"><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z"/></clipPath><clipPath id="party2-c2"><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z"/></clipPath><clipPath id="party2-c3"><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z"/></clipPath><clipPath id="party2-c4"><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z"/></clipPath></defs><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="#7A1F2B"/><path d="M17 100 V57.1 C17 34.9 23.4 26 27.0 26 C30.6 26 37 34.9 37 57.1 V100 Q27.0 107 17 100 Z" fill="url(#party2-g)"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="#9E2A3A"/><path clip-path="url(#party2-c1)" d="M47 40 C57 32 61 60 67 50 M51 72 C59 62 65 80 67 68" fill="none" stroke="#E7C97A" stroke-width="1.6"/><path d="M47 100 V47.8 C47 20.8 53.4 10 57.0 10 C60.6 10 67 20.8 67 47.8 V100 Q57.0 107 47 100 Z" fill="url(#party2-g)"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="#7A1F2B"/><path clip-path="url(#party2-c2)" d="M80 76 H94" stroke="#E7C97A" stroke-width="2.2"/><path d="M77 100 V44.3 C77 15.5 83.4 4 87.0 4 C90.6 4 97 15.5 97 44.3 V100 Q87.0 107 77 100 Z" fill="url(#party2-g)"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="#9E2A3A"/><path clip-path="url(#party2-c3)" d="M107 40 C117 32 121 60 127 50 M111 72 C119 62 125 80 127 68" fill="none" stroke="#E7C97A" stroke-width="1.6"/><path d="M107 100 V47.8 C107 20.8 113.4 10 117.0 10 C120.6 10 127 20.8 127 47.8 V100 Q117.0 107 107 100 Z" fill="url(#party2-g)"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="#7A1F2B"/><path d="M137 100 V59.4 C137 38.4 143.4 30 147.0 30 C150.6 30 157 38.4 157 59.4 V100 Q147.0 107 137 100 Z" fill="url(#party2-g)"/></svg></div>
+            <figcaption><b data-en="Cherry red, gold lines">แดงเชอร์รี่ เส้นทอง</b><span class="meta"><span data-en="Medium · 1 hr 30 min">ลายกลาง · 1 ชม. 30 นาที</span></span><span class="cost"><span data-en="from 650 baht">เริ่ม 650 บาท</span></span>
+            <a class="ask" data-art="2" data-set-th="แดงเชอร์รี่ เส้นทอง" data-set-en="Cherry red, gold lines" data-occ-th="ปาร์ตี้ปีใหม่" data-occ-en="New Year party" href="#book" data-en="Book this set">จองลายนี้</a></figcaption>
+          </figure>
+          </div>
+        </div>
+        <p class="fine" data-en="Drawn examples for this demo. A real shop shows photos of its own sets.">ภาพวาดตัวอย่างสำหรับเดโม ร้านจริงใช้รูปผลงานของร้าน</p>
+      </div>
+    </section>
+
+
+    <!-- 3. PHOTO BAND -->
+    <section class="band" aria-label="ผลงานในร้าน" data-en-label="Work from the studio">
+      <figure><img src="img/red.jpg" alt="มือทาเล็บสีแดงเข้ม ชูสองนิ้วหน้าผนังสีครีม" data-en-alt="Dark red nails making a peace sign against a cream wall" loading="lazy" width="960" height="1200"></figure>
+      <figure><img src="img/tips.jpg" alt="เล็บยาวปลายขาวแบบเฟรนช์ หน้าใบเฟิร์นสีเขียว" data-en-alt="Long white-tip nails over green ferns" loading="lazy" width="960" height="1200"></figure>
+      <figure><img src="img/purple.jpg" alt="เล็บสีพลัมเข้ม สวมแหวนและสร้อยข้อมือลูกปัด" data-en-alt="Plum nails with a ring and a beaded bracelet" loading="lazy" width="960" height="1200"></figure>
+    </section>
+
+
+    <!-- 4. PRICES: drawn by booking.js from the same service list the booking uses -->
+    <section id="prices" class="prices" aria-labelledby="h-prices">
+      <div class="wrap price-grid">
+        <div>
+          <h2 id="h-prices" data-en="Prices">ราคา</h2>
+          <p class="from" data-en="<strong>All prices are starting prices.</strong> The real price depends on length, design and the state of your nails. Your tech tells you before starting, every time. Design adds +150 / 300 / 500. Extension sets need a 300 baht deposit."><strong>ทุกราคาเป็นราคาเริ่มต้น</strong> ราคาจริงขึ้นกับความยาว ลาย และสภาพเล็บ ช่างแจ้งก่อนเริ่มทำทุกครั้ง ลายเพิ่ม +150 / 300 / 500 งานต่อเล็บมัดจำ 300 บาท</p>
+        </div>
+        <div class="board-grid" id="menu-grid">
+          <div><div class="item"><span class="name">ทาสีเจลมือ<span class="dur">1 ชม.</span></span><span class="price"><small>เริ่ม </small>350</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5-8. BOOKING, SHOP SIDE, TECH SCHEDULE, RULES (booking.js) -->
+    <div class="wrap booking">
     <!-- BOOKING (demo mode: nothing is sent) -->
     <section id="book" class="book" aria-labelledby="book-h">
       <h2 id="book-h" data-en="Book a time">จองคิว</h2>
@@ -507,8 +562,9 @@
           <div class="opts" id="b-svc" role="radiogroup" aria-label="บริการ" data-en-label="Service"></div>
         </div>
         <div class="bstep">
-          <h3><span class="no">2</span><span data-en="Design and old nails">ลาย และของเดิมที่ต้องถอด</span></h3>
-          <p class="f" data-en="Design">ลาย</p>
+          <h3><span class="no">2</span><span data-en="Colour, design and old nails">สี ลาย และของเดิมที่ต้องถอด</span></h3>
+          <div class="look" id="b-look" aria-live="polite"><span class="dot" aria-hidden="true"></span><p><span id="b-look-label">สีที่เลือก</span><b id="b-look-text">แดงเชอร์รี่ · อัลมอนด์ · เงา</b></p><a href="#colour" data-en="Change">เปลี่ยน</a></div>
+          <p class="f" style="margin-top:16px" data-en="Design">ลาย</p>
           <div class="chips" id="b-art" role="group" aria-label="ลาย" data-en-label="Design"></div>
           <p class="f" style="margin-top:12px" data-en="Still wearing">ตอนนี้มีอะไรอยู่บนเล็บ</p>
           <div class="chips" id="b-off" role="group" aria-label="ของเดิม" data-en-label="Still wearing"></div>
@@ -593,23 +649,22 @@
       </div>
     </section>
 
-    <!-- VISIT: map, buttons, hours -->
-    <section id="visit" class="visit" style="margin-top:56px">
-      <div class="visit-grid">
+    </div>
+
+    <!-- 6. VISIT + CARE QUESTIONS -->
+    <section id="visit" class="visit" aria-labelledby="h-visit">
+      <div class="wrap visit-grid">
         <div>
-          <h2 data-en="Find us">มาที่ร้าน</h2>
-          <p data-en="Phahonyothin Soi 7, Phaya Thai, Bangkok. About 4 minutes' walk from BTS Saphan Khwai, exit 2.">ซอยพหลโยธิน 7 พญาไท กรุงเทพฯ เดินจาก BTS สะพานควาย ทางออก 2 ประมาณ 4 นาที</p>
+          <h2 id="h-visit" data-en="Find us">มาที่ร้าน</h2>
+          <p data-en="Phahonyothin Soi 7, Phaya Thai, Bangkok. 4 minutes' walk from BTS Saphan Khwai, exit 2. Second floor, above the pharmacy.">ซอยพหลโยธิน 7 พญาไท กรุงเทพฯ เดิน 4 นาทีจาก BTS สะพานควาย ทางออก 2 ชั้น 2 เหนือร้านขายยา</p>
           <div class="map">
             <iframe title="แผนที่ร้านปลายนิ้ว เนลสตูดิโอ" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
               src="https://maps.google.com/maps?q=13.7937,100.5497&amp;z=17&amp;hl=th&amp;output=embed"></iframe>
           </div>
-        </div>
-        <div>
-          <h3 data-en="Book and contact">จองคิวและติดต่อ</h3>
           <div class="btns">
-            <a class="btn primary wide" href="#book" data-en="Book a time">จองคิว</a>
+            <a class="btn primary" href="#book" data-en="Book a time">จองคิว</a>
             <a class="btn line" href="https://line.me/R/ti/p/%40318qcicc" data-en="Ask us on LINE">ทักไลน์ถามร้าน</a>
-            <a class="btn wide" href="https://www.google.com/maps/search/?api=1&amp;query=13.7937,100.5497" data-en="Open in Google Maps">เปิดใน Google Maps</a>
+            <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=13.7937,100.5497" data-en="Open in Google Maps">เปิดใน Google Maps</a>
           </div>
           <h3 data-en="Opening hours">เวลาเปิด</h3>
           <div id="hours">
@@ -617,18 +672,38 @@
             <div class="hours-row"><span>อังคาร</span><span>ปิด</span></div>
           </div>
         </div>
+        <div class="faq">
+          <h2 data-en="Nail care questions">คำถามเรื่องดูแลเล็บ</h2>
+          <details><summary data-en="How long does gel last?">ทาเจลอยู่ได้นานแค่ไหน</summary><p data-en="Usually 3 to 4 weeks. Gloves for washing up and no peeling help it last.">ปกติ 3–4 สัปดาห์ ใส่ถุงมือล้างจานและไม่แกะ จะอยู่ได้นานขึ้น</p></details>
+          <details><summary data-en="Will removing gel damage my nails?">ถอดเจลแล้วเล็บจะบางไหม</summary><p data-en="We soak it off and never scrape the nail surface. If your nails are already thin, we suggest a break or a strengthening base.">เราแช่ให้เจลหลุดเอง ไม่ขูดหน้าเล็บ ถ้าเล็บบางอยู่แล้ว ช่างจะแนะนำให้พักเล็บหรือใช้เบสบำรุง</p></details>
+          <details><summary data-en="My gel chipped after 3 days. What now?">เจลหลุดภายใน 3 วัน ทำอย่างไร</summary><p data-en="Send a photo in LINE within 7 days and we fix it free.">ถ่ายรูปส่งในไลน์ภายใน 7 วัน ร้านแก้ให้ฟรี</p></details>
+          <details><summary data-en="Why is my price different from the list?">ทำไมราคาไม่ตรงกับในเว็บ</summary><p data-en="The list shows starting prices. Long nails, more art or nails that need repair take more time. We always tell you the price before starting.">ในเว็บเป็นราคาเริ่มต้น เล็บยาว ลายเยอะ หรือเล็บที่ต้องซ่อมใช้เวลามากขึ้น ช่างแจ้งราคาก่อนเริ่มทุกครั้ง</p></details>
+          <details><summary data-en="Can I cancel or move my booking?">ยกเลิกหรือเลื่อนคิวได้ไหม</summary><p data-en="Yes, up to 3 hours before, in LINE. For extension sets, a day before, and the deposit comes back.">ได้ แจ้งในไลน์ก่อน 3 ชั่วโมง งานต่อเล็บแจ้งก่อน 1 วัน ได้มัดจำคืน</p></details>
+        </div>
       </div>
     </section>
 
+    <div class="wrap">
     <!-- WHAT THIS VERSION INCLUDES (demo only, delete for a real client) -->
     <section id="package" class="package">
       <h2><span data-en="Nail studio site with booking, Advanced plan">เว็บร้านทำเล็บพร้อมระบบจองคิว แพ็กเกจ Advanced</span> <span class="price-tag nb">฿5,900</span></h2>
-      <p data-en="Everything in Custom, plus booking on the page: customers pick a tech and a time that is really free, see a price estimate, and the studio runs the day from LINE.">ทุกอย่างในแบบ Custom บวกการจองบนหน้าเว็บ ลูกค้าเลือกช่างและเวลาที่ว่างจริง เห็นราคาประมาณ ร้านจัดการคิวทั้งวันจากไลน์</p>
+      <p data-en="The same drawn design as Custom, plus booking on the page: customers pick a colour, a tech and a time that is really free, see a price estimate, and the studio runs the day from LINE.">หน้าตาที่ออกแบบให้ร้านเหมือนแบบ Custom บวกการจองบนหน้าเว็บ ลูกค้าเลือกสี ช่าง และเวลาที่ว่างจริง เห็นราคาประมาณ ร้านจัดการคิวทั้งวันจากไลน์</p>
+      <table class="compare">
+        <thead><tr><th scope="col"></th><th scope="col">Custom ฿3,900</th><th scope="col">Advanced ฿5,900</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-en="Look">หน้าตา</th><td data-en="Drawn for your studio">ออกแบบให้ร้านคุณโดยเฉพาะ</td><td data-en="The same, drawn for your studio">เหมือนกัน ออกแบบให้ร้านคุณ</td></tr>
+          <tr><th scope="row" data-en="Booking">การจอง</th><td data-en="LINE chat, the studio checks times by hand">แชทไลน์ ร้านเช็กเวลาเอง</td><td data-en="Only times that are really free, no double bookings">ให้เลือกเฉพาะเวลาที่ว่างจริง ไม่มีคิวชน</td></tr>
+          <tr><th scope="row" data-en="Colour picker">ตัวเลือกสี</th><td data-en="Sends the colour on LINE">ส่งสีทางไลน์</td><td data-en="The colour goes into the booking and the shop's card">สีแนบไปกับคิวและการ์ดของร้าน</td></tr>
+          <tr><th scope="row" data-en="Lookbook">ลายตามโอกาส</th><td data-en="Tap to ask in LINE">แตะแล้วถามในไลน์</td><td data-en="Tap to book, design level filled in">แตะแล้วจอง ใส่ระดับลายให้</td></tr>
+          <tr><th scope="row" data-en="Shop side">ฝั่งร้าน</th><td data-en="Chat only">แชทอย่างเดียว</td><td data-en="LINE cards with buttons, each tech's day, Google Sheets">การ์ดไลน์มีปุ่ม ตารางช่าง Google Sheets</td></tr>
+        </tbody>
+      </table>
       <div class="package-grid">
         <div>
           <h3 data-en="What you get">ได้อะไรบ้าง</h3>
           <ul>
-            <li data-en="Booking page: service, design level, removal, tech or anyone, day, free start times, price estimate">หน้าจอง: บริการ ระดับลาย ถอดของเดิม ช่างหรือใครก็ได้ วัน เวลาเริ่มที่ว่าง ราคาประมาณ</li>
+            <li data-en="Everything in Custom: drawn design, colour picker, lookbook by occasion, care FAQ, copy written for you">ทุกอย่างในแบบ Custom: หน้าตาที่ออกแบบให้ร้าน ตัวเลือกสี ลายตามโอกาส คำถามเรื่องดูแลเล็บ ข้อความที่เราเขียนให้</li>
+            <li data-en="Booking page: colour or set, service, design level, removal, tech or anyone, day, free start times, price estimate">หน้าจอง: สีหรือลายที่เลือก บริการ ระดับลาย ถอดของเดิม ช่างหรือใครก็ได้ วัน เวลาเริ่มที่ว่าง ราคาประมาณ</li>
             <li data-en="Rules you set once: hours, breaks, days off, skills, tool-cleaning time, pedicure chairs, how far ahead">กติกาตั้งครั้งเดียว: เวลาเปิด พัก วันหยุด ความถนัด เวลาล้างอุปกรณ์ เก้าอี้ทำเล็บเท้า จองล่วงหน้าได้กี่วัน</li>
             <li data-en="LINE cards with buttons: confirm, decline, deposit, arrived, done">การ์ดไลน์มีปุ่ม: ยืนยัน ปฏิเสธ มัดจำ มาแล้ว เสร็จ</li>
             <li data-en="Each tech's day on one screen, bookings in Google Sheets">ตารางวันของช่างทุกคนในหน้าเดียว คิวลง Google Sheets</li>
@@ -649,26 +724,32 @@
       <p class="small" data-en="This demo runs only in your browser: nothing is sent, and a refresh clears it. The real version saves to the shop's own Google Sheet and LINE OA, set up in the client's own accounts.">ตัวอย่างนี้ทำงานในเบราว์เซอร์อย่างเดียว ไม่ได้ส่งไปที่ไหน รีเฟรชแล้วหายหมด งานจริงบันทึกลง Google Sheet และ LINE OA ของร้านเอง ตั้งค่าในบัญชีของลูกค้า</p>
     </section>
 
+    </div>
+
   </main>
 
   <footer>
     <svg aria-hidden="true"><use href="#mark"/></svg>
     <div data-en="Plai Niw nail studio · Phahonyothin Soi 7, Phaya Thai, Bangkok">ปลายนิ้ว เนลสตูดิโอ ซอยพหลโยธิน 7 พญาไท กรุงเทพฯ</div>
-    <div class="credits"><span data-en="Demo website. The shop, names, bookings, prices and rules are made up. The LINE link is a test account and the map shows the Saphan Khwai area, not a real shop. Photo: not from a Bangkok shop, CC0 (public domain) from the WordPress Photo Directory, resized and lightly toned.">เว็บตัวอย่าง ร้าน ชื่อ คิว ราคา และกติกาแต่งขึ้น ลิงก์ LINE เป็นบัญชีทดสอบ แผนที่ชี้ย่านสะพานควาย ไม่ใช่ร้านจริง รูปไม่ได้ถ่ายที่ร้านในกรุงเทพฯ CC0 (สาธารณสมบัติ) จาก WordPress Photo Directory ปรับขนาดและโทนสีเล็กน้อย</span>
+    <div class="credits"><span data-en="Demo website. The shop, names, bookings, prices and rules are made up. The LINE link is a test account and the map shows the Saphan Khwai area, not a real shop. Photos are not from a Bangkok shop: all CC0 (public domain) from the WordPress Photo Directory, resized only. The hand and nail sets are drawn for this demo.">เว็บตัวอย่าง ร้าน ชื่อ คิว ราคา และกติกาแต่งขึ้น ลิงก์ LINE เป็นบัญชีทดสอบ แผนที่ชี้ย่านสะพานควาย ไม่ใช่ร้านจริง รูปไม่ได้ถ่ายที่ร้านในกรุงเทพฯ ทุกรูป CC0 (สาธารณสมบัติ) จาก WordPress Photo Directory ปรับขนาดเท่านั้น มือและลายเล็บเป็นภาพวาดสำหรับเดโม</span>
       <ul class="credit-list">
-        <li><span data-en="Pedicure corner (top, and the link preview)">มุมทำเล็บเท้า (บนสุด และรูปตอนแชร์ลิงก์)</span>: <a href="https://wordpress.org/photos/photo/27868db7d1/">Alina Kakshapati</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+        <li><span data-en="Red nails">เล็บสีแดง</span>: <a href="https://wordpress.org/photos/photo/85968d22cb/">Alina Kakshapati</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+        <li><span data-en="White tips">เล็บปลายขาว</span>: <a href="https://wordpress.org/photos/photo/7606a14304/">Manjil Aryal</a>, CC0</li>
+        <li><span data-en="Plum nails">เล็บสีพลัม</span>: <a href="https://wordpress.org/photos/photo/866a2272ab/">Susmita Kamal</a>, CC0</li>
+        <li><span data-en="Link preview: pedicure corner">รูปตอนแชร์ลิงก์ มุมทำเล็บเท้า</span>: <a href="https://wordpress.org/photos/photo/27868db7d1/">Alina Kakshapati</a>, CC0</li>
       </ul>
     </div>
   </footer>
 
   <nav class="dock" aria-label="ปุ่มลัด" data-en-label="Quick buttons">
-    <a href="#menu" data-en="Services">บริการ</a>
+    <a href="#lookbook" data-en="Lookbook">ดูลาย</a>
     <a href="#line" data-en="Shop side">ฝั่งร้าน</a>
     <a class="go" href="#book" data-en="Book">จองคิว</a>
   </nav>
 
   <script src="hours.js"></script>
   <script src="lang.js"></script>
+  <script src="picker.js"></script>
   <script src="booking.js"></script>
 </body>
 </html>
