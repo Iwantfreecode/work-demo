@@ -1,14 +1,14 @@
-# Photo sources (cafe-starter)
+# Photo sources (cafe-starter, also used by cafe-a, cafe-b, cafe-c, cafe-brand, cafe-advanced)
 
-All photos are colour-adjusted and cropped. Each one is matched to its source page.
+All photos are CC0 (public domain): free to use, also commercially, no credit required. Colour-adjusted and cropped.
 
 | File | Shows | Author | Source page | Licence |
 |---|---|---|---|---|
-| hero.jpg, share.jpg | Barista at the espresso machine | Shixart1985 | https://commons.wikimedia.org/wiki/File:Coffee_preparation_in_a_modern_cafe_with_steaming_equipment_and_skilled_barista_at_work_during_the_morning_rush_hour.jpg | CC BY 2.0 |
-| oliang.jpg | Oliang in a plastic cup | Chainwit. | https://commons.wikimedia.org/wiki/File:Oliang_โอเลี้ยง_oleang_olieng_Thai_iced_coffee_at_Ayutthaya.jpg | CC BY-SA 4.0 |
-| iced-jar.jpg | Iced coffee in a jar | goblinbox (queen_of_ad_hoc_bento) | https://www.flickr.com/photos/25977089@N00/34373820544 | CC BY 2.0 |
-| iced-latte.jpg | Iced latte in a mug | Vyacheslav Argenberg | https://commons.wikimedia.org/wiki/File:Chiang_Mai,_Thailand,_Ice_coffee.jpg | CC BY 4.0 |
+| hero.jpg, share.jpg | Espresso machine at the counter | Nilo Velez | https://wordpress.org/photos/photo/97767858db/ | CC0 |
+| oliang.jpg | Iced black coffee in a glass | Rita Robles Loaiza | https://wordpress.org/photos/photo/64169ecf35/ | CC0 |
+| iced-jar.jpg | Iced coffee, top view | Roberto Vázquez | https://wordpress.org/photos/photo/4336618f4e/ | CC0 |
+| iced-latte.jpg | Layered iced latte | Manjil Aryal | https://wordpress.org/photos/photo/69769aac4f/ | CC0 |
 | latte.jpg | Hot latte with latte art | Kim Sanso | https://commons.wikimedia.org/wiki/File:Latte_art_4.jpg | CC0 |
-| barista.jpg | Tamping coffee | Shixart1985 | https://commons.wikimedia.org/wiki/File:Barista_prepares_espresso_at_coffee_shop.jpg | CC BY 2.0 |
+| barista.jpg | Espresso machine and grinder | Jayson Gumanid | https://wordpress.org/photos/photo/89167cba34/ | CC0 |
 
-Replaced 4 Dec 2026: the old hero/share and jar photos had no known source page, so they were swapped for the two above.
+Replaced 16 Dec 2026: the earlier CC BY / CC BY-SA photos (and two older photos with no known source in cafe-a/b/c/brand/advanced) were swapped for CC0 ones.
