@@ -318,7 +318,7 @@
           <button type="button" data-lang="th" aria-pressed="true" lang="th">TH</button>
           <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
         </div>
-        <a class="line" href="https://line.me/R/ti/p/%40318qcicc" data-en="Order on LINE">สั่งทางไลน์</a>
+        <a class="line" href="../line-demo/" data-en="Order on LINE">สั่งทางไลน์</a>
       </div>
     </div>
   </div>
@@ -421,7 +421,7 @@
           <input id="f-name" type="text" autocomplete="name">
         </div>
         <div class="preview"><span data-en="Your message:">ข้อความของคุณ:</span><pre id="f-pre"></pre></div>
-        <a class="btn line" id="f-send" href="https://line.me/R/ti/p/%40318qcicc" data-en="Open LINE with this message">เปิดไลน์พร้อมข้อความนี้</a>
+        <a class="btn line" id="f-send" href="../line-demo/" data-en="Open LINE with this message">เปิดไลน์พร้อมข้อความนี้</a>
         <p class="demo-note" data-en="Demo: this opens a test LINE account. In a real job it opens the shop's own.">ตัวอย่าง: ปุ่มนี้เปิดบัญชีไลน์ทดสอบ งานจริงจะเปิดไลน์ของร้าน</p>
       </form>
     </section>
@@ -467,7 +467,7 @@
         <div>
           <h3 data-en="Order and contact">สั่งและติดต่อ</h3>
           <div class="btns">
-            <a class="btn line" href="https://line.me/R/ti/p/%40318qcicc" data-en="Add on LINE and ask us">แอดไลน์ ถามร้าน</a>
+            <a class="btn line" href="../line-demo/" data-en="Add on LINE and ask us">แอดไลน์ ถามร้าน</a>
             <a class="btn" href="https://lineman.line.me/" data-en="Book a LINE MAN rider">เรียก LINE MAN</a>
             <a class="btn" href="https://food.grab.com/th/th/" data-en="Book a Grab rider">เรียก Grab</a>
           </div>
@@ -538,7 +538,7 @@
   <footer>
     <svg aria-hidden="true"><use href="#mark"/></svg>
     <div data-en="Krua Mali · Bang Sue, Bangkok">ครัวมะลิ บางซื่อ กรุงเทพฯ</div>
-    <div class="credits" data-en="Demo website. The shop, name, story, reviews and offer are made up. The LINE link is a test account. Photos (all CC0, public domain, from the WordPress Photo Directory, resized and lightly toned): lunch box by Raju Alam; chicken rice by KafleG; stir-fried chicken and egg rice by Faisal Ahammad; fried rice by RL WEB WORK; compartment box by Michelle Frechette. Source: wordpress.org/photos">เว็บตัวอย่าง ร้าน ชื่อ เรื่องราว รีวิว และโปรโมชันแต่งขึ้น ลิงก์ LINE เป็นบัญชีทดสอบ
+    <div class="credits" data-en="Demo website. The shop, name, story, reviews and offer are made up. LINE buttons are samples. Photos (all CC0, public domain, from the WordPress Photo Directory, resized and lightly toned): lunch box by Raju Alam; chicken rice by KafleG; stir-fried chicken and egg rice by Faisal Ahammad; fried rice by RL WEB WORK; compartment box by Michelle Frechette. Source: wordpress.org/photos">เว็บตัวอย่าง ร้าน ชื่อ เรื่องราว รีวิว และโปรโมชันแต่งขึ้น ปุ่ม LINE เป็นตัวอย่าง
       รูป (ทุกรูป CC0 สาธารณสมบัติ จาก WordPress Photo Directory ปรับขนาดและโทนสีเล็กน้อย): ข้าวกล่องบนสุด โดย Raju Alam; ข้าวมันไก่ โดย KafleG; ไก่ผัดและข้าวไข่ดาว โดย Faisal Ahammad; ข้าวผัดกุ้ง โดย RL WEB WORK; ข้าวกล่องแบ่งช่อง โดย Michelle Frechette
       แหล่งที่มา: wordpress.org/photos</div>
   </footer>
@@ -547,7 +547,7 @@
   <nav class="dock" aria-label="ปุ่มลัด" data-en-label="Quick buttons">
     <a href="#menu" data-en="Menu">เมนู</a>
     <a href="#order" data-en="Order">สั่งของ</a>
-    <a class="line" href="https://line.me/R/ti/p/%40318qcicc" data-en="LINE">ไลน์</a>
+    <a class="line" href="../line-demo/" data-en="LINE">ไลน์</a>
   </nav>
 
   <script src="hours.js"></script>
@@ -584,7 +584,7 @@
     /* ---------- LINE message builder (no system behind it) ----------
        Items come from the menu above (so they follow menu.csv and the language). Nothing is sent
        from this page: the green button opens LINE with the text already typed in. */
-    const LINE_ID = "%40318qcicc";                 // test OA. A real job uses the shop's own id
+    const LINE_ID = "%40your-shop-id";                 // demo: LINE buttons open ../line-demo/. A real job links https://line.me/R/oaMessage/<the shop's id>/?
     const CUTOFF = 15;                             // order before 15:00 for the next working day
     const $ = (id) => document.getElementById(id);
     const T = (th, en) => (lang === "en" ? en : th);
@@ -627,7 +627,7 @@
       $("f-pre").textContent = text;
       const ok = item && f.value && f.value >= f.min && !closed;
       const a = $("f-send");
-      a.href = `https://line.me/R/oaMessage/${LINE_ID}/?${encodeURIComponent(text)}`;
+      a.href = `../line-demo/?text=${encodeURIComponent(text)}`;
       a.setAttribute("aria-disabled", ok ? "false" : "true");
     }
     $("f-date").addEventListener("input", () => { $("f-date").dataset.auto = "0"; });

@@ -1,6 +1,6 @@
 /* Ruen Sabai, Custom plan: the "where does it ache?" picker and the "free times today" strip.
    Nothing is sent from this page. Buttons open LINE with a message already typed (English + Thai). */
-const LINE = "https://line.me/R/oaMessage/%40318qcicc/?";   // test OA. A real job uses the shop's own id
+const LINE = "../line-demo/?text=";   // demo page. A real job uses https://line.me/R/oaMessage/<the shop's id>/?
 const t = (en, th) => I18N.t(en, th);
 const $ = (s) => document.querySelector(s);
 

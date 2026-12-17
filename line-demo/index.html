@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ปุ่ม LINE ตัวอย่าง · Sample LINE button</title>
+<style>
+  :root { --ink:#1c1c1c; --muted:#5a5650; --bg:#f3efe8; --card:#fff; --line:#06c755; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif; background:var(--bg); color:var(--ink);
+         min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; line-height:1.55; }
+  .card { background:var(--card); border-radius:22px; box-shadow:0 10px 30px rgba(60,45,20,.10); max-width:440px; width:100%; padding:28px 24px; }
+  .badge { display:inline-flex; align-items:center; gap:8px; background:var(--line); color:#fff; font-weight:700; border-radius:999px; padding:6px 14px; font-size:15px; }
+  h1 { font-size:24px; margin:16px 0 6px; }
+  p { color:var(--muted); font-size:16px; }
+  .en { font-size:14px; margin-top:4px; }
+  .msg { margin-top:18px; background:#eef7f1; border-radius:16px; padding:14px 16px; white-space:pre-wrap; font-size:15px; color:var(--ink); }
+  .msg b { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; font-weight:600; }
+  button { margin-top:22px; width:100%; min-height:48px; border:0; border-radius:14px; background:var(--ink); color:#fff; font:inherit; font-size:16px; font-weight:700; cursor:pointer; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <span class="badge">LINE · ตัวอย่าง</span>
+    <h1>นี่คือเว็บตัวอย่าง</h1>
+    <p>ในเว็บจริง ปุ่มนี้จะเปิดแชท LINE ของร้านคุณ ลูกค้ากดแล้วคุยกับร้านได้ทันที</p>
+    <p class="en">This is a sample site. On a real site this button opens your shop's own LINE chat.</p>
+    <div class="msg" id="msg" hidden><b>ข้อความที่ลูกค้าจะส่งให้ร้าน · Message the customer would send</b><span id="text"></span></div>
+    <button type="button" id="back">กลับไปที่เว็บ · Back to the site</button>
+  </main>
+<script>
+  const t = new URLSearchParams(location.search).get("text");
+  if (t) { document.getElementById("text").textContent = t; document.getElementById("msg").hidden = false; }
+  document.getElementById("back").addEventListener("click", () => {
+    if (history.length > 1) history.back(); else location.href = "../";
+  });
+</script>
+</body>
+</html>
