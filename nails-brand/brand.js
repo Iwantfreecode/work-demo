@@ -35,7 +35,7 @@ function setLang(next) {
    Services come from the board above (so they follow services.csv and the language).
    The total time is service + design + removal, and the set must finish by closing time,
    so the last start time moves earlier for long sets. Prices are estimates ("from"). */
-const LINE_ID = "%40318qcicc";                 // test OA. A real job uses the shop's own id
+const LINE_ID = "%40your-shop-id";                 // demo: LINE buttons open ../line-demo/. A real job links https://line.me/R/oaMessage/<the shop's id>/?
 const OPEN = 10 * 60, CLOSE = 20 * 60;         // 10:00–20:00
 const $ = (id) => document.getElementById(id);
 const T = (th, en) => (lang === "en" ? en : th);
@@ -106,7 +106,7 @@ function buildMessage() {
   $("f-pre").textContent = text;
   const ok = f.value && f.value >= f.min && !closed && $("f-time").value;
   const a = $("f-send");
-  a.href = `https://line.me/R/oaMessage/${LINE_ID}/?${encodeURIComponent(text)}`;
+  a.href = `../line-demo/?text=${encodeURIComponent(text)}`;
   a.setAttribute("aria-disabled", ok ? "false" : "true");
 }
 $("f-date").addEventListener("input", () => { $("f-date").dataset.auto = "0"; });

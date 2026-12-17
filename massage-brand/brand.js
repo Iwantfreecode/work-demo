@@ -39,7 +39,7 @@ function setLang(next) {
    Massages come from the board above (so they follow services.csv).
    The message is always written in English AND Thai, so the guest can read it
    and the front desk can too. */
-const LINE_ID = "%40318qcicc";                 // test OA. A real job uses the shop's own id
+const LINE_ID = "%40your-shop-id";                 // demo: LINE buttons open ../line-demo/. A real job links https://line.me/R/oaMessage/<the shop's id>/?
 const OPEN = 10 * 60, CLOSE = 22 * 60;          // every day 10:00–22:00; a massage must end by closing
 const $ = (id) => document.getElementById(id);
 const T = (en, th) => (lang === "th" ? th : en);
@@ -119,7 +119,7 @@ function buildMessage() {
                                `ประมาณ ${total.toLocaleString("en-US")} บาท สำหรับ ${people} คน จ่ายที่ร้าน`);
   const ok = f.value && f.value >= f.min && $("f-time").value && times.length;
   const a = $("f-send");
-  a.href = `https://line.me/R/oaMessage/${LINE_ID}/?${encodeURIComponent(text)}`;
+  a.href = `../line-demo/?text=${encodeURIComponent(text)}`;
   a.setAttribute("aria-disabled", ok ? "false" : "true");
 }
 $("f-date").addEventListener("input", () => { $("f-date").dataset.auto = "0"; });

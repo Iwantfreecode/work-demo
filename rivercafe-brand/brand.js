@@ -46,7 +46,7 @@ function renderSunset() {
 
 /* ---------- Table request message builder (no system behind it) ----------
    The message is always written in English AND Thai, so the guest can read it and the staff can too. */
-const LINE_ID = "%40318qcicc";       // test OA. A real job uses the café's own id
+const LINE_ID = "%40your-shop-id";       // demo: LINE buttons open ../line-demo/. A real job links https://line.me/R/oaMessage/<the café's id>/?
 const WA_NUMBER = "";                // a real job puts the café's number here, e.g. "66812345678"
 const OPEN = 8 * 60, CLOSE = 20 * 60, LAST = CLOSE - 60;   // a table can start up to an hour before closing
 const iso = (d) => d.toISOString().slice(0, 10);
@@ -100,7 +100,7 @@ function buildMessage() {
   const text = lines.join("\n");
   $("f-pre").textContent = text;
   const ok = f.value >= f.min && times.length > 0;
-  $("f-line").href = `https://line.me/R/oaMessage/${LINE_ID}/?${encodeURIComponent(text)}`;
+  $("f-line").href = `../line-demo/?text=${encodeURIComponent(text)}`;
   $("f-wa").href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
   ["f-line", "f-wa"].forEach((id) => $(id).setAttribute("aria-disabled", ok ? "false" : "true"));
 }

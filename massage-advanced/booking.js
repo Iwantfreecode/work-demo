@@ -193,7 +193,7 @@
     const b = e.target.closest("button"); if (!b) return;
     if (b.getAttribute("aria-disabled") === "true") {
       $("people-hint").innerHTML = "";
-      const a = document.createElement("a"); a.href = "https://line.me/R/oaMessage/%40318qcicc/?" + encodeURIComponent("Group booking / จองเป็นกลุ่ม\nPeople / จำนวน: \nDay and time / วันเวลา: ");
+      const a = document.createElement("a"); a.href = "../line-demo/?text=" + encodeURIComponent("Group booking / จองเป็นกลุ่ม\nPeople / จำนวน: \nDay and time / วันเวลา: ");
       a.textContent = T("Groups of 3 or more: send us a LINE message and we plan the mats and therapists for you.", "มา 3 คนขึ้นไป ทักไลน์ ร้านจัดเสื่อและหมอนวดให้");
       $("people-hint").append(a); return;
     }

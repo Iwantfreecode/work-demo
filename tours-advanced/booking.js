@@ -179,7 +179,7 @@
     const hint = $("who-hint"); hint.replaceChildren();
     if (seats() >= MAX_GROUP) {
       const a = document.createElement("a");
-      a.href = "https://line.me/R/oaMessage/%40318qcicc/?" + encodeURIComponent("Group of 9+ / กลุ่ม 9 คนขึ้นไป\nTrip / ทริป: \nDay / วันที่: ");
+      a.href = "../line-demo/?text=" + encodeURIComponent("Group of 9+ / กลุ่ม 9 คนขึ้นไป\nTrip / ทริป: \nDay / วันที่: ");
       a.textContent = T("8 is one full boat. 9 or more: message us and we book both boats for you.", "8 คนคือเต็มลำ 9 คนขึ้นไปทักแชท เราจัดให้ 2 ลำ");
       hint.append(a);
     }

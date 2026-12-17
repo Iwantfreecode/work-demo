@@ -53,7 +53,7 @@ const hhmm = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m
 
 /* ---------- Message builder (no system behind it) ----------
    The message is written in English AND Thai, so the guest can read it and the crew can too. */
-const LINE_ID = "%40318qcicc";       // test OA. A real job uses the shop's own id
+const LINE_ID = "%40your-shop-id";       // demo: LINE buttons open ../line-demo/. A real job links https://line.me/R/oaMessage/<the shop's id>/?
 const WA_NUMBER = "";                // a real job puts the shop's number here, e.g. "66812345678". Empty = WhatsApp asks which chat
 const iso = (d) => d.toISOString().slice(0, 10);
 
@@ -114,7 +114,7 @@ function buildMessage() {
     ? T("9 or more people: please message us, we will put you on two boats.", "9 คนขึ้นไป ทักแชทได้เลย เราจัดให้ 2 ลำ")
     : text;
   const ok = !tooMany && tour.open && (!priv || PRIVATE.open);
-  $("f-line").href = `https://line.me/R/oaMessage/${LINE_ID}/?${encodeURIComponent(ok ? text : "")}`;
+  $("f-line").href = `../line-demo/?text=${encodeURIComponent(ok ? text : "")}`;
   $("f-wa").href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(ok ? text : "")}`;
   ["f-line", "f-wa"].forEach((id) => $(id).setAttribute("aria-disabled", ok ? "false" : "true"));
 }

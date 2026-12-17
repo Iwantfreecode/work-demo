@@ -1,6 +1,6 @@
 /* Ruen Sabai, Advanced plan: the "where does it ache?" picker from the Custom page. "Book this massage" picks it in the booking form (booking.js).
    Nothing is sent from this page. Buttons open LINE with a message already typed (English + Thai). */
-const LINE = "https://line.me/R/oaMessage/%40318qcicc/?";   // test OA. A real job uses the shop's own id
+const LINE = "../line-demo/?text=";   // demo page. A real job uses https://line.me/R/oaMessage/<the shop's id>/?
 const t = (en, th) => I18N.t(en, th);
 const $ = (s) => document.querySelector(s);
 

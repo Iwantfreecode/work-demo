@@ -168,7 +168,7 @@
     const b = e.target.closest("button"); if (!b) return;
     if (b.getAttribute("aria-disabled") === "true") {
       $("people-hint").replaceChildren();
-      const a = document.createElement("a"); a.href = "https://line.me/R/oaMessage/%40318qcicc/?" + encodeURIComponent("Group table / จองโต๊ะกลุ่ม\nPeople / จำนวน: \nDay and time / วันเวลา: ");
+      const a = document.createElement("a"); a.href = "../line-demo/?text=" + encodeURIComponent("Group table / จองโต๊ะกลุ่ม\nPeople / จำนวน: \nDay and time / วันเวลา: ");
       a.textContent = T("Groups of 9 or more: message us and we set up the inside room for you.", "มา 9 คนขึ้นไป ทักไลน์ ร้านจัดห้องข้างในให้");
       $("people-hint").append(a); return;
     }

@@ -33,7 +33,7 @@ function setLang(next) {
 
 /* ---------- LINE booking message builder (no system behind it) ----------
    Services come from the board above (so they follow services.csv and the language). */
-const LINE_ID = "%40318qcicc";                 // test OA. A real job uses the shop's own id
+const LINE_ID = "%40your-shop-id";                 // demo: LINE buttons open ../line-demo/. A real job links https://line.me/R/oaMessage/<the shop's id>/?
 const LAST_START = 19;                         // last booking 19:00 (shop closes 20:00)
 const BIG_MIN = 120;                           // colour and perm (2 hours or more): book at least one day ahead
 const $ = (id) => document.getElementById(id);
@@ -95,7 +95,7 @@ function buildMessage() {
   $("f-pre").textContent = text;
   const ok = f.value && f.value >= f.min && !closed && $("f-time").value;
   const a = $("f-send");
-  a.href = `https://line.me/R/oaMessage/${LINE_ID}/?${encodeURIComponent(text)}`;
+  a.href = `../line-demo/?text=${encodeURIComponent(text)}`;
   a.setAttribute("aria-disabled", ok ? "false" : "true");
 }
 $("f-date").addEventListener("input", () => { $("f-date").dataset.auto = "0"; });

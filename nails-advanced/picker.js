@@ -6,8 +6,8 @@
 (() => {
   const T = (th, en) => I18N.t(th, en);
   const $ = (id) => document.getElementById(id);
-  const LINE_ID = "%40318qcicc";                       // test OA. A real job uses the shop's own id
-  const lineURL = (text) => `https://line.me/R/oaMessage/${LINE_ID}/?${encodeURIComponent(text)}`;
+  const LINE_ID = "%40your-shop-id";                       // demo: LINE buttons open ../line-demo/. A real job links https://line.me/R/oaMessage/<the shop's id>/?
+  const lineURL = (text) => `../line-demo/?text=${encodeURIComponent(text)}`;
   const root = document.documentElement.style;
 
   /* ---------- the drawn hand ---------- */
