@@ -34,3 +34,4 @@ Demo websites for small Thai businesses: a café and a tutor, each in 3 styles.
 
 Every folder works on its own. To start a client site, copy one folder and edit it.
 Shops, tutors, names, reviews and results are fictional. Photo credits are in each page footer.
+- `web-watch/`: web data into Google Sheets with LINE alerts: a price and stock tracker for two sample supplier pages. The page runs the real Apps Script (`Watch.gs`) with pretend Google services; setup in `web-watch/SETUP.md`
