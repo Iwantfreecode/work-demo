@@ -157,7 +157,7 @@ function drawSheet(changed) {
   $('rows').innerHTML = csvRows.slice(1).map(r => {
     const [code, shop, name, now, before, status, note] = r;
     const was = before === '' ? '' : `<s>฿${esc(before)}</s>`;
-    return `<tr class="${changed.has(code) ? 'changed' : ''}"><td>${esc(name)}<small class="narrow">${esc(shop)}${note ? ' · ' + esc(note) : ''}</small></td><td class="wide">${esc(shop)}</td><td class="num">${was}฿${esc(now)}</td><td class="${status === 'มีสินค้า' ? '' : 'gone'}">${esc(status)}</td><td class="wide">${esc(note)}</td></tr>`;
+    return `<tr class="${changed.has(code) ? 'changed' : ''}"><td>${esc(name).replace(/ (ก\.)/, '\u00a0$1')}<small class="narrow">${esc(shop)}${note ? ' · ' + esc(note) : ''}</small></td><td class="wide">${esc(shop)}</td><td class="num">${was}฿${esc(now)}</td><td class="${status === 'มีสินค้า' ? '' : 'gone'}">${esc(status)}</td><td class="wide">${esc(note)}</td></tr>`;
   }).join('');
   $('updated').textContent = 'อัปเดตล่าสุด ' + csvRows[1][7] + ' น.';
 }
@@ -171,9 +171,9 @@ function say(className, text) {
 
 function check() {
   const sentBefore = env.sent.length;
-  env.now = at(day);
-  const result = api.run_(env.now);
-  const stamp = env.services.Utilities.formatDate(env.now).replace(' ', ' เวลา ');
+  const now = at(day);
+  const result = api.run_(now);
+  const stamp = env.services.Utilities.formatDate(now).replace(' ', ' เวลา ');
   say('day', stamp);
   env.sent.slice(sentBefore).forEach(m => say('msg', m));
   if (env.sent.length === sentBefore) say('day', 'ไม่มีอะไรเปลี่ยน จึงไม่ส่งข้อความ');
