@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ดึงข้อมูลเว็บลง Google Sheets แจ้งเตือน LINE | ตัวอย่าง</title>
+<meta name="description" content="ตัวอย่างระบบติดตามราคาและสต๊อกจากเว็บร้านส่ง ลงตารางอัตโนมัติ และแจ้งเตือนเข้า LINE เมื่อมีอะไรเปลี่ยน ลองกดได้เลย">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap">
+<link rel="stylesheet" href="../cafe-starter/tokens.css">
+<style>
+  :root { --green: #1F4B3F; --mint: #DCEAE2; --red: #B3261E; --ok: #1E6B45; --ink: #1C1C1C; --muted: #4A5550; --paper: #fff; --hl: #FFF0BF; --line: #E0E7E3; --r-lg: 20px; --r-sm: 12px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Sarabun", sans-serif; background: #F3F7F4; color: var(--ink); line-height: 1.55; font-size: 17px; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 16px 24px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.2; max-width: 18em; text-wrap: balance; }
+  .lead { color: var(--muted); max-width: 36em; margin-top: 12px; }
+  h2 { font-size: 22px; line-height: 1.25; display: flex; gap: 10px; align-items: center; }
+  h2 b { width: 28px; height: 28px; border-radius: 50%; background: var(--green); color: #fff; font-size: 15px; display: inline-grid; place-items: center; flex: none; }
+  .sub { font-size: 15px; color: var(--muted); margin: 4px 0 12px; }
+  .flow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; margin-top: 40px; }
+  @media (min-width: 960px) {
+    .flow { grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "web line" "sheet line"; align-items: start; gap: 48px 40px; }
+    #web { grid-area: web; } #sheet { grid-area: sheet; } #line { grid-area: line; position: sticky; top: 16px; }
+  }
+  section { scroll-margin-top: 16px; min-width: 0; }
+
+  /* 1: the websites being watched */
+  .shops { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+  .shop { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+  .bar { font-size: 13px; color: var(--muted); background: #EBEEEC; padding: 6px 12px; display: flex; justify-content: space-between; gap: 8px; }
+  .bar a { white-space: nowrap; }
+  .shop ul { list-style: none; padding: 0 12px; }
+  .shop li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .shop li:last-child { border: 0; }
+  .shop h3 { font: inherit; }
+  .price { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .stock { font-size: 13px; color: var(--ok); min-width: 4.2em; text-align: right; }
+  .stock.out { color: var(--red); }
+
+  /* 2: the sheet */
+  .sheet { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-sm); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--mint); font-size: 13px; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  td s { color: var(--muted); font-size: 13px; display: block; }
+  td small { display: block; font-size: 13px; color: var(--muted); }
+  tr.changed td { background: var(--hl); }
+  .gone { color: var(--red); }
+  .wide { display: none; }
+  @media (min-width: 640px) { .wide { display: table-cell; } .narrow { display: none; } }
+  .tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .btn { min-height: 48px; padding: 10px 18px; border-radius: var(--r-sm); border: 1.5px solid var(--green); background: transparent; color: var(--green); font-weight: 700; font-size: 16px; }
+
+  /* 3: LINE */
+  .chat { background: #E6EEE9; border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); }
+  .chat .top { background: var(--green); color: #fff; padding: 12px 16px; font-weight: 700; }
+  .log { padding: 12px; min-height: 260px; max-height: min(560px, 70dvh); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .msg { background: #fff; border-radius: 18px; border-top-left-radius: 4px; padding: 10px 14px; font-size: 15px; white-space: pre-wrap; max-width: 94%; align-self: flex-start; animation: in .25s cubic-bezier(.16,1,.3,1); }
+  .day { align-self: center; font-size: 13px; color: var(--muted); text-align: center; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { .msg { animation: none; } }
+
+  .gets { margin-top: 48px; border-top: 1px solid var(--line); padding-top: 24px; }
+  .gets ul { list-style: none; display: grid; gap: 8px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); margin-top: 12px; }
+  .note { font-size: 13px; color: var(--muted); margin-top: 16px; }
+
+  /* the one button */
+  .go { position: sticky; bottom: 0; z-index: 5; background: rgb(255 255 255 / .96); border-top: 1px solid var(--line); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .go div { max-width: 1088px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+  #status { flex: 1 1 240px; font-size: 15px; min-height: 1.55em; }
+  #next { flex: 1 1 240px; max-width: 360px; min-height: 52px; border: 0; border-radius: var(--r-sm); background: var(--green); color: #fff; font-weight: 700; font-size: 17px; }
+  #next:active { transform: scale(.98); }
+  #next:disabled { opacity: .5; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>ราคาเปลี่ยนเมื่อไร <span style="white-space:nowrap">LINE เตือนเอง</span></h1>
+  <p class="lead">ตัวอย่างสำหรับร้านกาแฟที่ต้องคอยเช็กเว็บร้านส่ง ระบบเข้าไปอ่านเว็บให้ทุกเช้า 07:00 เก็บลง Google Sheet แล้วส่ง LINE เฉพาะวันที่มีอะไรเปลี่ยน กดปุ่มด้านล่างเพื่อข้ามไปวันถัดไป</p>
+
+  <div class="flow">
+    <section id="web" aria-labelledby="h-web">
+      <h2 id="h-web"><b>1</b>เว็บร้านส่งที่ติดตาม</h2>
+      <p class="sub">ร้านสมมติ 2 เว็บ (แพ็กเกจใหญ่สุดรับได้ 3 เว็บ)</p>
+      <div class="shops" id="shops"></div>
+    </section>
+
+    <section id="sheet" aria-labelledby="h-sheet">
+      <h2 id="h-sheet"><b>2</b>ลง Google Sheet ให้เอง</h2>
+      <p class="sub">หนึ่งแถวต่อหนึ่งสินค้า ไม่ซ้ำ แถวสีเหลืองคือรายการที่เพิ่งเปลี่ยน</p>
+      <div class="sheet"><table>
+        <thead><tr><th>สินค้า</th><th class="wide">ร้าน</th><th class="num">ราคา</th><th>สถานะ</th><th class="wide">เปลี่ยนล่าสุด</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <div class="tools"><span id="updated"></span><button class="btn" id="csv" type="button">ดาวน์โหลด CSV</button></div>
+    </section>
+
+    <section id="line" aria-labelledby="h-line">
+      <h2 id="h-line"><b>3</b>แจ้งเตือนเข้า LINE</h2>
+      <p class="sub">หน้าจอจำลอง ไม่มีการส่งข้อความจริง</p>
+      <div class="chat"><div class="top">ผู้ช่วยเช็กราคา</div><div class="log" id="log" aria-live="polite"></div></div>
+    </section>
+  </div>
+
+  <div class="gets">
+    <h2>ปรับได้ตามงานของคุณ</h2>
+    <ul>
+      <li>เลือกเว็บ คอลัมน์ และเวลาที่ให้อัปเดต</li>
+      <li>เตือนเมื่อราคาลด ราคาขึ้น สินค้าเข้า หรือมีของใหม่</li>
+      <li>สรุปรายวันหรือรายสัปดาห์ทาง LINE</li>
+      <li>ดึงครั้งเดียวเป็น Google Sheet, Excel หรือ CSV ก็ได้</li>
+      <li>รันบน Google Apps Script ไม่ต้องเปิดคอมทิ้งไว้</li>
+      <li>เว็บอ่านไม่ได้ ระบบเตือน และเก็บข้อมูลเดิมไว้</li>
+    </ul>
+    <p class="note">ดึงเฉพาะข้อมูลที่เปิดให้คนทั่วไปดูได้ และไม่ผิดเงื่อนไขของเว็บนั้น ไม่ดึงข้อมูลส่วนบุคคลหรือหน้าที่ต้องล็อกอิน ร้านและราคาในตัวอย่างเป็นข้อมูลสมมติ</p>
+  </div>
+</main>
+
+<div class="go"><div>
+  <p id="status" role="status">กำลังโหลด…</p>
+  <button id="next" type="button" disabled>ข้ามไปเช้าวันถัดไป</button>
+</div></div>
+
+<script src="sim.js"></script>
+<script>
+/* This page runs the real script (Watch.gs) with pretend Google services and two sample shop pages. */
+const $ = id => document.getElementById(id);
+const FILES = ['shop-beans.html', 'shop-supply.html'];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* What the shops change overnight, one entry per day. */
+function item(doc, sku) { return doc.querySelector(`[data-sku="${sku}"]`); }
+function price(doc, sku, v) { item(doc, sku).querySelector('.price').textContent = '฿' + v; }
+function stock(doc, sku, inStock) { const s = item(doc, sku).querySelector('.stock'); s.textContent = inStock ? 'มีสินค้า' : 'หมด'; s.className = inStock ? 'stock' : 'stock out'; }
+const DAYS = [
+  (beans, supply) => { price(beans, 'BM-03', 375); stock(supply, 'SC-11', true); },
+  (beans, supply) => { beans.querySelector('ul').insertAdjacentHTML('beforeend', '<li class="item" data-sku="BM-05"><h3>ดริปแบค เชียงราย 10 ซอง</h3><span class="price">฿190</span><span class="stock">มีสินค้า</span></li>'); price(supply, 'SC-13', 195); },
+  () => {},
+];
+
+let env, api, docs, original, day, step, csvRows;
+const at = d => new Date(Date.UTC(2027, 0, 4 + d, 0, 0));   // 07:00 in Bangkok, from Monday 4 Jan
+
+function publish() { FILES.forEach((f, i) => { env.pages[f] = docs[i].documentElement.outerHTML; }); }
+
+function drawShops() {
+  $('shops').innerHTML = FILES.map((f, i) => `<div class="shop"><div class="bar"><span>${esc(docs[i].querySelector('h1').textContent)}</span><a href="${f}" target="_blank" rel="noopener">เปิดหน้าเว็บตั้งต้น ↗</a></div><ul>${docs[i].querySelector('ul').innerHTML}</ul></div>`).join('');
+}
+
+function drawSheet(changed) {
+  csvRows = env.tabs['ราคา'];
+  $('rows').innerHTML = csvRows.slice(1).map(r => {
+    const [code, shop, name, now, before, status, note] = r;
+    const was = before === '' ? '' : `<s>฿${esc(before)}</s>`;
+    return `<tr class="${changed.has(code) ? 'changed' : ''}"><td>${esc(name)}<small class="narrow">${esc(shop)}${note ? ' · ' + esc(note) : ''}</small></td><td class="wide">${esc(shop)}</td><td class="num">${was}฿${esc(now)}</td><td class="${status === 'มีสินค้า' ? '' : 'gone'}">${esc(status)}</td><td class="wide">${esc(note)}</td></tr>`;
+  }).join('');
+  $('updated').textContent = 'อัปเดตล่าสุด ' + csvRows[1][7] + ' น.';
+}
+
+function say(className, text) {
+  const div = document.createElement('div');
+  div.className = className; div.textContent = text;
+  $('log').appendChild(div);
+  $('log').scrollTop = $('log').scrollHeight;
+}
+
+function check() {
+  const sentBefore = env.sent.length;
+  env.now = at(day);
+  const result = api.run_(env.now);
+  const stamp = env.services.Utilities.formatDate(env.now).replace(' ', ' เวลา ');
+  say('day', stamp);
+  env.sent.slice(sentBefore).forEach(m => say('msg', m));
+  if (env.sent.length === sentBefore) say('day', 'ไม่มีอะไรเปลี่ยน จึงไม่ส่งข้อความ');
+  drawShops();
+  drawSheet(new Set(result.changes.map(c => c.code)));
+  return result;
+}
+
+const LABELS = ['ข้ามไปเช้าวันถัดไป', 'ข้ามไปเช้าวันถัดไป', 'ข้ามไปเช้าวันถัดไป', 'ดูสรุปประจำสัปดาห์', 'เริ่มใหม่'];
+
+function start() {
+  env = makeServices();
+  const code = window.watchCode;
+  api = new Function(...Object.keys(env.services), code + '\nreturn { run_, weeklySummary };')(...Object.values(env.services));
+  docs = original.map(html => new DOMParser().parseFromString(html, 'text/html'));
+  day = 0; step = 0; publish(); $('log').textContent = '';
+  check();
+  $('status').textContent = 'วันแรก: เก็บ 8 รายการลง Sheet แล้ว';
+  $('next').textContent = LABELS[0];
+}
+
+$('next').addEventListener('click', () => {
+  if (step >= DAYS.length + 1) { start(); return; }
+  if (step < DAYS.length) {
+    DAYS[step](...docs); publish(); day++; step++;
+    const n = check().changes.length;
+    $('status').innerHTML = n ? `เปลี่ยน ${n} รายการ <a href="#line">ดูข้อความ LINE</a>` : 'ไม่มีอะไรเปลี่ยน วันนี้ไม่ส่ง LINE';
+  } else {
+    // The script reads the clock itself for the summary, so pretend it is the following Monday.
+    const RealDate = Date;
+    const later = at(7).getTime();
+    window.Date = class extends RealDate { constructor(...a) { super(...(a.length ? a : [later])); } };
+    try { say('day', 'วันจันทร์ 08:00'); say('msg', api.weeklySummary()); } finally { window.Date = RealDate; }
+    step++;
+    $('status').innerHTML = 'ส่งสรุปแล้ว <a href="#line">ดูข้อความ LINE</a>';
+  }
+  $('next').textContent = LABELS[step];
+});
+
+$('csv').addEventListener('click', () => {
+  const cell = v => { let s = String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const blob = new Blob(['\uFEFF' + csvRows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'prices-sample.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+const get = async f => { const r = await fetch(f); if (!r.ok) throw new Error(f); return r.text(); };
+Promise.all(['Watch.gs', ...FILES].map(get)).then(([code, ...pages]) => {
+  window.watchCode = code; original = pages;
+  start();
+  $('next').disabled = false;
+}).catch(() => { $('status').textContent = 'โหลดตัวอย่างไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง'; });
+</script>
+</body>
+</html>
