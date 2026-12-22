@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>บอร์ดออเดอร์ | กาแฟเหมือนเดิม</title>
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=Pridi:wght@600&display=swap" rel="stylesheet">
+
+  <style>
+    /* Colours match the order page. Corner sizes and shadow are copied from cafe-starter/tokens.css,
+       so this file works on its own when it is hosted on a client's repo. */
+    :root {
+      --brand: #24392D; --text: #1F1F1F; --muted: #636363; --line: #E3E0DA; --tint: #F4F2EE;
+      --new: #8A4B00; --new-soft: #FFF1D9; --danger: #A8281B;
+      --r-lg: 22px; --r-sm: 12px; --corner: round;
+      --shadow: 0 0 0 1px rgb(0 0 0 / .05), 0 3px 3px -1.5px rgb(0 0 0 / .05), 0 12px 12px -6px rgb(0 0 0 / .05);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    @supports (corner-shape: squircle) { :root { --corner: squircle; --r-lg: 32px; --r-sm: 16px; } }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    body { font-family: "Anuphan", sans-serif; color: var(--text); background: var(--tint); line-height: 1.45;
+           min-height: 100vh; min-height: 100dvh; }
+    button, input { font: inherit; color: inherit; }
+    button { touch-action: manipulation; cursor: pointer; border: 0; border-radius: var(--r-sm); corner-shape: var(--corner);
+             min-height: 48px; padding: 8px 16px; background: #fff; transition: transform 120ms var(--ease-out); }
+    button:active:not(:disabled) { transform: scale(.97); }
+    button:disabled { opacity: .55; cursor: default; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #06C755; outline-offset: 2px; }
+    .primary { background: var(--brand); color: #fff; font-weight: 600; }
+    .outline { box-shadow: inset 0 0 0 1.5px var(--line); }
+    .en { font-weight: 400; opacity: .75; }
+
+    /* ---------- Login and start screens ---------- */
+    .gate { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px; }
+    .gate .box { width: 100%; max-width: 420px; background: #fff; border-radius: var(--r-lg); corner-shape: var(--corner);
+                 box-shadow: var(--shadow); padding: 32px 24px; text-align: center; }
+    .gate h1 { font-family: "Pridi", serif; font-size: 32px; color: var(--brand); line-height: 1.2; }
+    .gate p { margin-top: 12px; color: var(--muted); }
+    .gate input { width: 100%; margin-top: 16px; padding: 12px; font-size: 28px; font-weight: 600; text-align: center;
+                  letter-spacing: .12em; text-transform: uppercase; border: 1.5px solid var(--line); border-radius: var(--r-sm); }
+    .gate button.primary { width: 100%; margin-top: 16px; min-height: 64px; font-size: 22px; }
+    .gate .error { color: var(--danger); min-height: 1.5em; }
+
+    /* ---------- Top bar ---------- */
+    header { background: var(--brand); color: #fff; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+             padding: calc(8px + env(safe-area-inset-top)) 16px 8px; }
+    header .name { font-family: "Pridi", serif; font-size: 22px; }
+    header .clock { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    header .fresh { font-size: 13px; opacity: .8; }
+    header .tools { margin-left: auto; display: flex; gap: 8px; }
+    header button { background: rgb(255 255 255 / .14); font-size: 15px; min-height: 44px; }
+    header button.warn { background: #FFD58A; color: #3A2400; font-weight: 600; }
+
+    .banner { padding: 12px 16px; font-weight: 600; text-align: center; }
+    .banner.bad { background: var(--danger); color: #fff; font-size: 22px; position: sticky; top: 0; z-index: 2; }
+    .banner.info { background: var(--new-soft); }
+    .banner button { margin-left: 12px; }
+    .demo { font-size: 13px; color: var(--muted); padding: 8px 16px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .demo button { font-size: 13px; min-height: 44px; }
+
+    /* ---------- Columns ---------- */
+    main { padding: 12px 16px calc(32px + env(safe-area-inset-bottom)); }
+    .cols { display: grid; gap: 16px; align-items: start; }
+    @media (min-width: 760px) { .cols { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+    h2 { font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: space-between;
+         padding: 8px 4px; border-bottom: 3px solid var(--brand); margin-bottom: 12px; }
+    h2 .n { font-size: 22px; font-variant-numeric: tabular-nums; }
+    .col-new h2 { border-color: var(--new); color: var(--new); }
+    .list { display: grid; gap: 12px; }
+    .empty { color: var(--muted); font-size: 15px; padding: 8px 4px; }
+
+    .later { margin-top: 32px; }
+    .later .list { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); align-items: start; }
+
+    /* ---------- One order ---------- */
+    .card { background: #fff; border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow); padding: 12px; }
+    .col-new .card { background: var(--new-soft); }
+    .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 0 4px; }
+    .num { font-family: "Pridi", serif; font-size: 32px; line-height: 1.2; }
+    .when { text-align: right; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .when small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+    .who { padding: 0 4px; color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
+    .items { list-style: none; margin: 8px 4px 0; border-top: 1px solid rgb(0 0 0 / .09); padding-top: 8px; }
+    .items li { display: flex; gap: 8px; font-size: 17px; overflow-wrap: anywhere; }
+    .items b { min-width: 2.2em; font-variant-numeric: tabular-nums; }
+    .note { margin: 8px 4px 0; font-weight: 600; border-left: 4px solid var(--new); padding-left: 8px; overflow-wrap: anywhere; }
+    .money { margin: 8px 4px 0; font-size: 15px; color: var(--muted); }
+    .acts { display: flex; gap: 8px; margin-top: 12px; }
+    .acts .primary { flex: 1; min-height: 56px; font-size: 17px; line-height: 1.25; }
+    .acts .cancel { background: transparent; color: var(--danger); font-size: 15px; margin-left: auto; }
+    .wait { flex: 1; align-self: center; font-size: 15px; color: var(--muted); padding: 0 4px; }
+
+    dialog { margin: auto; border: 0; border-radius: var(--r-lg); corner-shape: var(--corner); padding: 24px; width: min(420px, 92vw);
+             color: var(--text); box-shadow: 0 24px 40px -12px rgb(0 0 0 / .3); }
+    dialog::backdrop { background: rgb(0 0 0 / .45); }
+    dialog p { font-size: 22px; font-weight: 600; text-align: center; white-space: pre-line; }
+    dialog .acts button { flex: 1; min-height: 64px; }
+
+    @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  </style>
+</head>
+<body>
+  <!-- 1. Pairing code -->
+  <section class="gate" id="login" hidden>
+    <form class="box" id="pair-form">
+      <h1>เชื่อมแท็บเล็ต</h1>
+      <p>พิมพ์ <b>บอร์ด</b> ใน LINE ของร้าน แล้วใส่รหัสที่ได้<br><span class="en">Type "board" in the shop's LINE, then enter the code</span></p>
+      <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" placeholder="XXXX-XXXX" aria-label="Board code">
+      <button class="primary" id="pair-btn">เข้าสู่ระบบ <span class="en">Log in</span></button>
+      <p class="error" id="pair-error" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- 2. Start: a tap is needed before a browser lets a page play sound -->
+  <section class="gate" id="start" hidden>
+    <div class="box">
+      <h1>เหมือนเดิม</h1>
+      <p>บอร์ดออเดอร์ <span class="en">Order board</span></p>
+      <button class="primary" id="start-btn">เปิดบอร์ด <span class="en">Start board</span></button>
+      <p>เปิดเสียงแท็บเล็ต และตั้ง Auto-Lock เป็น Never<br><span class="en">Turn the volume up and set Auto-Lock to Never</span></p>
+    </div>
+  </section>
+
+  <!-- 3. The board -->
+  <div id="board" hidden>
+    <header>
+      <span class="name">เหมือนเดิม</span>
+      <span class="clock" id="clock"></span>
+      <span class="fresh" id="fresh"></span>
+      <div class="tools">
+        <button type="button" id="sound">🔔 ทดสอบเสียง <span class="en">Test sound</span></button>
+        <button type="button" id="logout">ออก <span class="en">Log out</span></button>
+      </div>
+    </header>
+    <div class="banner bad" id="stale" role="alert" hidden></div>
+    <div class="banner info" id="paused" hidden>ร้านปิด บอร์ดพักอยู่ <span class="en">Shop closed, board paused</span>
+      <button type="button" class="outline" id="once">โหลดตอนนี้ <span class="en">Refresh now</span></button></div>
+    <div class="banner info" id="message" role="alert" hidden></div>
+    <div class="demo" id="demo" hidden>
+      <span>โหมดตัวอย่าง ออเดอร์สมมติ / Demo mode, made-up orders</span>
+      <button type="button" class="outline" id="demo-order">+ ออเดอร์ทดลอง <span class="en">Test order</span></button>
+    </div>
+    <main>
+      <div class="cols" id="cols"></div>
+      <section class="later" id="later" hidden>
+        <h2><span>ล่วงหน้า <span class="en">Later</span></span><span class="n" id="later-n"></span></h2>
+        <div class="list" id="later-list"></div>
+      </section>
+      <p class="empty" id="more" hidden></p>
+    </main>
+  </div>
+
+  <dialog id="confirm">
+    <p id="confirm-text"></p>
+    <div class="acts">
+      <button type="button" class="outline" id="confirm-no">ไม่ใช่ <span class="en">No</span></button>
+      <button type="button" class="primary" id="confirm-yes">ใช่ <span class="en">Yes</span></button>
+    </div>
+  </dialog>
+
+  <script>
+    /* ---------- Settings ----------
+       SCRIPT_URL: the same Apps Script web app address as the order page.
+       Leave it empty and the board runs in DEMO mode with made-up orders: nothing is sent. */
+    const SCRIPT_URL = "";
+    const OPEN = 7, CLOSE = 16;        // shop hours, same numbers as Code.gs
+    const EARLY = 30, LATE = 60;       // the board also runs this many minutes before opening and after closing
+    const POLL_MS = 15000;             // ask for the list every 15 s
+    const STALE_MS = 60000;            // red banner after this long without a good answer
+
+    const DEMO = !SCRIPT_URL;
+    const TOKEN_KEY = DEMO ? "board-demo-token" : "board-token";
+    const SEEN_KEY = DEMO ? "board-demo-seen" : "board-last-id";
+
+    // Status text exactly as Code.gs writes it
+    const STATUS = { new: "ใหม่ / New", accepted: "ยืนยันแล้ว / Accepted", ready: "พร้อมรับ / Ready" };
+    const PAID = "จ่ายแล้ว / Paid";
+    const STEP = {
+      accept: ["รับออเดอร์", "Accept"],
+      ready:  ["พร้อมรับ", "Ready"],
+      picked: ["รับแล้ว", "Picked up"],
+    };
+
+    const $ = id => document.getElementById(id);
+    const pad = n => String(n).padStart(2, "0");
+
+    let token = load(TOKEN_KEY);
+    let data = null;                   // last good answer from the server
+    let drawn = "";                    // what is on screen, so an unchanged poll doesn't redraw under a finger
+    let waitingIds = new Set();        // later orders that hadn't reached their start time on the last answer
+    let running = false;               // "Start board" was tapped
+    let timer = null, lastGood = 0, sent = 0, applied = 0, session = 0;
+    const pending = new Set();         // order numbers with a tap on its way
+
+    // Safari private mode can refuse storage: the board still works, it just forgets on reload.
+    const memory = {};
+    function load(key) { try { return localStorage.getItem(key); } catch (e) { return memory[key] || null; } }
+    function save(key, value) {
+      memory[key] = value;
+      try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value); } catch (e) { /* kept in memory */ }
+    }
+
+    function bangkok() {
+      const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+        .formatToParts(new Date()).map(x => [x.type, x.value]));
+      return { text: `${p.hour}:${p.minute}`, minutes: Number(p.hour) * 60 + Number(p.minute) };
+    }
+    const isOpen = () => { const m = bangkok().minutes; return DEMO || (m >= OPEN * 60 - EARLY && m < CLOSE * 60 + LATE); };
+
+
+    /* ---------- Talking to the server ---------- */
+    async function api(body, timeoutMs) {
+      if (DEMO) return demoServer(body);
+      const stop = new AbortController();
+      const t = setTimeout(() => stop.abort(), timeoutMs || 20000);   // a hung request must not stop the polling
+      try {
+        // text/plain avoids an extra browser check that Apps Script can't answer
+        const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ type: "board", ...body }), signal: stop.signal });
+        return await res.json();
+      } finally { clearTimeout(t); }
+    }
+
+    // Sends a list or action request and shows the answer. An older answer that arrives late is ignored.
+    async function request(body, timeoutMs) {
+      const seq = ++sent, mine = session;
+      let answer;
+      try { answer = await api(body, timeoutMs); } catch (e) { return null; }
+      if (mine !== session) return null;                              // logged out while this was on its way
+      if (answer.login) { logout(answer.error); return null; }
+      if (answer.error === "off") { message("บอร์ดถูกปิดอยู่ / The board is switched off"); return answer; }
+      if (answer.orders && seq > applied) { applied = seq; apply(answer); }
+      return answer;
+    }
+
+    async function poll() {
+      clearTimeout(timer);
+      if (!running || document.hidden) return;
+      const open = isOpen();
+      $("paused").hidden = open;
+      if (open && !lastGood) lastGood = Date.now();                     // just opened: start the stale clock again
+      if (open) await request({ op: "list", token });
+      else lastGood = 0;                                              // no banner while paused on purpose
+      if (!running) return;
+      clearTimeout(timer);
+      timer = setTimeout(poll, POLL_MS);
+    }
+
+    function apply(answer) {
+      data = answer;
+      lastGood = Date.now();
+      message("");
+
+      // Chime for a new order, or a later order that has just reached its start time. One chime per answer.
+      const seen = load(SEEN_KEY);
+      const isNew = seen !== null && answer.lastId > Number(seen);
+      if (seen === null || isNew) save(SEEN_KEY, String(answer.lastId));
+      const due = answer.orders.some(o => !o.waiting && waitingIds.has(o.id));
+      waitingIds = new Set(answer.orders.filter(o => o.waiting).map(o => o.id));
+      if (isNew || due) chime();
+
+      render();
+    }
+
+
+    /* ---------- Drawing ---------- */
+    // Everything a customer typed goes in with textContent, never as HTML.
+    function el(tag, cls, text) {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    function label(th, en) {
+      const f = document.createDocumentFragment();
+      f.append(th + " ", el("span", "en", en));
+      return f;
+    }
+
+    function phoneText(p) {
+      return p.length === 10 ? `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}` : p;
+    }
+
+    function card(o) {
+      const box = el("article", "card");
+      box.dataset.id = o.id;
+
+      const top = el("div", "top");
+      const when = el("div", "when", o.at ? o.at.slice(11) : (o.pickup || "-"));
+      const otherDay = o.at && o.at.slice(0, 10) !== data.now.slice(0, 10);
+      when.append(el("small", "", otherDay ? `รับ / Pickup ${+o.at.slice(8, 10)}/${+o.at.slice(5, 7)}`
+        : /ASAP/.test(o.pickup) ? "รับเลย / ASAP" : "เวลารับ / Pickup"));
+      top.append(el("div", "num", "#" + o.id), when);
+      box.append(top, el("div", "who", `${o.name} · ${phoneText(o.phone)}`));
+
+      const list = el("ul", "items");
+      for (const line of o.items) {
+        const m = line.match(/^(.*) x(\d+)$/);
+        const li = el("li");
+        li.append(el("b", "", m ? m[2] + "×" : ""), el("span", "", m ? m[1] : line));
+        list.append(li);
+      }
+      box.append(list);
+      if (o.note) box.append(el("div", "note", o.note));
+      box.append(el("div", "money", `${o.total} บาท · ${o.payment === PAID ? "จ่ายแล้ว / Paid" : "จ่ายหน้าร้าน / Pay at shop"}`));
+
+      const acts = el("div", "acts");
+      if (o.step) {
+        const b = el("button", "primary");
+        b.type = "button";
+        b.append(label(...STEP[o.step]));
+        b.disabled = pending.has(o.id);
+        b.onclick = () => tap(o, o.step);
+        acts.append(b);
+      } else if (o.start) {
+        acts.append(el("div", "wait", `⏰ เริ่มทำ / Starts ${o.start.slice(11)}`));
+      }
+      const x = el("button", "cancel", "ยกเลิก");
+      x.type = "button";
+      x.setAttribute("aria-label", `ยกเลิก / Cancel #${o.id}`);
+      x.disabled = pending.has(o.id);
+      x.onclick = () => tap(o, "cancel");
+      acts.append(x);
+      box.append(acts);
+      return box;
+    }
+
+    function render() {
+      const signature = JSON.stringify([data.orders, data.more, data.acceptStep, data.now.slice(0, 10), [...pending]]);
+      if (signature === drawn) return;
+      drawn = signature;
+
+      const columns = [["new", "ใหม่", "New"], ["accepted", "กำลังทำ", "Accepted"], ["ready", "พร้อมรับ", "Ready"]]
+        // Without the Accept step the column is hidden, unless an old order is still sitting in it.
+        .filter(([key]) => key !== "accepted" || data.acceptStep || data.orders.some(o => o.status === STATUS.accepted));
+      const working = data.orders.filter(o => !o.waiting);
+      const later = data.orders.filter(o => o.waiting);
+
+      $("cols").replaceChildren(...columns.map(([key, th, en]) => {
+        const rows = working.filter(o => o.status === STATUS[key]);
+        const col = el("section", "col-" + key);
+        const h = el("h2"), name = el("span");
+        name.append(label(th, en));
+        h.append(name, el("span", "n", rows.length));
+        const list = el("div", "list");
+        list.append(...rows.map(card));
+        if (!rows.length) list.append(el("p", "empty", "ไม่มี / None"));
+        col.append(h, list);
+        return col;
+      }));
+
+      $("later").hidden = !later.length;
+      $("later-n").textContent = later.length;
+      $("later-list").replaceChildren(...later.map(card));
+      $("more").hidden = !data.more;
+      $("more").textContent = data.more ? `+${data.more} ออเดอร์ที่ยังไม่แสดง / more orders not shown` : "";
+    }
+
+    function message(text) {
+      $("message").textContent = text;
+      $("message").hidden = !text;
+    }
+
+
+    /* ---------- Tapping a button ---------- */
+    function ask(text) {
+      return new Promise(done => {
+        const d = $("confirm");
+        $("confirm-text").textContent = text;
+        d.returnValue = "";
+        d.onclose = () => done(d.returnValue === "yes");
+        d.showModal();
+      });
+    }
+    $("confirm-yes").onclick = () => $("confirm").close("yes");
+    $("confirm-no").onclick = () => $("confirm").close("no");
+
+    async function tap(o, action) {
+      if (pending.has(o.id)) return;
+      if (action === "cancel" && !await ask(`ยกเลิกออเดอร์ #${o.id}?\nCancel order #${o.id}?`)) return;
+      if (action === "picked" && !await ask(`#${o.id} รับของและจ่ายเงินแล้ว?\nPicked up and paid?`)) return;
+
+      pending.add(o.id);
+      render();
+      const answer = await request({ op: "action", token, action, id: o.id }, 30000);
+      pending.delete(o.id);
+      if (data) render();
+      if (!running) return;
+      if (!answer) message(`#${o.id} ส่งไม่สำเร็จ ลองอีกครั้ง / Not sent, please try again`);
+      else if (!answer.ok && answer.error !== "off") message(answer.error.replace(/\n/g, " · "));
+    }
+
+
+    /* ---------- Sound and screen ---------- */
+    let audio = null, wakeLock = null;
+
+    function unlockSound() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!audio && Ctx) audio = new Ctx();
+      if (audio && audio.state !== "running") audio.resume().catch(() => {});
+    }
+
+    // Two bell notes, twice, made in the browser (no sound file to load)
+    function chime() {
+      if (!audio || audio.state !== "running") return;
+      [0, .18, .6, .78].forEach((at, i) => {
+        const osc = audio.createOscillator(), gain = audio.createGain();
+        const start = audio.currentTime + at;
+        osc.frequency.value = i % 2 ? 1175 : 880;
+        gain.gain.setValueAtTime(.0001, start);
+        gain.gain.exponentialRampToValueAtTime(.6, start + .02);
+        gain.gain.exponentialRampToValueAtTime(.0001, start + .5);
+        osc.connect(gain).connect(audio.destination);
+        osc.start(start);
+        osc.stop(start + .55);
+      });
+    }
+
+    async function keepAwake() {
+      try { if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen"); }
+      catch (e) { wakeLock = null; }                     // low battery or old iPad: Auto-Lock "Never" covers it
+    }
+
+    // iPadOS can switch sound off again after the screen sleeps: any tap turns it back on.
+    document.addEventListener("pointerdown", () => { if (running) unlockSound(); });
+    $("sound").onclick = () => { unlockSound(); setTimeout(chime, 100); };
+
+    document.addEventListener("visibilitychange", () => {
+      if (!running) return;
+      if (document.hidden) { clearTimeout(timer); return; }
+      keepAwake();
+      poll();
+    });
+
+
+    /* ---------- Screens ---------- */
+    function show(screen) {
+      for (const id of ["login", "start", "board"]) $(id).hidden = id !== screen;
+    }
+
+    function logout(reason) {
+      running = false;
+      session++;
+      clearTimeout(timer);
+      token = null;
+      save(TOKEN_KEY, null);
+      data = null; drawn = ""; waitingIds = new Set(); pending.clear();
+      if ($("confirm").open) $("confirm").close();
+      if (wakeLock) wakeLock.release().catch(() => {});
+      $("cols").replaceChildren(); $("later-list").replaceChildren();   // no names or phone numbers left in the page
+      $("later").hidden = true;
+      $("pair-error").textContent = reason || "";
+      $("code").value = "";
+      show("login");
+    }
+
+    $("pair-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      $("pair-error").textContent = "";
+      $("pair-btn").disabled = true;
+      try {
+        const answer = await api({ op: "pair", code: $("code").value });
+        if (answer.ok) {
+          token = answer.token;
+          save(TOKEN_KEY, token);
+          show("start");
+        } else {
+          $("pair-error").textContent = answer.error === "off" ? "บอร์ดถูกปิดอยู่ / The board is switched off" : answer.error;
+        }
+      } catch (err) {
+        $("pair-error").textContent = "เน็ตมีปัญหา ลองใหม่ / Connection problem, please try again";
+      }
+      $("pair-btn").disabled = false;
+    });
+
+    $("start-btn").onclick = () => {
+      unlockSound();
+      setTimeout(chime, 100);              // lets the shop hear it and set the volume
+      keepAwake();
+      running = true;
+      lastGood = Date.now();
+      show("board");
+      $("demo").hidden = !DEMO;
+      tick();
+      poll();
+    };
+
+    $("logout").onclick = async () => {
+      if (await ask("ออกจากแท็บเล็ตนี้?\nLog out this tablet?")) logout();
+    };
+    $("once").onclick = () => request({ op: "list", token });
+
+    // Clock, "updated x s ago" and the red banner. A board that stops silently is the worst failure.
+    function tick() {
+      if (!running) return;
+      $("clock").textContent = bangkok().text;
+      const age = Date.now() - lastGood;
+      const stale = lastGood > 0 && isOpen() && age > STALE_MS;
+      $("fresh").textContent = data && lastGood ? `อัปเดต ${Math.round(age / 1000)} วิ. ที่แล้ว / Updated ${Math.round(age / 1000)}s ago` : "";
+      $("stale").hidden = !stale;
+      $("stale").textContent = stale ? "⚠ บอร์ดไม่อัปเดต เช็กเน็ต และดู LINE / Board not updating. Check Wi-Fi and watch LINE" : "";
+    }
+    setInterval(tick, 1000);
+
+
+    /* ---------- Demo mode: a tiny pretend server with made-up orders ---------- */
+    let demo = null;
+
+    function demoKey(addMin) {
+      const t = new Date(Date.now() + addMin * 60000);
+      const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Bangkok", year: "numeric", month: "2-digit",
+        day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(t).map(x => [x.type, x.value]));
+      return `${p.year}-${p.month}-${p.day} ${p.hour}:${p.minute}`;
+    }
+
+    function demoOrder(name, items, total, inMin, extra) {
+      const id = ++demo.lastId;
+      demo.orders.push({ id, name, phone: "08" + String(10000000 + id * 1234567).slice(-8), items, total,
+        pickup: "รับเลย / ASAP", note: "", status: STATUS.new, payment: "จ่ายหน้าร้าน / Pay at pickup",
+        at: demoKey(inMin), alert: "", ...extra });
+    }
+
+    function demoSetup() {
+      demo = { lastId: 11, orders: [], nextAt: Date.now() + 20000 };
+      demoOrder("คุณมายด์", ["โอเลี้ยง (Oliang) x1", "ชาไทย (Thai tea) x1"], 95, 4, { status: STATUS.ready });
+      demoOrder("Ben", ["อเมริกาโน่ (Americano) x2"], 110, 9, { status: STATUS.accepted });
+      demoOrder("คุณต้น", ["กาแฟเย็นแก้วโหล (Thai iced coffee) x3"], 165, 12, { note: "หวานน้อย 2 แก้ว" });
+      demoOrder("คุณแพร", ["ลาเต้เย็น (Iced latte) x2", "ลาเต้ร้อน (Hot latte) x1"], 190, 17,
+        { pickup: "สั่งล่วงหน้า / Later", alert: "later" });                // start alert after about 2 minutes
+      demoOrder("Ann", ["โอเลี้ยง (Oliang) x6"], 270, 90, { pickup: "สั่งล่วงหน้า / Later", alert: "later", status: STATUS.accepted });
+    }
+
+    function demoNewOrder() {
+      demoOrder("คุณฝน", ["ลาเต้เย็น (Iced latte) x1", "ชาไทย (Thai tea) x2"], 165, 15, { note: "ไม่ใส่หลอด / No straw" });
+    }
+
+    // Answers like Board.gs: list and action
+    function demoServer(body) {
+      if (body.op === "pair") return { ok: true, token: "demo" };
+      if (!demo) demoSetup();
+      if (demo.nextAt && Date.now() >= demo.nextAt) { demo.nextAt = 0; demoNewOrder(); }
+
+      if (body.op === "action") {
+        const i = demo.orders.findIndex(o => o.id === body.id);
+        const next = { accept: STATUS.accepted, ready: STATUS.ready }[body.action];
+        if (i >= 0 && next) demo.orders[i].status = next;
+        else if (i >= 0) demo.orders.splice(i, 1);                          // picked up or cancelled: leaves the board
+      }
+
+      const now = demoKey(0);
+      const orders = demo.orders.slice().sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : a.id - b.id).map(o => {
+        const start = o.alert === "later" ? demoKey(Math.round((new Date(o.at.replace(" ", "T") + ":00+07:00") - Date.now()) / 60000) - 15) : "";
+        const waiting = start !== "" && start > now;
+        const step = o.status === STATUS.new ? "accept" : waiting ? null : o.status === STATUS.accepted ? "ready" : "picked";
+        return { ...o, start, waiting, step };
+      });
+      return { ok: true, now, acceptStep: true, lastId: demo.lastId, orders, more: 0 };
+    }
+
+    $("demo-order").onclick = () => { demoNewOrder(); poll(); };
+
+    // The demo skips the pairing screen
+    if (DEMO) { token = "demo"; save(SEEN_KEY, null); }
+    show(token ? "start" : "login");
+  </script>
+</body>
+</html>

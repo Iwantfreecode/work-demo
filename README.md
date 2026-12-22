@@ -34,3 +34,4 @@ Demo websites for small Thai businesses: a café and a tutor, each in 3 styles.
 
 Every folder works on its own. To start a client site, copy one folder and edit it.
 Shops, tutors, names, reviews and results are fictional. Photo credits are in each page footer.
+- `order-system/board.html`: tablet order board (paid add-on, server side in `Board.gs`). New, Accepted, Ready and Later orders, one tap per step, chime, red banner if it stops updating, pairing code from LINE. Demo mode with made-up orders while `SCRIPT_URL` is empty
