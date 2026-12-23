@@ -72,9 +72,9 @@
     .langseg button { font: inherit; font-size: 14px; color: inherit; background: none; border: 0; min-height: 40px; min-width: 56px; padding: 0 12px;
                   border-radius: 10px; cursor: pointer; touch-action: manipulation; transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out); }
     .langseg button[aria-pressed="true"] { background: #fff; color: var(--ink); font-weight: 600; }
-    .demo a.more { color: #FFD3B8; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
-
-    @media (max-width: 759px) { .demo a.more { display: none; } }
+    .demo .picks { display: flex; flex-wrap: wrap; gap: 0 4px; }
+    .demo .picks a { color: #FFD3B8; font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-decoration: none; }
+    .demo .picks a[aria-current="page"] { color: var(--ink); background: #fff; border-radius: 12px; }
 
     /* ---------- Header ---------- */
     .top { position: sticky; top: 0; z-index: 30; background: rgb(243 236 226 / .86); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px);
@@ -276,7 +276,7 @@
     .lineside ol { padding-left: 20px; margin-top: 8px; }
     .lineside li + li { margin-top: 8px; }
     .phone { background: #8CABD9; border: 8px solid var(--ink); border-radius: 28px; padding: 12px; min-height: 360px; }
-    .phone .who { color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 8px; text-shadow: 0 1px 0 rgb(0 0 0 / .25); }
+    .phone .who { color: #17324D; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
     .phone .card { background: #fff; border-radius: 12px; overflow: hidden; margin-bottom: 8px; font-size: 15px; box-shadow: 0 1px 2px rgb(0 0 0 / .15); }
     .phone .card .hd { background: #24392D; color: #fff; padding: 12px 16px; }
     .phone .card .hd b { display: block; font-size: 17px; }
@@ -291,7 +291,7 @@
     .phone .card .ft button:disabled { opacity: .5; cursor: default; }
     .echo { background: #fff; width: fit-content; max-width: 90%; margin: 0 0 8px auto; padding: 4px 12px; border-radius: 16px; font-size: 14px; background: #d9f2c4; }
     .sysnote { font-size: 13px; color: #fff; text-align: center; margin: 8px 0; text-shadow: 0 1px 0 rgb(0 0 0 / .25); }
-    .phone .empty { color: #fff; font-size: 15px; padding: 24px 8px; text-align: center; text-shadow: 0 1px 0 rgb(0 0 0 / .25); }
+    .phone .empty { color: #17324D; font-size: 15px; padding: 24px 8px; text-align: center; }
 
     /* No GP cut */
     .nogp { margin-top: 48px; background: var(--ink); color: #fff; padding: 32px 24px; }
@@ -319,9 +319,6 @@
     .echo { border-radius: var(--r-sm); corner-shape: var(--corner); }
 
 
-    .real { margin-top: 24px; }
-    .real img { height: auto; border-radius: var(--r-md); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
-    .real figcaption { font-size: 15px; color: var(--muted); margin-top: 8px; }
 
     /* Advanced parts placed in the Custom layout */
     .order { margin-top: 32px; }
@@ -342,6 +339,12 @@
     .story-p + .story-p { margin-top: 12px; }
     .top .langseg button { min-width: 48px; }
     .dock a.primary { background: var(--oven); color: #fff; }
+
+    /* Plan links on phones: one row of four equal buttons, name over price */
+    @media (max-width: 599px) {
+      .demo .picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+      .demo .picks a { justify-content: center; text-align: center; padding: 4px 2px; line-height: 1.3; word-spacing: 100vw; }
+    }
   </style>
 </head>
 <body>
@@ -358,7 +361,7 @@
   <aside class="demo" aria-label="ตัวอย่าง">
     <div class="wrap">
       <span>ตัวอย่างแพ็กเกจ Advanced ฿5,900 · ลองสั่งจริงในหน้านี้ (โหมดตัวอย่าง ไม่ได้ส่งไปร้านจริง)</span>
-      <a class="more" href="#package">ดูว่าได้อะไรบ้าง</a>
+      <span class="picks" role="group" aria-label="เลือกแพ็กเกจ / Plans"><a href="../cafe-starter/">Starter ฿1,500</a> <a href="../cafe-brand/">Brand ฿2,500</a> <a href="../cafe-custom/">Custom ฿3,900</a> <a href="./" aria-current="page">Advanced ฿5,900</a></span>
     </div>
   </aside>
 
@@ -448,7 +451,7 @@
             <label for="name">ชื่อ</label>
             <input id="name" autocomplete="given-name" maxlength="50" required>
             <label for="phone">เบอร์โทร</label>
-            <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="08x-xxx-xxxx" required>
+            <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08x-xxx-xxxx" required>
             <label for="note">หมายเหตุ (ถ้ามี)</label>
             <textarea id="note" rows="2" maxlength="120" placeholder="เช่น หวานน้อย"></textarea>
             <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -542,10 +545,6 @@
         </ol>
         <p class="small" style="margin-top:16px">ลองสั่งด้านบน แล้วกดปุ่มในจอโทรศัพท์นี้ดู นี่คือการ์ดหน้าตาเดียวกับระบบจริง</p>
         <p class="small" style="margin-top:8px">ร้านเลือกได้ว่าจะใช้ขั้น "ยืนยัน" หรือข้าม (แบบง่าย)</p>
-        <figure class="real">
-          <img src="img/line-real.jpg" alt="ภาพจริงจาก LINE ของร้านทดสอบ: รายการออเดอร์ที่ค้างพร้อมปุ่มรับแล้ว และรายการคำสั่ง" width="797" height="584" loading="lazy">
-          <figcaption>ภาพจริงจาก LINE (บัญชีทดสอบ): รายการออเดอร์ที่ค้างและคำสั่งของร้าน</figcaption>
-        </figure>
       </div>
       <div class="phone" aria-label="จำลอง LINE ของร้าน">
         <div class="who">กาแฟเหมือนเดิม · LINE ของร้าน</div>

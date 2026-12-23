@@ -99,7 +99,7 @@
     }
     .now span { display: inline-flex; align-items: center; gap: 8px; }
     .now span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
-    .now.is-open { color: var(--line-ink); }
+    .now .is-open { color: var(--line-ink); }
     .now a { color: var(--muted); font-weight: 400; display: inline-flex; align-items: center; min-height: 44px; }
 
     /* Signboard hangs over the bottom of the photo, like a shop front */
@@ -317,6 +317,12 @@
     .estimate { margin-top: 16px; padding: 12px 16px; background: var(--wall); border-radius: var(--r-sm); corner-shape: var(--corner); }
     .estimate strong { font-size: 1.25rem; color: var(--navy); font-variant-numeric: tabular-nums; }
     .estimate span { display: block; font-size: 14px; color: var(--muted); }
+
+    /* Plan links on phones: one row of four equal buttons, name over price */
+    @media (max-width: 599px) {
+      .demo-strip .picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+      .demo-strip .picker a { justify-content: center; text-align: center; padding: 4px 2px; line-height: 1.3; word-spacing: 100vw; }
+    }
   </style>
 </head>
 <body>
@@ -489,7 +495,7 @@
         <div class="estimate" aria-live="polite"><strong id="f-est"></strong><span id="f-est-note"></span></div>
         <div class="preview"><span data-en="Your message:">ข้อความของคุณ:</span><pre id="f-pre"></pre></div>
         <a class="btn line" id="f-send" href="../line-demo/" data-en="Open LINE with this message">เปิดไลน์พร้อมข้อความนี้</a>
-        <p class="demo-note" data-en="Demo: this opens a test LINE account. In a real job it opens the shop's own. The shop still checks the time is free.">ตัวอย่าง: ปุ่มนี้เปิดบัญชีไลน์ทดสอบ งานจริงจะเปิดไลน์ของร้าน ร้านยังต้องเช็กว่าเวลานั้นว่าง</p>
+        <p class="demo-note" data-en="Demo: this opens a sample page. In a real job it opens the shop's own. The shop still checks the time is free.">ตัวอย่าง: ปุ่มนี้เปิดหน้าตัวอย่าง งานจริงจะเปิดไลน์ของร้าน ร้านยังต้องเช็กว่าเวลานั้นว่าง</p>
       </form>
     </section>
 
@@ -498,7 +504,7 @@
       <figure class="print"><div class="img tone"><img src="img/hand.jpg" alt="มือวางบนผ้าขาว เล็บสั้นธรรมชาติ ตัดแต่งเรียบร้อย" data-en-alt="A relaxed hand with short, neat natural nails on white cloth" loading="lazy" width="960" height="720"></div></figure>
       <div>
         <h2 data-en="A small studio that cares about your real nails">ร้านเล็ก ใส่ใจเล็บจริงของคุณ</h2>
-        <p data-en="Nan opened the studio on Phahonyothin Soi 7 in 2019. There are three of us now, and most customers work around Ari and Saphan Khwai and come back every three to four weeks.">พี่แนนเปิดร้านในซอยพหลโยธิน 7 มาตั้งแต่ปี 2562 ตอนนี้มีช่าง 3 คน ลูกค้าส่วนใหญ่ทำงานแถวอารีย์และสะพานควาย มาเติมเล็บทุก 3–4 สัปดาห์</p>
+        <p data-en="Nan opened the studio on Phahonyothin Soi 11 in 2019. There are three of us now, and most customers work around Ari and Saphan Khwai and come back every three to four weeks.">พี่แนนเปิดร้านในซอยพหลโยธิน 11 มาตั้งแต่ปี 2562 ตอนนี้มีช่าง 3 คน ลูกค้าส่วนใหญ่ทำงานแถวอารีย์และสะพานควาย มาเติมเล็บทุก 3–4 สัปดาห์</p>
         <p data-en="We take old gel off gently without scraping your nails, and every customer gets a new file.">เราถอดเจลเก่าอย่างเบามือ ไม่ขูดหน้าเล็บ และใช้ตะไบใหม่กับลูกค้าทุกคน</p>
       </div>
     </section>
@@ -539,7 +545,7 @@
       <div class="visit-grid">
         <div>
           <h2 data-en="Find us">มาที่ร้าน</h2>
-          <p data-en="Phahonyothin Soi 7, Phaya Thai, Bangkok. About 4 minutes' walk from BTS Saphan Khwai, exit 2.">ซอยพหลโยธิน 7 พญาไท กรุงเทพฯ เดินจาก BTS สะพานควาย ทางออก 2 ประมาณ 4 นาที</p>
+          <p data-en="Phahonyothin Soi 11, Phaya Thai, Bangkok. About 4 minutes' walk from BTS Saphan Khwai, exit 2.">ซอยพหลโยธิน 11 พญาไท กรุงเทพฯ เดินจาก BTS สะพานควาย ทางออก 2 ประมาณ 4 นาที</p>
           <div class="map">
             <iframe title="แผนที่ร้านปลายนิ้ว เนลสตูดิโอ" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
               src="https://maps.google.com/maps?q=13.7937,100.5497&amp;z=17&amp;hl=th&amp;output=embed"></iframe>
@@ -619,7 +625,7 @@
 
   <footer>
     <svg aria-hidden="true"><use href="#mark"/></svg>
-    <div data-en="Plai Niw nail studio · Phahonyothin Soi 7, Phaya Thai, Bangkok">ปลายนิ้ว เนลสตูดิโอ ซอยพหลโยธิน 7 พญาไท กรุงเทพฯ</div>
+    <div data-en="Plai Niw nail studio · Phahonyothin Soi 11, Phaya Thai, Bangkok">ปลายนิ้ว เนลสตูดิโอ ซอยพหลโยธิน 11 พญาไท กรุงเทพฯ</div>
     <div class="credits"><span data-en="Demo website. The shop, names, story and reviews are made up. LINE buttons are samples and the map shows the Saphan Khwai area, not a real shop. Photos are not from a Bangkok shop: all CC0 (public domain) from the WordPress Photo Directory, resized and lightly toned. Nail designs are drawn for this demo.">เว็บตัวอย่าง ร้าน ชื่อ เรื่องราว และรีวิวแต่งขึ้น ปุ่ม LINE เป็นตัวอย่าง แผนที่ชี้ย่านสะพานควาย ไม่ใช่ร้านจริง รูปไม่ได้ถ่ายที่ร้านในกรุงเทพฯ ทุกรูป CC0 (สาธารณสมบัติ) จาก WordPress Photo Directory ปรับขนาดและโทนสีเล็กน้อย ลายเล็บเป็นภาพวาดสำหรับเดโม</span>
       <ul class="credit-list">
         <li><span data-en="Pedicure corner (top, and the link preview)">มุมทำเล็บเท้า (บนสุด และรูปตอนแชร์ลิงก์)</span>: <a href="https://wordpress.org/photos/photo/27868db7d1/">Alina Kakshapati</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>

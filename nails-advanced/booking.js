@@ -297,12 +297,14 @@
     el.append(n);
     $("send").disabled = false;
   }
-  function err(t) { $("error").textContent = t; }
+  // "+66 81 234 5678" (phone autofill) and Thai digits both become 0812345678
+  const thaiPhone = (v) => v.replace(/[๐-๙]/g, (d) => d.charCodeAt(0) - 0xE50).replace(/\D/g, "").replace(/^(?:00)?660?(?=\d{8,9}$)/, "0");
+  function err(t) { $("error").textContent = t; if (t) requestAnimationFrame(() => $("error").scrollIntoView({ block: "center" })); }   // the phone dock would hide it
 
   $("form").addEventListener("submit", (e) => {
     e.preventDefault(); err("");
     if ($("website").value) return;                                   // honeypot: bots fill hidden fields
-    const name = $("name").value.trim(), phone = $("phone").value.replace(/\D/g, ""), s = svcById(svcId);
+    const name = $("name").value.trim(), phone = thaiPhone($("phone").value), s = svcById(svcId);
     if (!start) return err(T("เลือกเวลาก่อน", "Pick a time first"));
     if (!name) { $("name").focus(); return err(T("ใส่ชื่อของคุณ", "Enter your name")); }
     if (!/^0\d{8,9}$/.test(phone)) { $("phone").focus(); return err(T("ใส่เบอร์โทร 9–10 หลัก ขึ้นต้นด้วย 0", "Enter a 9–10 digit phone number starting with 0")); }

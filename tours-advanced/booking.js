@@ -242,12 +242,12 @@
                        `${nm(t)}${priv ? " (เหมาลำ)" : ""} · ${dayText(day)} · ${who} · ${baht(p.total)} บาท` + (p.fee ? ` รวมค่ารับ ${p.fee}` : "") + (priv ? ` · มัดจำ ${baht(p.deposit)}` : " · จ่ายตอนรับ"));
     $("send").disabled = false;
   }
-  const err = (t) => { $("error").textContent = t; };
+  const err = (t) => { $("error").textContent = t; if (t) requestAnimationFrame(() => $("error").scrollIntoView({ block: "center" })); };   // the phone dock would hide it
 
   $("form").addEventListener("submit", (e) => {
     e.preventDefault(); err("");
     if ($("website").value) return;                                  // honeypot: bots fill hidden fields
-    const name = $("name").value.trim(), contact = $("contact").value.trim(), hotel = $("hotel").value.trim();
+    const name = $("name").value.trim(), contact = $("contact").value.trim().replace(/[๐-๙]/g, (d) => d.charCodeAt(0) - 0xE50), hotel = $("hotel").value.trim();
     const digits = contact.replace(/\D/g, "");
     if (!day) return err(T("Pick a day first", "เลือกวันก่อน"));
     if (!hotel) { $("hotel").focus(); return err(T("Enter your hotel, so the van knows where to stop", "ใส่ชื่อโรงแรม รถจะได้ไปรับถูกที่")); }
