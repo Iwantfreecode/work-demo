@@ -1,0 +1,103 @@
+{
+ "cafe-starter": [
+  "กาแฟเหมือนเดิม",
+  "พี่ต้อม",
+  "เกษมสันต์",
+  "สนามกีฬาแห่งชาติ",
+  "ปทุมวัน"
+ ],
+ "cafe-advanced": [
+  "กาแฟเหมือนเดิม",
+  "พี่ต้อม",
+  "เกษมสันต์",
+  "สนามกีฬาแห่งชาติ",
+  "ปทุมวัน",
+  "Muean Doem",
+  "Kasem San",
+  "National Stadium"
+ ],
+ "cafe-brand": [
+  "มะลิ",
+  "Mali",
+  "อารีย์",
+  "Ari",
+  "พญาไท",
+  "Phaya Thai",
+  "โรสเตอร์"
+ ],
+ "cafe-custom": [
+  "เตาเก้า",
+  "Bakehouse",
+  "Wat Pho",
+  "วัดโพธิ์"
+ ],
+ "bakery": [
+  "นวล",
+  "Nuan",
+  "บางกรวย",
+  "Bang Kruai",
+  "นนทบุรี",
+  "Nonthaburi",
+  "บางรักน้อย",
+  "Bang Rak Noi"
+ ],
+ "lunch": [
+  "ครัวมะลิ",
+  "Krua Mali",
+  "คุณมะลิ",
+  "Mali",
+  "บางซื่อ",
+  "Bang Sue"
+ ],
+ "salon": [
+  "บ้านกรรไกร",
+  "Baan Kankrai",
+  "พี่ต้น",
+  "พี่ฝน",
+  "บอส",
+  "อารีย์",
+  "Ari",
+  "พญาไท",
+  "Phaya Thai"
+ ],
+ "massage": [
+  "Ruen Sabai",
+  "เรือนสบาย",
+  "Pa Nuan",
+  "ป้านวล",
+  "Tha Phae",
+  "ท่าแพ",
+  "Ratchadamnoen",
+  "ราชดำเนิน",
+  "Chiang Mai",
+  "เชียงใหม่"
+ ],
+ "nails": [
+  "ปลายนิ้ว",
+  "Plai Niw",
+  "พี่แนน",
+  "พี่มิว",
+  "สะพานควาย",
+  "Saphan Khwai",
+  "พหลโยธิน",
+  "Phahonyothin"
+ ],
+ "rivercafe": [
+  "Khwan Nam",
+  "ขวัญน้ำ",
+  "Tha Tien",
+  "ท่าเตียน",
+  "Wat Arun",
+  "วัดอรุณ",
+  "Wat Pho",
+  "วัดโพธิ์"
+ ],
+ "tours": [
+  "Nam Sai",
+  "น้ำใส",
+  "Ao Nang",
+  "อ่าวนาง",
+  "Krabi",
+  "กระบี่"
+ ]
+}
