@@ -1,7 +1,7 @@
 # Client kit: from a demo to a client's own site
 
 For the Claude thread that delivers a paid website order. Worapat only pastes the client's answers and photos, looks at pictures, and taps through Cloudflare once.
-The messages to the client (Thai) are in the project files: `claude/client-kit/messages.md`.
+The messages to the client (Thai) are in the project files: `claude/client-kit/messages.md` (cafés, bakeries, lunch boxes) and `messages-services.md` (salon, massage, nails, tourist café, tours).
 
 ## Rules
 - **This repo is public. Never put a client's folder, photos or answers in it.** Each client gets a private repo of their own (`client-<shop>`), made only when Worapat asks.
@@ -12,7 +12,7 @@ The messages to the client (Thai) are in the project files: `claude/client-kit/m
 ## Steps
 ```
 cd client-kit && npm i && cd ..
-node client-kit/kit.js new cafe-brand ../client-lomchoei     # demo + folder outside this repo
+node client-kit/kit.js new cafe-brand ../client-lomchoei     # demo + folder outside this repo. Add th or en for the page's first language, order for an Advanced café
 #   paste the client's messages, word for word, into answers.txt; put photos and logo in photos/
 #   fill in client.json
 node client-kit/kit.js build ../client-lomchoei               # lists what is still empty, builds only when nothing is
@@ -40,12 +40,64 @@ In a cloud session, run `live` with `NODE_USE_ENV_PROXY=1` in front.
 | `code` (order forms) | each rule or sentence in the form's script: the new line, or `"="` |
 | `menuSheet` | the normal share link of the client's Google Sheet, see below |
 
+Service shops (salon, massage, nails, riverside café, tours) have more fields. `new` writes only the ones the demo uses:
+
+| Field | Write |
+|---|---|
+| `lang` | `"th"` or `"en"`: the language the page opens in. Set it with `new`, not later |
+| `whatsapp` | `"+66 81 234 5678"` or `"-"`. With `line: "-"` the page says WhatsApp instead of LINE |
+| `instagram` | the profile's link, or `"-"` |
+| `menu` rows | also `minutes`, `from` (`"yes"` = the price is a starting price), `note` / `note2`; tours-starter: `kid`, `per` / `per2`. Tags: best, new, vegan, nuts, nocaf |
+| `lastBooking` | Starter: minutes before closing of the last booking, or `"-"` |
+| `booking` | `notice` (minutes), `lastStart` (`"finish"` = done before closing, or minutes before closing), `step`, `days`, `ahead`; services of `longMinutes` or more need `longDays` days |
+| `staff`, `seats`, `people` | names to choose from, places to sit, most people in one booking |
+| `designs`, `removal` | nails: `{ "th", "en", "price", "minutes" }`, added to the service |
+| `sunset` | `"="` if the sunset can be seen from the shop, else `"-"` |
+| `tours`, `areas`, `pickup`, `boat` | trips with times, prices and `askBy`; hotel pickup areas; most people on a boat |
+
 ## Which demos
-- Built fully from client.json: café, bakery and lunch box, Starter and Brand; salon, massage and nails, Starter.
-- Any other demo: `new` still lists every text, but for Brand salon, massage, nails, riverside café and tours, and for all Custom and Advanced, expect hand edits in `site/` (menu, booking script). After hand edits do not build again, only `check`: it reads the finished files, however they were made.
-- Custom is sold as a layout made for the shop. Design a new one; use only `check` from here.
-- Advanced: also follow `order-system/SETUP.md`, with the shop's own Google account.
+- **Starter and Brand of all eight shop types are built fully from client.json:** café, bakery, lunch box, salon, massage, nails, riverside café, tours.
+- The Brand booking forms open LINE or WhatsApp with a ready message. The shop answers by hand: nothing knows which times are taken.
+- **Custom** is sold as a layout made for the shop. Design a new one; use only `check` from here. After hand edits do not build again: `check` reads the finished files, however they were made.
+- **Advanced:** see below.
 - Hand edit needed in `hours.js`: a midday break, or closing after midnight.
+
+## Advanced
+Every `*-advanced` demo is a show: its form sends nothing. The check refuses it for a client.
+
+**Cafés that take pickup orders: ready.** `new cafe-brand <folder> th order` (or `rivercafe-brand`) adds `order` to client.json. Build then also makes `site/order/` (the order page, linked from the shop's page) and `system/` (Code.gs and Board.gs with the shop's own menu, prices and hours). Needs `order-system/` with PR 52 merged.
+
+| `order` | Write |
+|---|---|
+| `script` | `""` at first: the page runs in demo mode, good for the preview. Later the Web app URL |
+| `prep`, `slot`, `days` | minutes to make an order, minutes between pickup times, days ahead |
+| `lastPickup` | minutes before closing |
+| `startAlert` | second LINE alert this many minutes before a later pickup, 0 = none |
+| `busyDay` | orders on a busy day. Sets the daily alert limit |
+| `keepDays` | customer names and phones are removed after this many days |
+| `turnstile` | the site key, or `"-"` |
+
+A row that cannot be ordered online: `"order": "no"` in `menu`.
+
+Still by hand for a café:
+1. The look. Advanced is sold with the Custom look, so the front page still needs its own design.
+2. `order-system/SETUP.md`, about 20 minutes, in the shop's own Google account and LINE OA: paste `system/Code.gs` and `system/Board.gs`, make the codes, deploy, set the webhook, register the owner. Put the URL in `script`, build, check.
+3. One real test order from a phone.
+4. The customer chatbot (`Bot.gs`) is not made by the kit: its answers are written per shop.
+5. A price change means build again, paste Code.gs again and deploy a new version. The Google Sheet menu does not change the order page.
+
+**Everything else: no working system yet.** Do not take a paid Advanced order for these before it is built and tested:
+
+| Shop | What the script is missing |
+|---|---|
+| Bakery | days of notice per item, a daily limit per item, deposits, closed dates, cake details |
+| Lunch box | cut-off time the day before, a daily box limit, delivery place and round, a menu per weekday |
+| Salon, massage | service length, who can do what, taken times, staff days off, cancel and move |
+| Nails | the same, plus time for design and removal, and shared chairs |
+| Riverside café tables | tables and seats per area, how long a table is kept, taken tables |
+| Tours | seats per boat and trip, private boats, adult and child prices, cancelled for weather |
+
+Salon, massage and nails need the same thing: one booking script that knows lengths, people and taken times. Tables and boats are variants of it.
 
 ## The menu in a Google Sheet (Brand and up)
 1. Make a Google Sheet from `site/menu.csv`, first row included.
@@ -68,4 +120,8 @@ Own domain: Pages project > Custom domains, first. `www.shop.com` needs one CNAM
 Handover: send the message, attach a zip of `site/`, note the date 30 days on for free fixes.
 
 ## Tests
-`node client-kit/tests/kit.test.js`. It builds nine demos for a made-up shop and plants each kind of leftover to see it caught. If a demo changes its menu script, hours or order form, this is what tells you.
+- `node client-kit/tests/kit.test.js`: builds the 16 Starter and Brand demos for a made-up shop and plants each kind of leftover to see it caught.
+- `node client-kit/tests/form.test.js`: uses the booking forms in a browser at fixed dates and times.
+- `node client-kit/tests/order.test.js`: sends an order from the page through the shop's Code.gs to the LINE card, with stand-ins for Google and LINE. Before PR 52 is merged most of it is skipped; `KIT_ORDER=<folder>` points it to another order-system.
+
+ If a demo changes its menu script, hours or order form, this is what tells you.

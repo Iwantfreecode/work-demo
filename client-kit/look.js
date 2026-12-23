@@ -22,7 +22,7 @@ function contrast() {
   const bad = new Map(), behind = [...document.querySelectorAll(".hero-photo")].map((p) => p.getBoundingClientRect());
   const onPhoto = (e) => { const b = e.getBoundingClientRect(); return !e.closest(".bar") && behind.some((p) => b.top < p.bottom && b.bottom > p.top && b.left < p.right && b.right > p.left); };
   for (const e of document.querySelectorAll("body *")) {
-    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || !e.getClientRects().length || /SCRIPT|STYLE|OPTION/.test(e.tagName) || e.closest('[aria-disabled="true"], .item.out, .tour.out') || onPhoto(e)) continue;
+    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || !e.getClientRects().length || /SCRIPT|STYLE|OPTION/.test(e.tagName) || e.closest(':disabled, [aria-disabled="true"], .item.out, .tour.out') || onPhoto(e)) continue;
     const st = getComputedStyle(e); let bg = null, op = 1;
     for (let p = e; p; p = p.parentElement) { const s = getComputedStyle(p); op *= +s.opacity; if (!bg && s.backgroundImage !== "none") { bg = "skip"; break; } const b = rgba(s.backgroundColor); if (!bg && b[3] > 250) bg = b; }
     if (bg === "skip") continue; bg = bg || [255, 255, 255, 255];
@@ -31,6 +31,22 @@ function contrast() {
     if (r < (big ? 3 : 4.5)) bad.set(e.className || e.tagName, `${r.toFixed(1)}:1 "${e.textContent.trim().slice(0, 40)}"`);
   }
   return [...bad.values()];
+}
+
+/* The order page of an Advanced café. In demo mode it also places an order; with the shop's script set it never sends one. */
+async function orderPage(page, base, name, shot, stop) {
+  await page.goto(`${base}order/`, { waitUntil: "load" }); await page.waitForTimeout(400);
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (wide > 1) stop.push(`${name}: the order page runs off the side of the screen (${wide}px)`);
+  (await page.evaluate(contrast)).forEach((t) => stop.push(`order page, hard to read, ${t}`));
+  await page.locator('[data-step="1"]').first().click(); await page.locator('[data-step="1"]').last().click();
+  await page.fill("#name", "คุณเอ"); await page.fill("#phone", "+66 81 234 5678");
+  if (await page.isDisabled("#send")) stop.push(`${name}: the order page's Send button stays off`);
+  await page.evaluate(() => scrollTo(0, 0)); await page.screenshot({ path: `${shot}.jpg`, quality: 82, type: "jpeg" });
+  if (await page.evaluate(() => SCRIPT_URL !== "")) return;
+  await page.click("#send"); await page.waitForTimeout(200);
+  if (!await page.isVisible("#done")) stop.push(`${name}: the order page does not finish an order: ${await page.textContent("#error")}`);
+  await page.screenshot({ path: `${shot}-sent.jpg`, quality: 82, type: "jpeg" });
 }
 
 async function look(clientDir) {
@@ -85,6 +101,7 @@ async function look(clientDir) {
         if (!m) stop.push(`${name}: the message button does not open the shop's LINE or WhatsApp with the text`);
         else if (name === "phone") fs.writeFileSync(path.join(shots, "line-message.txt"), decodeURIComponent(m[1]) + "\n");
       }
+      if (fs.existsSync(path.join(site, "order", "index.html"))) await orderPage(page, base, name, path.join(shots, `order-${name}`), stop);
       const own = failed.filter((u) => u.includes("127.0.0.1")); own.forEach((u) => stop.push(`${name}: does not load: ${u.replace(base, "")}`));
       failed.filter((u) => !u.includes("127.0.0.1")).forEach((u) => ask.push(`does not load from here: ${u.slice(0, 90)}`));
       await ctx.close();

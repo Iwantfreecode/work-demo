@@ -41,7 +41,7 @@ function buildMessage() {
   const now = thaiNow(), s = services[$("f-item") ? $("f-item").selectedIndex : -1], extras = ["f-art", "f-off"].map(chosen).filter(Boolean);
   if ($("f-item") && !s) return;
   const total = (s ? s.minutes : 0) + extras.reduce((n, o) => n + Number(o.dataset.min), 0);
-  const ahead = Math.max(B.ahead, B.long && total >= B.long.minutes ? B.long.days : 0);
+  const ahead = Math.max(B.ahead, B.long && s && s.minutes >= B.long.minutes ? B.long.days : 0);
   let first = addDays(now.day, ahead), tries = 0;
   while (!times(first, now, total).length && tries++ < 30) first = addDays(first, 1);
   const f = $("f-date"), end = addDays(now.day, Math.max(B.days, ahead));

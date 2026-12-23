@@ -208,6 +208,7 @@ const withoutPage = (src) => ["price-list.js", "page-lang.js", "page-request.js"
 function words(c) {
   const out = [];
   (function walk(v) { if (typeof v === "string") out.push(v); else if (v && typeof v === "object") Object.values(v).forEach(walk); })(LISTS.map((k) => c[k]));
+  for (const k of ["designs", "removal"]) (c[k] || []).forEach((x) => { if (+x.price) out.push(`${x.th} (+${x.price})`, `${x.en} (+${x.price})`); });
   (c.tours || []).forEach((t) => { const x = String(t.time).replace(/\s*[-–]\s*/, "–"); out.push(`${x} · every day`, `${x} · ทุกวัน`); });
   return out;
 }

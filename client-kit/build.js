@@ -1,6 +1,6 @@
 /* Worksheet and build. See README.md. */
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
-const R = require("./read.js"), S = require("./services.js"), P = require("./page/price-list.js");
+const R = require("./read.js"), S = require("./services.js"), P = require("./page/price-list.js"), O = require("./order.js");
 const { squash, UI, THAI } = R;
 
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
@@ -221,6 +221,9 @@ async function build(clientDir, { force = false } = {}) {
   // lists and rules of the service pages
   const SHOP = own ? S.apply($, c, { demo, lang, twin, bad, notes, week }) : null;
 
+  // the order page of an Advanced café
+  if (c.order) { O.problems(c, bad); O.link($, { twin, lang, other }); }
+
   // menu
   const menu = c.menu || [], csvName = fs.readdirSync(dir).find((f) => f.endsWith(".csv"));
   if (!menu.length && hasGrid) bad("menu: empty");
@@ -344,12 +347,14 @@ async function build(clientDir, { force = false } = {}) {
     for (const [a, b] of Object.entries(c.fonts || {})) if (b && b !== "=") html = html.split(`"${a}"`).join(`"${b}"`).split(`family=${a.replace(/ /g, "+")}`).join(`family=${b.replace(/ /g, "+")}`);
     if (Object.values(c.fonts || {}).every((f) => f === "=")) notes.push("fonts are the demo's own. Fine if the shop has none");
   }
+  if (c.order) html = html.replace("</style>", () => O.CSS(O.darkOf(html)) + "</style>");
   if (fs.existsSync(path.join(dir, "tokens.css"))) tokens = cleanCss(fs.readFileSync(path.join(dir, "tokens.css"), "utf8"));
 
   if (todo.length) { fs.rmSync(out, { recursive: true, force: true }); return { todo, notes }; }
 
   fs.writeFileSync(path.join(out, "index.html"), html.replace(/\n(\s*\n){2,}/g, "\n\n"));
   if (tokens) fs.writeFileSync(path.join(out, "tokens.css"), tokens);
+  if (c.order) O.write(clientDir, out, html, c, week);
   js.files.forEach(({ f, src }) => fs.writeFileSync(path.join(out, f), fixJs(src)));
   if (csvName) fs.writeFileSync(path.join(out, csvName), own ? S.csv(c, demo) : csv(menu, csvName, dir));
   const hoursJs = path.join(dir, "hours.js");

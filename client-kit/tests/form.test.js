@@ -50,7 +50,7 @@ let n = 0; const ok = (name, v, info) => { assert.ok(v, name + (info !== undefin
     },
     async nailsAndMassage() {
       let f = await open("nails-brand", "2026-12-22T09:10"), r = await f.get(); await f.page.selectOption("#f-art", { index: 1 }); await f.page.selectOption("#f-off", { index: 1 }); r = await f.get();
-      ok("design and removal add price and time", /345/.test(r.total) && /30 นาที/.test(r.hint) && r.date === "2026-12-24", r); ok("both are in the message", /ลายสอง/.test(r.text) && /ของเก่าหนึ่ง/.test(r.text), r.text); await f.close();
+      ok("design and removal add price and time", /345/.test(r.total) && /1 ชม\. 30 นาที/.test(r.hint) && r.date === "2026-12-22" && r.times.at(-1) === "16:00", r); ok("both are in the message", /ลายสอง/.test(r.text) && /ของเก่าหนึ่ง/.test(r.text), r.text); await f.close();
       f = await open("massage-brand", "2026-12-22T09:10"); await f.page.selectOption("#f-people", "3"); await f.page.selectOption("#f-who", { index: 2 }); r = await f.get(); ok("price times people", /135 THB for 3 people/.test(r.total), r); ok("therapist in both languages", /Zed Two \/ ช่างสอง/.test(r.text), r.text); await f.close();
     },
     async riverAndTours() {

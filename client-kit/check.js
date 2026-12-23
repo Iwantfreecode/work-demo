@@ -1,7 +1,7 @@
 /* The leftover and launch check. Works on any built site, also one that was edited by hand.
    STOP = must be fixed. ASK = look at it, or ask the client. */
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
-const R = require("./read.js"), S = require("./services.js");
+const R = require("./read.js"), S = require("./services.js"), O = require("./order.js");
 const { squash, UI, THAI } = R;
 const { listFiles } = require("./build.js");
 
@@ -38,6 +38,9 @@ function check(clientDir) {
   // (the menu starts empty on every worksheet, so its rows are the client's even when a name is also in the demo)
   const menuOk = new Set((c.menu || []).flatMap((m) => [m.th, m.en, m.note, m.note2]).concat(S.words(c)).filter(Boolean).map(plain));
   const kept = new Set((c.texts || []).filter((t) => t.th === "=" || t.en === "=").flatMap((t) => [t.demo, t.demo2]).filter(Boolean).map(plain));
+  // a short label ("Gel colour") that the answer repeats word for word is asked about, not refused
+  const typed = new Set((c.texts || []).flatMap((t) => [t.th, t.en]).filter(Boolean).map(plain));
+  facts.says.forEach((s) => { if (s.length <= 30 && typed.has(plain(s))) kept.add(plain(s)); });
   const left = new Set(), own = new Set(texts.map(plain));
   for (const s of facts.says) {
     const p = plain(s);
@@ -63,6 +66,7 @@ function check(clientDir) {
   demoRules(c.demo).filter((l) => now.has(l)).forEach((l) => ask.push(`rule from the demo's order form. True for this shop? ${l.slice(0, 110)}`));
 
   ask.push(...S.rules(c));
+  O.check(clientDir, c, stop, ask);
 
   // 2. demo links, places, photos, wording
   const BAD = [[/github\.io/, "a GitHub Pages address"], [/iwantfreecode/i, "Worapat's GitHub name"], [/line-demo/, "the sample LINE page"], [/@318qcicc|%40318qcicc/, "the test LINE account"], [/your-shop-id/, "a placeholder LINE id"],
@@ -96,7 +100,7 @@ function check(clientDir) {
     const v = e.attribs.src || e.attribs.href;
     if (/^(https?:|data:|mailto:|tel:)/.test(v)) { if (/^http:/.test(v)) stop.push(`not https: ${v}`); return; }
     if (v.startsWith("#")) { if (v === "#" || !$(`[id="${v.slice(1)}"]`).length) stop.push(`a link goes nowhere: "${squash($(e).text()) || v}"`); return; }
-    if (!files.includes(path.normalize(v.split(/[?#]/)[0]))) stop.push(`file not found: ${v}`);
+    if (!files.includes(path.normalize(v.split(/[?#]/)[0].replace(/\/$/, "/index.html")))) stop.push(`file not found: ${v}`);
   });
   if (!links($, /line\.me|lin\.ee|wa\.me/).length) stop.push("no LINE or WhatsApp button");
   links($, /^https:\/\/(lineman\.line\.me|food\.grab\.com\/th\/th)\/?$/).each((_, a) => ask.push(`"${squash($(a).text())}" opens the app's front page, not this shop`));
@@ -117,7 +121,7 @@ async function live(clientDir, url) {
   const site = path.join(clientDir, "site"), stop = [], base = url.endsWith("/") ? url : url + "/";
   const get = (p) => fetch(base + p, { cache: "no-store" });
   for (const f of listFiles(site).filter((f) => f !== "_headers" && f !== "404.html")) {
-    const p = f === "index.html" ? "" : f.split(path.sep).join("/");
+    const p = f.split(path.sep).join("/").replace(/(^|\/)index\.html$/, "$1");
     try {
       const r = await get(p); if (!r.ok) { stop.push(`${base}${p}: ${r.status}`); continue; }
       const got = Buffer.from(await r.arrayBuffer());
