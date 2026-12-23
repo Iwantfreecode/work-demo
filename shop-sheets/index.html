@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ระบบสต๊อกและรายรับรายจ่ายร้านเล็ก บน Google Sheets (ตัวอย่าง)</title>
+<meta name="description" content="ขาย รับของเข้า รายจ่าย กำไรเดือนนี้ และแจ้งเตือนของใกล้หมดเข้า LINE ลองกดได้เลย ไม่ต้องสมัคร">
+<meta property="og:title" content="ระบบร้านบน Google Sheets + แจ้งเตือน LINE">
+<meta property="og:description" content="ลองขายของในร้านสมมติ ดูสต๊อก กำไร และแจ้งเตือนเปลี่ยนตามทันที">
+<meta name="theme-color" content="#14443A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2314443A'/%3E%3Cg fill='%23F2B441'%3E%3Ccircle cx='9' cy='13' r='3'/%3E%3Ccircle cx='14' cy='8.5' r='3'/%3E%3Ccircle cx='20' cy='9' r='3'/%3E%3Ccircle cx='24' cy='14' r='3'/%3E%3Cellipse cx='16' cy='21' rx='7' ry='5.6'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&display=swap">
+<style>
+:root{--green:#14443A;--green2:#1F5C4E;--gold:#F2B441;--gold-soft:#FCEFD0;--gold-ink:#7A5200;--bad:#B23A22;--bad-soft:#FBE3DC;
+--bg:#F6F7F3;--paper:#fff;--ink:#16241F;--mute:#56655E;--line:rgba(20,68,58,.14);--r:14px;--r2:8px;--out:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.45 Anuphan,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:0;background:none;padding:0;transition:transform .12s var(--out),background-color .15s}
+button:active:not(:disabled){transform:scale(.96)}
+button:disabled{cursor:default;opacity:.35}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto}
+header{background:var(--green);color:#fff;padding:max(12px,env(safe-area-inset-top)) 16px 0}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:36px;height:36px;flex:none}
+.brand b{display:block;font-weight:600;line-height:1.25}
+.brand small{display:block;font-size:13px;color:#B9D2C9}
+.reset{margin-left:auto;font-size:13px;min-height:44px;padding:0 12px;border-radius:var(--r2);color:#DCEAE4;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+.hero{display:grid;gap:8px 32px;padding:20px 0 0}
+.hero h1{margin:0;font-size:15px;font-weight:400;color:#B9D2C9}
+.big{font-size:56px;font-weight:600;line-height:1.05;letter-spacing:-.01em}
+.sum{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 0;padding:0;list-style:none}
+.sum li{display:flex;flex-direction:column;font-size:13px;color:#B9D2C9;white-space:nowrap}
+.sum b{color:#fff;font-weight:600;font-size:22px}
+.sum i{font-style:normal;color:var(--gold)}
+.chart{display:flex;align-items:flex-end;gap:3px;height:76px;margin-top:8px}
+.chart span{flex:1;background:rgba(255,255,255,.24);border-radius:3px 3px 0 0;min-height:2px;transition:height .25s var(--out)}
+.chart span:last-child{background:var(--gold)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:#B9D2C9;padding:4px 0 10px;border-top:1px solid rgba(255,255,255,.18)}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);box-shadow:0 1px 0 var(--line)}
+nav .wrap{display:flex;padding:0 8px}
+nav button{flex:1;min-height:52px;font-size:15px;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--green);font-weight:600;border-bottom-color:var(--green)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:99px;background:var(--gold);color:var(--ink);font-size:13px;font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:16px 16px 140px}
+h2{font-size:22px;font-weight:600;margin:24px 0 8px;line-height:1.25}
+h2:first-child{margin-top:4px}
+.hint{font-size:15px;color:var(--mute);margin:0 0 12px}
+.seg{display:flex;gap:4px;padding:4px;background:#E7ECE7;border-radius:var(--r);margin-bottom:8px}
+.seg button{flex:1;min-height:44px;border-radius:var(--r2);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--paper);font-weight:600;box-shadow:0 1px 3px rgba(20,68,58,.18)}
+ul.list{list-style:none;margin:0;padding:0;background:var(--paper);border-radius:var(--r)}
+ul.list>li{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-top:1px solid var(--line)}
+ul.list>li:first-child{border-top:0}
+.info{flex:1;min-width:0}
+.name{display:block;font-weight:600;line-height:1.3}
+.meta{display:flex;flex-wrap:wrap;column-gap:10px;font-size:15px;color:var(--mute)}
+.tag{font-weight:600;color:var(--gold-ink)}
+.tag.bad{color:var(--bad)}
+/* shelf gauge: fill is stock, the tick is the minimum */
+.shelf{position:relative;height:6px;margin-top:8px;max-width:240px;background:#E7ECE7;border-radius:99px}
+.shelf span{position:absolute;inset:0 auto 0 0;background:var(--green2);border-radius:99px;transition:width .25s var(--out),background-color .25s}
+.shelf.low span{background:#D99518}
+.shelf em{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
+.step{display:flex;align-items:center;gap:2px;flex:none}
+.step button{width:44px;height:44px;border-radius:99px;font-size:22px;line-height:1;background:#E7ECE7}
+.step button.plus{background:var(--green);color:#fff}
+.step output{width:28px;text-align:center;font-weight:600}
+.pay{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 16px max(12px,env(safe-area-inset-bottom));background:var(--paper);box-shadow:0 -8px 24px rgba(20,68,58,.14);transform:translateY(110%);visibility:hidden;transition:transform .15s var(--out),visibility .15s}
+.pay.on{transform:none;visibility:visible;transition-duration:.25s}
+.pay div{max-width:560px;margin:0 auto;display:flex;gap:12px}
+.primary{flex:1;min-height:52px;border-radius:var(--r);background:var(--green);color:#fff;font-weight:600}
+.quiet{min-height:52px;padding:0 16px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips button{min-height:44px;padding:0 16px;border-radius:99px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line);font-size:15px}
+.chips button[aria-pressed=true]{background:var(--green);color:#fff;box-shadow:none}
+.form{display:flex;gap:8px;margin-bottom:8px}
+.form input{min-width:0;flex:1;min-height:52px;padding:0 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper)}
+.form .primary{flex:none;padding:0 24px}
+.err{color:var(--bad);font-size:15px;min-height:22px;margin:0}
+.bar{height:6px;background:var(--green2);border-radius:99px;margin-top:6px}
+.right{flex:none;text-align:right;font-weight:600}
+.bubble{background:var(--paper);border-radius:4px var(--r) var(--r) var(--r);padding:12px 16px;white-space:pre-line;font-size:15px;box-shadow:0 1px 3px rgba(20,68,58,.12);max-width:340px}
+.chat{background:#DCE5EE;border-radius:var(--r);padding:16px}
+.chat small{display:block;font-size:13px;color:var(--mute);margin-bottom:6px}
+.sheet{background:var(--paper);border-radius:var(--r);overflow:hidden;box-shadow:0 1px 3px rgba(20,68,58,.12)}
+.sheet .scroll{overflow:auto;max-height:420px}
+.sheet table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+.sheet th{position:sticky;top:0;background:var(--green);color:#fff;font-weight:600;text-align:left;padding:8px 10px}
+.sheet td{padding:7px 10px;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.sheet td.n{text-align:right}
+.sheet tr.new td{animation:flash 2.4s ease-out}
+.sheet table.moves tr>:nth-child(3){display:var(--code,table-cell)}
+@media(max-width:600px){.sheet{--code:none}.sheet td,.sheet th{padding-left:7px;padding-right:7px}}
+.sheet tr.low td{background:var(--gold-soft)}
+.sheet tr.out td{background:var(--bad-soft)}
+@keyframes flash{0%,40%{background:var(--gold)}}
+.tabs{display:flex;gap:2px;padding:6px 6px 0;background:#E7ECE7;overflow:auto}
+.tabs button{min-height:44px;padding:0 14px;font-size:13px;border-radius:var(--r2) var(--r2) 0 0;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:var(--paper);font-weight:600}
+.alert{position:fixed;z-index:9;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));max-width:400px;margin:0 auto;background:var(--paper);border-radius:var(--r);box-shadow:0 12px 40px rgba(10,30,25,.32);padding:12px 8px 12px 16px;display:flex;gap:12px;transform:translateY(-140%);visibility:hidden;transition:transform .15s var(--out),visibility .15s}
+.alert.on{transform:none;visibility:visible;transition-duration:.4s}
+.alert p{margin:0;flex:1;font-size:15px;white-space:pre-line}
+.alert b{display:block;font-size:13px;color:#06803C}
+.alert button{width:44px;height:44px;flex:none;font-size:22px;color:var(--mute)}
+.toast{position:fixed;z-index:8;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .15s;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1}
+footer{padding:0 16px 120px;font-size:15px;color:var(--mute)}
+[hidden]{display:none!important}
+.tabs button{flex:none}
+@media(max-width:360px){.sum{gap:12px}.sum b{font-size:17px}nav .wrap{padding:0}nav button{font-size:13px}.step output{width:20px}ul.list>li{padding-left:12px;gap:8px}}
+@media(min-width:760px){.hero{grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:end}.chart{height:112px}header{padding-left:24px;padding-right:24px}main{padding-left:24px;padding-right:24px}footer{padding-left:24px}}
+@media(min-width:1000px){
+ main{grid-template-columns:minmax(0,1fr) minmax(0,520px);align-items:start;gap:32px}
+ aside{position:sticky;top:68px}
+ aside[hidden]{display:block!important}
+ nav .wrap{padding:0 24px}nav button{flex:none;padding:0 20px}#tabSheet{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#F2B441"/><g fill="#14443A"><circle cx="9" cy="13" r="3"/><circle cx="14" cy="8.5" r="3"/><circle cx="20" cy="9" r="3"/><circle cx="24" cy="14" r="3"/><ellipse cx="16" cy="21" rx="7" ry="5.6"/></g></svg>
+  <span><b>อุ้งเท้า เพ็ทช็อป</b><small>ร้านสมมติ ลองกดได้เลย</small></span>
+  <button class="reset" id="reset">เริ่มใหม่</button>
+ </div>
+ <div class="hero">
+  <div>
+   <h1>กำไรเดือนธันวาคม (1–23)</h1>
+   <div class="big num" id="profit" aria-live="polite">…</div>
+   <ul class="sum num">
+    <li><span>ยอดขาย</span><b id="sales"></b></li>
+    <li><span><i>−</i> ต้นทุนสินค้า</span><b id="cogs"></b></li>
+    <li><span><i>−</i> ค่าใช้จ่าย</span><b id="exp"></b></li>
+    <li id="incRow" hidden><span><i>+</i> รายรับอื่น</span><b id="inc"></b></li>
+   </ul>
+  </div>
+  <div>
+   <div class="chart" id="chart" role="img" aria-label="ยอดขายรายวัน"></div>
+   <div class="axis num"><span>1 ธ.ค.</span><span id="todaySales"></span></div>
+  </div>
+ </div>
+</div></header>
+
+<nav><div class="wrap" role="tablist">
+ <button role="tab" data-view="sell" aria-selected="true">ขาย / รับของ</button>
+ <button role="tab" data-view="order" aria-selected="false">ต้องสั่ง<span class="badge" id="lowCount"></span></button>
+ <button role="tab" data-view="money" aria-selected="false">รายจ่าย</button>
+ <button role="tab" data-view="sheet" aria-selected="false" id="tabSheet">ในชีต</button>
+</div></nav>
+
+<main class="wrap">
+ <div id="left">
+  <section id="v-sell">
+   <div class="seg"><button data-mode="ขาย" aria-pressed="true">ขายของ</button><button data-mode="รับเข้า" aria-pressed="false">รับของเข้า</button></div>
+   <p class="hint" id="sellHint"></p>
+   <ul class="list" id="products"></ul>
+  </section>
+  <section id="v-order" hidden>
+   <h2>ของที่ต้องสั่ง</h2>
+   <ul class="list" id="low"></ul>
+   <h2>ขายดีเดือนนี้</h2>
+   <ul class="list num" id="top"></ul>
+   <h2>สรุปที่ส่งเข้า LINE ทุกวัน</h2>
+   <div class="chat"><small>ประมาณ 20:00 น.</small><div class="bubble" id="daily"></div></div>
+  </section>
+  <section id="v-money" hidden>
+   <h2>บันทึกรายจ่าย</h2>
+   <div class="seg"><button data-kind="รายจ่าย" aria-pressed="true">รายจ่าย</button><button data-kind="รายรับ" aria-pressed="false">รายรับอื่น</button></div>
+   <div class="chips" id="cats"></div>
+   <form class="form" id="moneyForm" novalidate>
+    <input id="amount" inputmode="decimal" placeholder="จำนวนเงิน (บาท)" aria-label="จำนวนเงิน บาท" autocomplete="off">
+    <button class="primary">บันทึก</button>
+   </form>
+   <p class="err" id="err" role="alert"></p>
+   <h2>เดือนนี้จ่ายกับอะไร</h2>
+   <ul class="list num" id="byCat"></ul>
+  </section>
+ </div>
+ <aside id="v-sheet" hidden>
+  <h2>ข้อมูลอยู่ในชีตของร้าน</h2>
+  <p class="hint">ทุกอย่างที่กด กลายเป็นแถวใน Google Sheets แก้เองได้ ไม่มีค่ารายเดือนของระบบ</p>
+  <div class="sheet">
+   <div class="tabs"><button data-tab="moves" aria-pressed="true">รายการ</button><button data-tab="products" aria-pressed="false">สินค้า</button><button data-tab="money" aria-pressed="false">รายรับรายจ่าย</button></div>
+   <div class="scroll" tabindex="0"><table id="table"></table></div>
+  </div>
+ </aside>
+</main>
+<footer class="wrap">เว็บตัวอย่าง: ร้าน สินค้า และตัวเลขเป็นของสมมติ ไม่มีการส่งหรือเก็บข้อมูล ปิดหน้าแล้วเริ่มใหม่ ของจริงใช้ Google Sheets + Apps Script และส่งแจ้งเตือนเข้า LINE OA ของร้าน</footer>
+
+<div class="pay" id="pay"><div><button class="quiet" id="clear">ล้าง</button><button class="primary num" id="save"></button></div></div>
+<div class="alert" id="alert" role="alertdialog" aria-label="ตัวอย่างข้อความ LINE"><p><b>LINE · ข้อความที่เจ้าของร้านได้รับ</b><span id="alertText"></span></p><button aria-label="ปิด" id="alertClose">×</button></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(async function () {
+const $ = id => document.getElementById(id);
+const TODAY = '2026-12-23', MONTH = '2026-12';
+let Shop;
+try {
+  const res = await fetch('Logic.gs');
+  if (!res.ok) throw new Error(res.status);
+  Shop = new Function(await res.text() + ';return Shop')();
+} catch (e) {
+  $('products').innerHTML = '<li>โหลดตัวอย่างไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง</li>';
+  return;
+}
+
+const CATS = { 'รายจ่าย': ['ค่าแรง', 'ค่าส่ง', 'น้ำและไฟ', 'ถุงและบรรจุ', 'โฆษณา', 'อื่น ๆ'], 'รายรับ': ['ค่าอาบน้ำ', 'ค่าฝากเลี้ยง', 'อื่น ๆ'] };
+let data, remembered, basket, fresh, mode = 'ขาย', kind = 'รายจ่าย', cat = null, tab = 'moves', shownProfit = null;
+
+function start() {
+  data = Shop.sample(TODAY);
+  remembered = Shop.newAlerts(Shop.lowItems(data.products, data.moves), []).keys;
+  basket = {}; fresh = { moves: 0, money: 0 };
+  $('alert').classList.remove('on');
+  $('err').textContent = ''; $('amount').value = '';
+  render();
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const month = () => Shop.summary(data.products, data.moves, data.money, MONTH);
+
+function roll(to) {
+  const el = $('profit'), from = shownProfit === null ? to : shownProfit, t0 = performance.now();
+  shownProfit = to;
+  if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = Shop.baht(to); return; }
+  (function frame(t) {
+    if (shownProfit !== to) return;
+    const k = Math.min(1, (t - t0) / 400);
+    el.textContent = Shop.baht(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(frame);
+  })(t0);
+}
+
+function renderHero() {
+  const s = month();
+  roll(s.profit);
+  $('sales').textContent = Shop.num(s.sales); $('cogs').textContent = Shop.num(s.cogs); $('exp').textContent = Shop.num(s.expenses);
+  $('inc').textContent = Shop.num(s.income); $('incRow').hidden = !s.income;
+  const days = Array.from({ length: 23 }, (_, i) => s.daily[MONTH + '-' + String(i + 1).padStart(2, '0')] || 0);
+  const max = Math.max(...days, 1), chart = $('chart');
+  if (!chart.children.length) chart.innerHTML = days.map(() => '<span></span>').join('');
+  days.forEach((v, i) => { chart.children[i].style.height = (v / max * 100) + '%'; });
+  $('todaySales').textContent = 'วันนี้ขายได้ ' + Shop.baht(days[22]);
+}
+
+function gauge(qty, min) {
+  const full = min * 3, low = qty <= min;
+  return `<div class="shelf${low ? ' low' : ''}" aria-hidden="true"><span style="width:${Math.max(0, Math.min(qty / full, 1)) * 100}%"></span><em style="left:${min / full * 100}%"></em></div>`;
+}
+const tag = (qty, min) => qty <= 0 ? '<span class="tag bad">หมด</span>' : qty <= min ? '<span class="tag">ใกล้หมด</span>' : '';
+
+function renderProducts() {
+  const stock = Shop.stock(data.products, data.moves);
+  $('sellHint').textContent = mode === 'ขาย'
+    ? 'ลองขายทรายแมว 1 ถุง แล้วดูแจ้งเตือน · ขีดบนแถบคือจำนวนขั้นต่ำ'
+    : 'ซื้อของเข้ายังไม่หักกำไร จะคิดเป็นต้นทุนตอนขายออก';
+  // The item used in the hint comes first.
+  const order = data.products.slice().sort((a, b) => (b.code === 'P03') - (a.code === 'P03'));
+  $('products').innerHTML = order.map(p => {
+    const q = stock[p.code], n = basket[p.code] || 0;
+    const money = mode === 'ขาย' ? Shop.baht(p.price) : 'ทุน ' + Shop.baht(p.cost);
+    return `<li><div class="info"><span class="name">${esc(p.name)}</span><span class="meta num"><span>${money}</span><span>เหลือ ${q} ${p.unit}</span>${tag(q, p.min)}</span>${gauge(q, p.min)}</div>
+<div class="step"><button data-code="${p.code}" data-d="-1" aria-label="ลด ${esc(p.name)}"${n ? '' : ' hidden'}>−</button><output class="num"${n ? '' : ' hidden'}>${n}</output><button class="plus" data-code="${p.code}" data-d="1" aria-label="เพิ่ม ${esc(p.name)}"${mode === 'ขาย' && n >= q ? ' disabled' : ''}>+</button></div></li>`;
+  }).join('');
+  renderPay();
+}
+
+function renderPay() {
+  let total = 0, count = 0;
+  data.products.forEach(p => { const n = basket[p.code] || 0; count += n; total += n * (mode === 'ขาย' ? p.price : p.cost); });
+  $('pay').classList.toggle('on', count > 0 && !$('v-sell').hidden);
+  if (count) $('save').textContent = (mode === 'ขาย' ? 'บันทึกการขาย ' : 'บันทึกรับของ ') + Shop.baht(total);
+}
+
+function renderOrder() {
+  const low = Shop.lowItems(data.products, data.moves), s = month();
+  $('lowCount').textContent = low.length; $('lowCount').hidden = !low.length;
+  $('low').innerHTML = low.map(i => `<li><div class="info"><span class="name">${esc(i.name)}</span><span class="meta num"><span>เหลือ ${i.qty} จากขั้นต่ำ ${i.min}</span>${tag(i.qty, i.min)}</span></div><span class="right num">สั่ง ${i.order} ${i.unit}</span></li>`).join('')
+    || '<li>สต๊อกพอทุกรายการ</li>';
+  const max = s.top.length ? s.top[0].amount : 1;
+  $('top').innerHTML = s.top.slice(0, 5).map(t => `<li><div class="info"><span class="name">${esc(t.name)}</span><span class="meta">ขายแล้ว ${t.qty}</span><div class="bar" style="width:${t.amount / max * 100}%"></div></div><span class="right">${Shop.baht(t.amount)}</span></li>`).join('');
+  $('daily').textContent = Shop.dailyText(data.products, data.moves, data.money, TODAY, data.shop);
+}
+
+function renderMoney() {
+  $('cats').innerHTML = CATS[kind].map(c => `<button type="button" data-cat="${c}" aria-pressed="${c === cat}">${c}</button>`).join('');
+  const by = Object.entries(month().byCategory).sort((a, b) => b[1] - a[1]), max = by.length ? by[0][1] : 1;
+  $('byCat').innerHTML = by.map(([c, a]) => `<li><div class="info"><span class="name">${esc(c)}</span><div class="bar" style="width:${a / max * 100}%"></div></div><span class="right">${Shop.baht(a)}</span></li>`).join('');
+}
+
+function renderSheet(flash) {
+  const names = {}; data.products.forEach(p => names[p.code] = p.name);
+  const day = d => Number(d.slice(8)) + ' ธ.ค.';
+  let head, rows;
+  if (tab === 'moves') {
+    head = ['วันที่', 'ประเภท', 'รหัส', 'ชื่อสินค้า', 'จำนวน', 'ยอดเงิน'];
+    rows = data.moves.slice(-40).reverse().map((m, i) => ({ cls: i < flash.moves ? 'new' : '', c: [day(m.date), m.type, m.code, names[m.code], m.qty, Shop.num(m.qty * m.price)] }));
+  } else if (tab === 'money') {
+    head = ['วันที่', 'ประเภท', 'หมวด', 'จำนวนเงิน'];
+    rows = data.money.slice().reverse().map((m, i) => ({ cls: i < flash.money ? 'new' : '', c: [day(m.date), m.type, m.cat, Shop.num(m.amount)] }));
+  } else {
+    const stock = Shop.stock(data.products, data.moves);
+    head = ['รหัส', 'ชื่อสินค้า', 'คงเหลือ', 'ขั้นต่ำ', 'สถานะ'];
+    rows = data.products.map(p => { const q = stock[p.code]; return { cls: q <= 0 ? 'out' : q <= p.min ? 'low' : '', c: [p.code, p.name, q, p.min, Shop.status(q, p.min)] }; });
+  }
+  $('table').className = tab;
+  $('table').innerHTML = '<thead><tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>' +
+    rows.map(r => `<tr class="${r.cls}">` + r.c.map(v => `<td${typeof v === 'number' || /^-?[\d,]+$/.test(v) ? ' class="n num"' : ''}>${esc(v)}</td>`).join('') + '</tr>').join('') + '</tbody>';
+}
+
+function render() {
+  renderHero(); renderProducts(); renderOrder(); renderMoney(); renderSheet(fresh);
+}
+
+let toastTimer;
+function toast(text) {
+  const t = $('toast'); t.textContent = text; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2200);
+}
+
+$('products').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const code = b.dataset.code, d = Number(b.dataset.d);
+  const max = mode === 'ขาย' ? Shop.stock(data.products, data.moves)[code] : 999;
+  basket[code] = Math.max(0, Math.min((basket[code] || 0) + d, max));
+  renderProducts();
+  const again = $('products').querySelector(`[data-code="${code}"][data-d="${d}"]:not([hidden]):not(:disabled)`)
+    || $('products').querySelector(`[data-code="${code}"]:not([hidden]):not(:disabled)`);
+  if (again) again.focus({ preventScroll: true });
+};
+$('clear').onclick = () => { basket = {}; renderProducts(); };
+$('save').onclick = () => {
+  let rows = 0;
+  data.products.forEach(p => {
+    const n = basket[p.code]; if (!n) return;
+    data.moves.push({ date: TODAY, type: mode, code: p.code, qty: n, price: mode === 'ขาย' ? p.price : p.cost, cost: p.cost }); rows++;
+  });
+  if (!rows) return;
+  basket = {}; fresh = { moves: rows, money: 0 }; setTab('moves', false);
+  const next = Shop.newAlerts(Shop.lowItems(data.products, data.moves), remembered);
+  remembered = next.keys;
+  render();
+  if (next.items.length) { $('alertText').textContent = Shop.alertText(next.items, data.shop); $('alert').classList.add('on'); }
+  else toast('บันทึกแล้ว ' + rows + ' แถวลงชีต');
+};
+$('alertClose').onclick = () => $('alert').classList.remove('on');
+$('reset').onclick = () => { start(); toast('กลับเป็นข้อมูลเริ่มต้นแล้ว'); };
+
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+  mode = b.dataset.mode; basket = {};
+  document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  renderProducts();
+});
+document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => {
+  kind = b.dataset.kind; cat = null; $('err').textContent = '';
+  document.querySelectorAll('[data-kind]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  renderMoney();
+});
+$('cats').onclick = e => { const b = e.target.closest('button'); if (b) { cat = b.dataset.cat; $('err').textContent = ''; renderMoney(); } };
+$('moneyForm').onsubmit = e => {
+  e.preventDefault();
+  const typed = $('amount').value.replace(/[๐-๙]/g, d => d.charCodeAt(0) - 0x0E50);
+  const text = typed.replace(/,/g, '').trim(), amount = Number(text);
+  if (!cat) { $('err').textContent = 'เลือกหมวดก่อน'; return; }
+  if (!/^\d+(\.\d{1,2})?$/.test(text) || amount <= 0 || amount > 1000000) { $('err').textContent = 'ใส่จำนวนเงินเป็นตัวเลข ไม่เกิน 1,000,000'; return; }
+  data.money.push({ date: TODAY, type: kind, cat, note: '', amount });
+  fresh = { moves: 0, money: 1 }; setTab('money', false);
+  $('amount').value = ''; $('err').textContent = ''; $('amount').blur(); cat = null;
+  render(); toast('บันทึกแล้ว กำไรด้านบนอัปเดตทันที');
+  scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+function setTab(name, draw = true) {
+  tab = name;
+  document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-pressed', x.dataset.tab === name));
+  if (draw) renderSheet({ moves: 0, money: 0 });
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+
+const wide = matchMedia('(min-width:1000px)');
+function view(name) {
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-selected', b.dataset.view === name));
+  ['sell', 'order', 'money', 'sheet'].forEach(v => { $('v-' + v).hidden = v !== name; });
+  $('left').hidden = name === 'sheet';
+  renderPay();
+}
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => view(b.dataset.view));
+wide.addEventListener('change', () => { if (wide.matches && !$('v-sheet').hidden) view('sell'); });
+
+start();
+})();
+</script>
+</body>
+</html>
