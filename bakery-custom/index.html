@@ -24,196 +24,213 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="image" href="img/cake.webp" imagesrcset="img/cake-m.webp 760w, img/cake.webp 1200w" imagesizes="(min-width: 900px) 47vw, 100vw">
   <link rel="stylesheet" href="tokens.css">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=Noto+Serif+Thai:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600&family=Pridi:wght@300;500;700&display=swap" rel="stylesheet">
 
   <style>
-    /* CUSTOM PLAN. A layout drawn for this shop: browse by occasion, then see how a custom cake is agreed.
-       Same brand family as bakery-brand (berry, butter, Noto Serif Thai), different page structure. */
+    /* CUSTOM PLAN. One idea carries the page: a birthday cake with lit candles, and a colour per occasion.
+       Berry, butter and pink come from the cake itself. Full-width colour, big lettering, no cards. */
     :root {
-      --wall:   #FBF6F3;
       --berry:  #8E1F45;
-      --berry-deep: #5E1230;
-      --butter: #F2C14E;
-      --butter-soft: #F7D98A;
-      --ink:    #2B1A1F;
-      --muted:  #6B5057;
-      --paper:  #FFFFFF;
+      --deep:   #4A0E27;
+      --butter: #F6BC3D;
+      --pink:   #F9C9D0;
+      --cream:  #FFF5E6;
+      --ink:    #2B1019;
       --line-green: #06C755;
-      --hair: rgb(142 31 69 / .16);
+      --pad: clamp(16px, 4.4vw, 72px);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
-    body { font-family: "IBM Plex Sans Thai", sans-serif; background: var(--wall); color: var(--ink); line-height: 1.65; font-size: 17px; }
-    img { display: block; width: 100%; height: 100%; object-fit: cover; background: #eadfe0; }
+    body { font-family: "IBM Plex Sans Thai", sans-serif; background: var(--cream); color: var(--ink); line-height: 1.65; font-size: 17px; overflow-x: clip; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
     a { color: inherit; }
-    .wrap { max-width: 1120px; margin: 0 auto; padding-inline: 16px; }
-    @media (min-width: 760px) { .wrap { padding-inline: 32px; } }
     .nb { white-space: nowrap; }
-    h1, h2, h3, .serif { font-family: "Noto Serif Thai", serif; font-weight: 500; line-height: 1.3; }
-    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--berry); outline-offset: 2px; }
-    [id] { scroll-margin-top: 112px; }
-    .tone { position: relative; overflow: hidden; }
-    .tone::after { content: ""; position: absolute; inset: 0; background: var(--berry); mix-blend-mode: soft-light; opacity: .14; pointer-events: none; }
+    .in { max-width: 1680px; margin-inline: auto; padding-inline: var(--pad); }
+    h1, h2, h3, .big { font-family: "Pridi", serif; font-weight: 700; line-height: 1.22; }
+    h2 { font-size: clamp(2.6rem, 6.6vw, 6.6rem); text-wrap: balance; }
+    h2 span, h1 span { display: inline-block; }
+    a:focus-visible, button:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+    [id] { scroll-margin-top: 64px; }
+    .sample { font-size: 15px; font-weight: 600; }
 
     /* demo strip (demo only) */
-    .demo-strip { background: var(--ink); color: var(--paper); font-size: 14px; }
-    .demo-strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; padding-block: 4px; }
-    .mode { display: flex; align-items: center; gap: 4px; }
-    .mode a, .mode button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font: inherit; font-weight: 600; color: var(--butter-soft); text-decoration: none; background: none; border: 0; cursor: pointer; border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; }
-    .mode a[aria-current="page"] { background: var(--paper); color: var(--ink); }
+    .demo-strip { background: var(--ink); color: var(--cream); font-size: 13px; }
+    .demo-strip .in { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; }
+    .mode { display: flex; gap: 4px; }
+    .mode a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; font-weight: 600; color: var(--butter); text-decoration: none; touch-action: manipulation; }
+    .mode a[aria-current="page"] { color: var(--cream); box-shadow: inset 0 -3px 0 var(--cream); }
 
-    /* top bar: wordmark, occasion chips that follow the page, language, LINE */
-    .top { position: sticky; top: 0; z-index: 10; background: rgb(251 246 243 / .92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--hair); }
-    .top .wrap { display: flex; align-items: center; gap: 12px; min-height: 60px; }
-    .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; margin-right: auto; }
-    .brand svg { width: 32px; height: 32px; color: var(--berry); }
-    .brand b { font-family: "Noto Serif Thai", serif; font-weight: 500; font-size: 1.25rem; color: var(--berry); }
-    .brand b { white-space: nowrap; }
-    @media (max-width: 899px) { .top .cta { display: none; } }
-    .chips { display: none; gap: 4px; }
-    @media (min-width: 900px) { .chips { display: flex; } }
-    .chips a { text-decoration: none; padding: 8px 16px; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; font-size: 15px; border-radius: 999px; transition: background 120ms var(--ease-out), color 120ms var(--ease-out); }
-    .chips a[aria-current="true"] { background: var(--berry); color: var(--paper); }
-    .lang { display: flex; border: 1.5px solid var(--berry); border-radius: var(--r-sm); corner-shape: var(--corner); overflow: hidden; }
-    .lang button { font: inherit; font-size: 15px; font-weight: 600; min-width: 48px; min-height: 40px; background: none; color: var(--berry); border: 0; cursor: pointer; touch-action: manipulation; }
-    .lang button[aria-pressed="true"] { background: var(--berry); color: var(--paper); }
-    .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 20px; background: var(--line-green); color: var(--ink); font-weight: 600; text-decoration: none; border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; transition: transform var(--press) var(--ease-out); white-space: nowrap; }
-    .cta:active, .btn:active { transform: scale(.97); }
-    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 20px; border: 1.5px solid var(--berry); color: var(--berry); font-weight: 600; text-decoration: none; border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; transition: transform var(--press) var(--ease-out); }
-    .btn.solid { background: var(--berry); color: var(--paper); }
+    /* top bar */
+    .top { position: sticky; top: 0; z-index: 10; background: var(--berry); color: var(--cream); }
+    .top .in { display: flex; align-items: center; gap: 12px 24px; min-height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; margin-right: auto; font-family: "Pridi", serif; font-weight: 700; font-size: 1.5rem; white-space: nowrap; }
+    .brand svg { width: 30px; height: 30px; color: var(--butter); }
+    .links { display: none; gap: 24px; }
+    @media (min-width: 1000px) { .links { display: flex; } }
+    .links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 600; font-size: 16px; }
+    .links a[aria-current="true"], .links a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; text-decoration-color: var(--butter); }
+    .lang { display: flex; }
+    .lang button { font: inherit; font-size: 15px; font-weight: 600; min-width: 44px; min-height: 44px; background: none; color: inherit; border: 0; cursor: pointer; opacity: .75; touch-action: manipulation; }
+    .lang button[aria-pressed="true"] { opacity: 1; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; text-decoration-color: var(--butter); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 22px; font: inherit; font-weight: 600; text-decoration: none; color: inherit; background: none; border: 2px solid currentColor; border-radius: var(--r-sm); corner-shape: var(--corner); cursor: pointer; touch-action: manipulation; transition: transform var(--press) var(--ease-out); }
+    .btn:active { transform: scale(.97); }
+    .btn.butter { background: var(--butter); border-color: var(--butter); color: var(--ink); }
+    .btn.line { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
+    .top .btn { min-height: 44px; }
+    @media (max-width: 899px) { .top .btn { display: none; } }
 
-    /* hero: headline left, one tall photo right */
-    .hero { display: grid; gap: 32px; padding: 32px 0 64px; align-items: center; }
-    @media (min-width: 900px) { .hero { grid-template-columns: 1.05fr .95fr; gap: 64px; padding: 64px 0 96px; } }
-    .hero h1 { font-size: clamp(2.2rem, 7.5vw, 3.9rem); color: var(--berry-deep); text-wrap: balance; }
-    .hero p.lead { margin-top: 16px; max-width: 30em; font-size: 1.1rem; }
-    .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-    .now { margin-top: 16px; font-weight: 600; color: var(--berry); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
-    .now::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
-    .now.is-open { color: #04612A; }
-    .hero-photo { aspect-ratio: 4 / 5; border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-float); }
-    .hero-photo img { object-position: 50% 45%; }
-    @media (min-width: 900px) { .hero-photo { aspect-ratio: 4 / 5; max-height: 78svh; } }
+    /* hero: the headline and the cake share the screen */
+    .hero { position: relative; z-index: 2; overflow-x: clip; background: var(--berry); color: var(--cream); }
+    .hero .in { position: relative; padding-top: clamp(16px, 4svh, 48px); }
+    .hero h1 { font-size: 16.6vw; line-height: 1.2; letter-spacing: -.01em; }
+    .hero h1 span { display: block; white-space: nowrap; }
+    .hero .lead { margin-top: 12px; max-width: 27em; font-size: 1.12rem; }
+    .hero .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 20px; }
+    .now { margin-top: 14px; font-weight: 600; }
+    .cake { position: relative; width: min(108vw, 560px); margin: 72px 0 -48px 50%; transform: translateX(-50%); aspect-ratio: 1200 / 1289; }
+    .cake img { object-fit: contain; }
+    @media (min-width: 900px) {
+      .hero .in { min-height: calc(100svh - 108px); display: flex; flex-direction: column; justify-content: space-between; padding-bottom: 48px; }
+      .hero h1 { font-size: min(10.3vw, 19svh, 176px); }
+      .hero .lead { font-size: 1.25rem; }
+      .cake { position: absolute; right: calc(var(--pad) * .4); bottom: -56px; width: min(47vw, 84svh, 860px); margin: 0; transform: none; }
+      .copy { max-width: 46%; }
+    }
 
-    /* occasion chapters: big photo one side, items on hairline rows the other, sides swap */
-    .chapter { display: grid; gap: 24px; padding: 48px 0; border-top: 1px solid var(--hair); align-items: center; }
-    @media (min-width: 900px) { .chapter { grid-template-columns: 7fr 5fr; gap: 64px; padding: 80px 0; } .chapter.flip { grid-template-columns: 5fr 7fr; } .chapter.flip .photos { order: 2; } }
-    .chapter .kicker { font-weight: 600; color: var(--berry); font-size: 15px; }
-    .chapter h2 { font-size: clamp(1.8rem, 5vw, 2.7rem); color: var(--berry-deep); margin-top: 4px; }
-    .chapter p.about { margin-top: 12px; max-width: 28em; }
-    .rows { margin-top: 20px; }
-    .row { display: grid; grid-template-columns: 1fr auto; gap: 0 16px; padding: 12px 0; border-top: 1px solid var(--hair); }
-    .row:last-child { border-bottom: 1px solid var(--hair); }
-    .row .nm { font-weight: 600; }
-    .row .lead-days { grid-column: 1; font-size: 14px; color: var(--muted); }
-    .row .pr { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-family: "Noto Serif Thai", serif; font-size: 1.35rem; color: var(--berry); font-variant-numeric: tabular-nums; }
-    .row .pr::after { content: " ฿"; font-family: "IBM Plex Sans Thai", sans-serif; font-size: 15px; color: var(--muted); }
-    .row.out .nm, .row.out .pr { opacity: .5; }
-    .row.out .pr { text-decoration: line-through; }
-    .tagx { display: inline-block; margin-left: 8px; padding: 0 8px; font-size: 13px; font-weight: 600; background: var(--butter); color: var(--ink); border-radius: 6px; vertical-align: 2px; }
-    .photos { display: grid; gap: 12px; }
-    .photos .big { aspect-ratio: 4 / 3; border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-raised); }
-    .photos.pair { grid-template-columns: 1fr 1fr; }
-    .photos.pair .big { aspect-ratio: 4 / 5; }
-    .photos.pair .big:first-child { grid-column: 1 / -1; aspect-ratio: 16 / 10; }
-    .photos figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+    /* candle flames: one per wick, placed as % of the photo */
+    .flame { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--s, 1) * 2.5%); aspect-ratio: 1 / 2.1; translate: -50% -92%; transform-origin: 50% 100%; border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%; background: radial-gradient(ellipse at 50% 78%, #fff 0 18%, #FFE58A 42%, #FF9E2C 78%, #FF7A1A); box-shadow: 0 0 1.4vw .35vw rgb(255 190 80 / .55); animation: flick 1.1s ease-in-out infinite alternate; animation-delay: calc(var(--d) * -1s); transition: scale 160ms var(--ease-out), opacity 160ms; transition-delay: calc(var(--d) * 260ms); pointer-events: none; }
+    @keyframes flick { 0% { transform: rotate(-4deg) scaleY(.94); } 40% { transform: rotate(3deg) scaleY(1.06); } 100% { transform: rotate(-1deg) scaleY(1); } }
+    .cake.out .flame { scale: .1; opacity: 0; }
+    .smoke { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: 1.2%; height: 9%; translate: -50% -100%; opacity: 0; background: linear-gradient(to top, rgb(255 245 230 / .8), transparent); filter: blur(3px); border-radius: 50%; pointer-events: none; }
+    .cake.out .smoke { animation: smoke 1.5s var(--ease-out) calc(var(--d) * 260ms + 120ms) 1; }
+    @keyframes smoke { 0% { opacity: 0; transform: translateY(20%) scaleY(.3); } 25% { opacity: .8; } 100% { opacity: 0; transform: translate(60%, -70%) scaleY(1.5); } }
 
-    /* from idea to cake: brief, mockup, final */
-    .path { background: var(--berry-deep); color: var(--paper); border-radius: var(--r-lg); corner-shape: var(--corner); padding: 40px 20px; margin-top: 16px; }
-    @media (min-width: 760px) { .path { padding: 64px 48px; } }
-    .path h2 { font-size: clamp(1.8rem, 5vw, 2.6rem); }
-    .path .sub { opacity: .9; max-width: 34em; margin-top: 8px; }
-    .steps { display: grid; gap: 16px; margin-top: 32px; }
-    @media (min-width: 900px) { .steps { grid-template-columns: repeat(3, 1fr); gap: 24px; } }
-    .step { background: var(--paper); color: var(--ink); border-radius: var(--r-md); corner-shape: var(--corner); padding: 8px; display: grid; gap: 0; align-content: start; }
-    .step .cap { padding: 12px 12px 8px; }
-    .step .cap b { display: block; font-family: "Noto Serif Thai", serif; font-weight: 500; font-size: 1.2rem; color: var(--berry); }
-    .step .cap span { font-size: 15px; color: var(--muted); }
-    .step .body { margin: 0 4px 4px; border-radius: var(--r-md-in); corner-shape: var(--corner); overflow: hidden; }
-    .step { grid-template-rows: auto 1fr; }
-    .step .photo { min-height: 200px; }
-    .step .photo img { position: absolute; inset: 0; }
-    .spec { background: var(--wall); padding: 16px; font-size: 15px; min-height: 100%; }
-    .spec dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
-    .spec dt { color: var(--muted); }
-    .spec dd { font-weight: 600; }
-    .spec .stamp { margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgb(142 31 69 / .4); font-size: 14px; color: var(--muted); }
-    .path .note { margin-top: 20px; font-size: 15px; opacity: .88; max-width: 40em; }
+    /* menu lines: big name, big price, one thin rule */
+    .rows { margin-top: 32px; }
+    .row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 20px; padding: 14px 0; border-top: 2px solid currentColor; }
+    .row .nm, .row .pr { font-family: "Pridi", serif; font-weight: 500; font-size: clamp(1.25rem, 1.9vw, 1.9rem); line-height: 1.35; }
+    .row .pr { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .row .lead-days { grid-column: 1 / -1; font-size: 15px; }
+    .row.out .nm { text-decoration: line-through; text-decoration-thickness: 2px; }
+    .tagx { display: inline-block; font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 600; font-size: 15px; margin-left: 10px; white-space: nowrap; }
+    .tagx::before { content: "● "; font-size: 10px; vertical-align: 3px; }
+    .about { margin-top: 16px; max-width: 30em; font-size: 1.12rem; }
+
+    /* birthdays: photo to the edge, butter beside it */
+    .birthday { background: var(--butter); color: var(--deep); }
+    .birthday .txt { padding: 88px var(--pad) 64px; }
+    .birthday .pic { height: 108vw; }
+    .birthday h2 { font-size: clamp(2.6rem, 5vw, 5.4rem); }
+    @media (min-width: 900px) {
+      .birthday { display: grid; grid-template-columns: 1fr 1fr; }
+      .birthday .pic { height: auto; min-height: 780px; position: relative; } .birthday .pic img { position: absolute; inset: 0; }
+      .birthday .txt { padding: 128px var(--pad) 96px; align-self: center; }
+    }
+
+    /* gifts: three boxes, photo first, name and price under each */
+    .gifts { background: var(--pink); color: var(--deep); padding-top: 72px; }
+    .gifts .head { display: grid; gap: 0 48px; }
+    @media (min-width: 900px) { .gifts { padding-top: 112px; } .gifts .head { grid-template-columns: 2fr 1fr; align-items: end; } }
+    .boxes { display: grid; margin-top: 40px; }
+    .box img { height: 88vw; }
+    .box .row { border: 0; padding: 16px var(--pad) 40px; }
+    @media (min-width: 760px) { .boxes { grid-template-columns: repeat(3, 1fr); margin-top: 64px; } .box img { height: 40vw; max-height: 720px; } .box .row { padding: 20px 24px 56px; } .box:first-child .row { padding-left: var(--pad); } }
+
+    /* every day: the tart turns as you scroll */
+    .everyday { background: var(--cream); color: var(--deep); overflow: clip; }
+    .everyday .in { display: grid; gap: 24px; padding-block: 0 72px; }
+    .tart { width: 118vw; margin: -8vw 0 0 -34vw; aspect-ratio: 1; }
+    .tart img { object-fit: contain; }
+    @supports (animation-timeline: view()) { .tart img { animation: turn linear both; animation-timeline: view(); } }
+    @keyframes turn { from { transform: rotate(-38deg); } to { transform: rotate(38deg); } }
+    @media (min-width: 900px) {
+      .everyday .in { grid-template-columns: 1fr 1fr; align-items: center; gap: 72px; padding-block: 40px; }
+      .tart { width: min(54vw, 940px); margin: 0; justify-self: end; }
+      .everyday h2 { font-size: clamp(2.6rem, 5vw, 5.4rem); }
+    }
+
+    /* from idea to cake */
+    .path { background: var(--deep); color: var(--cream); padding-block: 72px; }
+    .path .sub { margin-top: 12px; max-width: 34em; font-size: 1.12rem; }
+    .steps { display: grid; gap: 48px; margin-top: 48px; }
+    .step { display: grid; align-content: start; gap: 4px; }
+    .step h3 { font-size: 1.8rem; }
+    .step h3 i { font-style: normal; color: var(--butter); margin-right: 8px; }
+    .slip { margin-top: 16px; background: var(--cream); color: var(--ink); padding: 24px 20px; }
+    .slip dl { display: grid; grid-template-columns: auto 1fr; }
+    .slip dt, .slip dd { padding: 7px 0; border-bottom: 1px dashed rgb(74 14 39 / .35); }
+    .slip dt { padding-right: 20px; }
+    .slip dd { font-weight: 600; text-align: right; }
+    .slip p { margin-top: 14px; font-size: 15px; }
+    .done { margin-top: 16px; background: var(--butter); padding: 28px 20px 12px; min-height: 340px; }
+    .done img { object-fit: contain; max-height: 420px; }
+    .path .note { margin-top: 32px; font-size: 15px; max-width: 44em; }
+    @media (min-width: 900px) { .path { padding-block: 112px; } .steps { grid-template-columns: repeat(3, 1fr); gap: 32px; } }
 
     /* free days */
-    .days { padding: 80px 0 24px; }
-    .days h2 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); color: var(--berry-deep); }
-    .days .sample { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--berry); border: 1.5px solid var(--berry); padding: 0 8px; border-radius: 6px; }
-    .strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 20px; }
-    .day { text-align: center; padding: 8px 0 10px; background: var(--paper); border-radius: var(--r-sm); corner-shape: var(--corner); box-shadow: var(--shadow-raised); font-variant-numeric: tabular-nums; }
-    .day small { display: block; font-size: 12px; color: var(--muted); }
-    .day b { display: block; font-family: "Noto Serif Thai", serif; font-weight: 500; font-size: 1.15rem; }
-    .day i { display: block; font-style: normal; font-size: 12px; font-weight: 600; }
-    .day.free i { color: #1E6B3A; }
-    .day.few i { color: #8A5A00; }
-    .day.full, .day.closed { background: transparent; box-shadow: inset 0 0 0 1px var(--hair); color: var(--muted); }
-    .day.full i, .day.closed i { color: var(--muted); font-weight: 400; }
-    .legend { margin-top: 12px; font-size: 14px; color: var(--muted); }
+    .days { background: var(--cream); color: var(--deep); padding-block: 72px; }
+    .strip { display: grid; grid-template-columns: repeat(7, 1fr); margin-top: 32px; border-top: 2px solid; }
+    .day { padding: 10px 0 14px; border-bottom: 2px solid var(--deep); font-variant-numeric: tabular-nums; }
+    .day small, .day i { display: block; font-size: 13px; font-style: normal; font-weight: 600; line-height: 1.4; }
+    .day b { display: block; font-family: "Pridi", serif; font-weight: 700; font-size: clamp(1.7rem, 5.6vw, 5.6rem); line-height: 1.25; }
+    .day.free b, .day.few b { color: var(--berry); }
+    .day.full b, .day.closed b { font-weight: 300; opacity: .55; }
+    .day.full b { text-decoration: line-through; text-decoration-thickness: 2px; }
+    .day.full i, .day.closed i { font-weight: 400; }
+    @media (min-width: 900px) { .days { padding-block: 112px; } .day small, .day i { font-size: 16px; } }
+    .legend { margin-top: 20px; max-width: 40em; }
 
     /* reviews (sample) */
-    .quotes { display: grid; gap: 0; margin-top: 16px; }
-    @media (min-width: 760px) { .quotes { grid-template-columns: repeat(3, 1fr); gap: 32px; } }
-    .quotes figure { padding: 16px 0; border-top: 1px solid var(--hair); }
-    .quotes blockquote { font-family: "Noto Serif Thai", serif; font-size: 1.15rem; line-height: 1.55; }
-    .quotes figcaption { margin-top: 8px; font-size: 15px; color: var(--muted); }
-    .reviews { padding: 48px 0 24px; }
-    .reviews h2 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); color: var(--berry-deep); }
-    .reviews .sample { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--berry); border: 1.5px solid var(--berry); padding: 0 8px; border-radius: 6px; }
+    .reviews { background: var(--pink); color: var(--deep); padding-block: 72px; }
+    .quotes { display: grid; gap: 32px; margin-top: 32px; }
+    .quotes blockquote { font-family: "Pridi", serif; font-weight: 500; font-size: clamp(1.5rem, 2.3vw, 2.2rem); line-height: 1.4; text-wrap: balance; }
+    .quotes figcaption { margin-top: 10px; font-size: 15px; }
+    @media (min-width: 900px) { .reviews { padding-block: 112px; } .quotes { grid-template-columns: repeat(3, 1fr); gap: 48px; } }
 
-    /* closing: order + pickup */
-    .close { margin-top: 56px; background: var(--paper); border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-raised); padding: 32px 20px; display: grid; gap: 32px; }
-    @media (min-width: 760px) { .close { grid-template-columns: 1fr 1fr; gap: 56px; padding: 48px; } }
-    .close h2 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); color: var(--berry-deep); }
-    .close h3 { font-size: 1.05rem; margin: 20px 0 8px; font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 600; }
-    .close p + p { margin-top: 8px; }
-    .hours-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgb(0 0 0 / .08); font-variant-numeric: tabular-nums; }
-    .hours-row.today { color: var(--berry); font-weight: 600; }
-    .btns { display: grid; gap: 8px; margin-top: 16px; }
+    /* order + pickup */
+    .visit { background: var(--berry); color: var(--cream); padding-block: 72px; }
+    .visit .grid { display: grid; gap: 48px; margin-top: 24px; }
+    .visit p { max-width: 32em; font-size: 1.12rem; } .visit p + p { margin-top: 12px; }
+    .visit .btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .visit h3 { font-size: 1.5rem; margin-bottom: 8px; }
+    .hours-row { display: flex; justify-content: space-between; padding: 9px 0; border-top: 1px solid rgb(255 245 230 / .4); font-variant-numeric: tabular-nums; }
+    .hours-row.today { color: var(--butter); font-weight: 600; }
+    @media (min-width: 900px) { .visit { padding-block: 112px; } .visit .grid { grid-template-columns: 1fr 1fr; gap: 96px; margin-top: 40px; } }
 
     /* what this package includes (demo only) */
-    .package { margin: 48px 0 64px; border: 2px dashed rgb(142 31 69 / .5); padding: 24px; background: rgb(255 255 255 / .55); border-radius: var(--r-lg); corner-shape: var(--corner); }
-    .package h2 { color: var(--berry); font-size: 1.5rem; }
-    .package h3 { font-size: 17px; margin: 0 0 8px; font-family: "IBM Plex Sans Thai", sans-serif; font-weight: 600; }
-    .package .price-tag { color: var(--berry); }
-    .package-grid { display: grid; gap: 24px; margin-top: 16px; }
+    .package { padding-block: 72px; }
+    .package .in { max-width: 1180px; }
+    .package h2 { font-size: clamp(1.9rem, 3.4vw, 2.8rem); color: var(--berry); }
+    .package h3 { font-size: 1.3rem; margin-bottom: 8px; }
+    .package-grid { display: grid; gap: 24px; margin-top: 32px; }
     @media (min-width: 760px) { .package-grid { grid-template-columns: 1fr 1fr; gap: 48px; } }
-    .package ul { padding-left: 20px; }
-    .package li + li { margin-top: 4px; }
-    .package .small { font-size: 15px; color: var(--muted); margin-top: 16px; }
-    .compare { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 15px; }
-    .compare th, .compare td { text-align: left; vertical-align: top; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--hair); }
-    .compare thead th { color: var(--berry); }
-    .compare tbody th { font-weight: 400; color: var(--muted); width: 28%; }
+    .package ul { padding-left: 20px; } .package li + li { margin-top: 4px; }
+    .package .small { font-size: 15px; margin-top: 24px; max-width: 50em; }
+    .compare { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 16px; }
+    .compare th, .compare td { text-align: left; vertical-align: top; padding: 10px 10px 10px 0; border-bottom: 1px solid rgb(74 14 39 / .25); }
+    .compare tbody th { font-weight: 400; width: 24%; }
     .compare td:last-child { font-weight: 600; }
-    .pkg-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .pkg-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 
-    footer { margin-top: 64px; background: var(--berry); color: var(--paper); text-align: center; padding: 40px 16px; font-size: 15px; border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
-    footer svg { width: 36px; height: 36px; color: var(--butter-soft); margin: 0 auto 8px; display: block; }
-    footer .credits { opacity: .9; font-size: 13px; margin-top: 12px; max-width: 46em; margin-inline: auto; }
+    footer { background: var(--deep); color: var(--cream); padding-block: 48px; font-size: 15px; }
+    footer .big { font-size: 1.6rem; }
+    footer .credits { font-size: 13px; margin-top: 12px; max-width: 60em; }
     footer .credit-list { list-style: none; margin-top: 4px; }
-    footer .credit-list a { color: inherit; }
 
     /* phone dock */
     .dock { display: none; }
     @media (max-width: 899px) {
-      .dock { display: grid; grid-template-columns: 1fr 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--berry); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); gap: 8px; box-shadow: var(--shadow-float); border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
-      .dock a { min-height: 48px; display: flex; align-items: center; justify-content: center; color: #fff; text-decoration: none; font-weight: 600; border: 1.5px solid rgb(255 255 255 / .5); border-radius: var(--r-sm); corner-shape: var(--corner); touch-action: manipulation; }
-      .dock a.go { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
+      .dock { display: grid; grid-template-columns: 1fr 1.6fr; position: fixed; inset: auto 0 0; z-index: 20; background: var(--deep); color: var(--cream); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); gap: 8px; }
       body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
     }
-
-    /* Plan links on phones: one row of four equal buttons, name over price */
     @media (max-width: 599px) {
-      .demo-strip .mode { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
-      .demo-strip .mode a { justify-content: center; text-align: center; padding: 4px 2px; line-height: 1.3; word-spacing: 100vw; }
+      .demo-strip .in { padding-block: 6px 0; }
+      .mode { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
+      .mode a { justify-content: center; text-align: center; padding: 2px; line-height: 1.3; word-spacing: 100vw; }
     }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
   </style>
 </head>
 <body>
@@ -232,7 +249,7 @@
 
   <!-- DEMO LABEL + LADDER LINKS (delete for a real client) -->
   <div class="demo-strip">
-    <div class="wrap">
+    <div class="in">
       <span data-en="Sample: Custom bakery site ฿3,900">ตัวอย่างเว็บร้านเบเกอรี่ แพ็กเกจ Custom ฿3,900</span>
       <div class="mode" role="group" aria-label="เลือกแบบ" data-en-label="Pick a version">
         <a href="../bakery-starter/">Starter ฿1,500</a>
@@ -244,125 +261,123 @@
   </div>
 
   <div class="top">
-    <div class="wrap">
-      <a class="brand" href="#top" aria-label="Nuan Bakes"><svg aria-hidden="true"><use href="#mark"/></svg><b>Nuan Bakes</b></a>
-      <nav class="chips" aria-label="โอกาส" data-en-label="Occasions">
+    <div class="in">
+      <a class="brand" href="#top" aria-label="Nuan Bakes"><svg aria-hidden="true"><use href="#mark"/></svg>Nuan Bakes</a>
+      <nav class="links" aria-label="โอกาส" data-en-label="Occasions">
         <a href="#birthday" data-en="Birthdays">วันเกิด</a><a href="#gifts" data-en="Gifts">ของขวัญ</a><a href="#everyday" data-en="Every day">ทุกวัน</a><a href="#process" data-en="How we agree a cake">ออกแบบเค้ก</a><a href="#visit" data-en="Pickup">รับของ</a>
       </nav>
       <div class="lang" role="group" aria-label="ภาษา / Language">
         <button type="button" data-lang="th" aria-pressed="true" lang="th">TH</button>
         <button type="button" data-lang="en" aria-pressed="false" lang="en">EN</button>
       </div>
-      <a class="cta" href="../line-demo/" data-en="Order on LINE">สั่งทางไลน์</a>
+      <a class="btn butter" href="../line-demo/" data-en="Order on LINE">สั่งทางไลน์</a>
     </div>
   </div>
 
-  <main class="wrap" id="top">
+  <main id="top">
 
     <!-- HERO -->
     <header class="hero">
-      <div>
-        <h1 data-en="A cake for the day you have in mind.">เค้กสำหรับวันที่คุณคิดไว้</h1>
-        <p class="lead" data-en="Home-baked in Nonthaburi, one order at a time. Tell us the occasion and the day, and we agree the cake with you before we bake.">อบที่บ้านในนนทบุรี ทีละออเดอร์ บอกโอกาสและวันที่ต้องการ เราคุยแบบเค้กกับคุณก่อนลงมืออบ</p>
-        <div class="actions">
-          <a class="cta" href="../line-demo/" data-en="Tell us your day on LINE">ทักไลน์บอกวันของคุณ</a>
-          <a class="btn" href="#process" data-en="See how it works">ดูขั้นตอน</a>
+      <div class="in">
+        <h1 data-en="&lt;span&gt;A cake for&lt;/span&gt; &lt;span&gt;your day&lt;/span&gt;"><span>เค้กสำหรับ</span> <span>วันที่คุณคิดไว้</span></h1>
+        <div class="copy">
+          <p class="lead" data-en="Home-baked in Nonthaburi, one order at a time. Tell us the occasion and the day, and we agree the cake with you before we bake.">อบที่บ้านในนนทบุรี ทีละออเดอร์ บอกโอกาสและวันที่ต้องการ เราคุยแบบเค้กกับคุณก่อนลงมืออบ</p>
+          <div class="actions">
+            <a class="btn butter" href="../line-demo/" data-en="Tell us your day on LINE">ทักไลน์บอกวันของคุณ</a>
+            <button class="btn" id="blow" type="button">เป่าเทียน</button>
+          </div>
+          <p class="now" data-now>พุธ–อาทิตย์ 10:00–18:00</p>
         </div>
-        <p class="now" data-now>พุธ–อาทิตย์ 10:00–18:00</p>
+        <div class="cake" id="cake">
+          <img src="img/cake.webp" srcset="img/cake-m.webp 760w, img/cake.webp 1200w" sizes="(min-width: 900px) 47vw, 100vw" alt="เค้กวันเกิดติดมาการองสีชมพู เหลือง ฟ้า มีสตรอว์เบอร์รีและเทียนอยู่ด้านบน" data-en-alt="A birthday cake covered in pink, yellow and teal macarons, with strawberries and candles on top" width="1200" height="1289" fetchpriority="high">
+          <span aria-hidden="true"><i class="flame" style="--x:21.53;--y:6.92;--s:1;--d:0.0"></i><i class="flame" style="--x:46.11;--y:0.19;--s:1;--d:0.7"></i><i class="flame" style="--x:78.68;--y:5.30;--s:1;--d:0.3"></i><i class="flame" style="--x:81.04;--y:9.37;--s:1;--d:1.0"></i><i class="flame" style="--x:51.60;--y:19.33;--s:1;--d:0.6"></i><i class="flame" style="--x:33.82;--y:25.79;--s:0.8;--d:0.2"></i><i class="flame" style="--x:42.15;--y:30.32;--s:0.8;--d:0.9"></i><i class="flame" style="--x:57.08;--y:23.08;--s:0.8;--d:0.5"></i><i class="flame" style="--x:62.15;--y:21.78;--s:0.8;--d:0.1"></i><i class="flame" style="--x:60.83;--y:27.80;--s:0.8;--d:0.8"></i><i class="flame" style="--x:46.39;--y:20.69;--s:0.8;--d:0.4"></i><i class="smoke" style="--x:21.53;--y:6.92;--s:1;--d:0.0"></i><i class="smoke" style="--x:46.11;--y:0.19;--s:1;--d:0.7"></i><i class="smoke" style="--x:78.68;--y:5.30;--s:1;--d:0.3"></i><i class="smoke" style="--x:81.04;--y:9.37;--s:1;--d:1.0"></i><i class="smoke" style="--x:51.60;--y:19.33;--s:1;--d:0.6"></i><i class="smoke" style="--x:33.82;--y:25.79;--s:0.8;--d:0.2"></i><i class="smoke" style="--x:42.15;--y:30.32;--s:0.8;--d:0.9"></i><i class="smoke" style="--x:57.08;--y:23.08;--s:0.8;--d:0.5"></i><i class="smoke" style="--x:62.15;--y:21.78;--s:0.8;--d:0.1"></i><i class="smoke" style="--x:60.83;--y:27.80;--s:0.8;--d:0.8"></i><i class="smoke" style="--x:46.39;--y:20.69;--s:0.8;--d:0.4"></i></span>
+        </div>
       </div>
-      <figure class="hero-photo tone"><img src="img/hero.jpg" alt="ทาร์ตผลไม้รวมในกล่องกระดาษ" data-en-alt="A fruit tart in a paper box" width="1600" height="1200" fetchpriority="high"></figure>
     </header>
 
-    <!-- CHAPTER: birthdays -->
-    <section id="birthday" class="chapter" aria-labelledby="h-birthday">
-      <div class="photos">
-        <figure><div class="big tone"><img src="img/layer-cake.jpg" alt="เค้กช็อกโกแลตหลายชั้นหน้าตัด" data-en-alt="A chocolate layer cake, cut open" loading="lazy" width="1000" height="667"></div><figcaption data-en="Rainbow layer cake: purple, orange and pink sponge">เค้กเลเยอร์สีรุ้ง ชั้นม่วง ส้ม ชมพู</figcaption></figure>
-      </div>
-      <div>
-        <p class="kicker" data-en="For birthdays">สำหรับวันเกิด</p>
-        <h2 id="h-birthday" data-en="Made to the day, and to the name">อบตามวัน และตามชื่อ</h2>
+    <!-- BIRTHDAYS -->
+    <section id="birthday" class="birthday" aria-labelledby="h-birthday">
+      <div class="pic"><img src="img/named-cake.jpg" alt="เค้กผลไม้มีป้ายชื่อเขียนมือ ผูกโบสีเหลือง" data-en-alt="A fruit cake with a hand-written name plaque and a yellow ribbon" loading="lazy" width="1413" height="1500"></div>
+      <div class="txt">
+        <h2 id="h-birthday" data-en="&lt;span&gt;Made to the day,&lt;/span&gt; &lt;span&gt;and to the name&lt;/span&gt;"><span>อบตามวัน</span> <span>และตามชื่อ</span></h2>
         <p class="about" data-en="Pick a size, a flavour and the words on top. Custom designs start from your picture or your idea.">เลือกขนาด รสชาติ และข้อความบนเค้ก ถ้าอยากได้แบบเฉพาะ เริ่มจากรูปหรือไอเดียของคุณ</p>
         <div class="rows" id="rows-birthday"></div>
       </div>
     </section>
 
-    <!-- CHAPTER: gifts -->
-    <section id="gifts" class="chapter flip" aria-labelledby="h-gifts">
-      <div class="photos pair">
-        <figure style="grid-column:1/-1"><div class="big tone"><img src="img/cookies.jpg" alt="คุกกี้ช็อกชิป" data-en-alt="Chocolate chip cookies" loading="lazy" width="960" height="559"></div></figure>
-        <figure><div class="big tone"><img src="img/brownies.jpg" alt="บราวนี่ช็อกโกแลตชิ้นหนา" data-en-alt="Thick chocolate brownies" loading="lazy" width="1000" height="800"></div></figure>
-        <figure><div class="big tone"><img src="img/cupcakes.jpg" alt="คัพเค้กช็อกโกแลตหน้าครีม" data-en-alt="Chocolate cupcakes with cream on top" loading="lazy" width="960" height="640"></div></figure>
-      </div>
-      <div>
-        <p class="kicker" data-en="For gifts">สำหรับของขวัญ</p>
-        <h2 id="h-gifts" data-en="Boxes that travel well" >กล่องขนมที่ถือไปไหนก็สวย</h2>
+    <!-- GIFTS -->
+    <section id="gifts" class="gifts" aria-labelledby="h-gifts">
+      <div class="in head">
+        <h2 id="h-gifts" data-en="&lt;span&gt;Boxes that&lt;/span&gt; &lt;span&gt;travel well&lt;/span&gt;"><span>กล่องขนม</span><span>ที่ถือไปไหนก็สวย</span></h2>
         <p class="about" data-en="Cookies, brownies and cupcakes in boxes of 6 to 12. Ask for a New Year gift set with a card.">คุกกี้ บราวนี่ คัพเค้ก ใส่กล่อง 6 ถึง 12 ชิ้น ขอชุดของขวัญปีใหม่พร้อมการ์ดได้</p>
-        <div class="rows" id="rows-gifts"></div>
+      </div>
+      <div class="boxes" id="rows-gifts"></div>
+    </section>
+
+    <!-- EVERY DAY -->
+    <section id="everyday" class="everyday" aria-labelledby="h-everyday">
+      <div class="in">
+        <div class="tart"><img src="img/tart.webp" alt="ทาร์ตผลไม้รวมมองจากด้านบน" data-en-alt="A mixed fruit tart seen from above" loading="lazy" width="1100" height="1100"></div>
+        <div>
+          <h2 id="h-everyday" data-en="&lt;span&gt;Soft, and not&lt;/span&gt; &lt;span&gt;too sweet&lt;/span&gt;"><span>เนื้อนุ่ม หวานน้อย</span> <span>กินได้ทุกวัน</span></h2>
+          <p class="about" data-en="Butter cake and fruit tarts for the office, the weekend, or a thank-you.">เค้กเนยสดและทาร์ตผลไม้ สำหรับที่ทำงาน วันหยุด หรือขอบคุณใครสักคน</p>
+          <div class="rows" id="rows-everyday"></div>
+        </div>
       </div>
     </section>
 
-    <!-- CHAPTER: every day -->
-    <section id="everyday" class="chapter" aria-labelledby="h-everyday">
-      <div class="photos">
-        <figure><div class="big tone"><img src="img/butter-cake.jpg" alt="เค้กเนยหั่นเป็นชิ้น" data-en-alt="Sliced butter cake" loading="lazy" width="1000" height="667"></div></figure>
-      </div>
-      <div>
-        <p class="kicker" data-en="For every day">สำหรับทุกวัน</p>
-        <h2 id="h-everyday" data-en="Plain, soft, and not too sweet">เนื้อนุ่ม หวานน้อย กินได้ทุกวัน</h2>
-        <p class="about" data-en="Butter cake and fruit tarts for the office, the weekend, or a thank-you.">เค้กเนยสดและทาร์ตผลไม้ สำหรับที่ทำงาน วันหยุด หรือขอบคุณใครสักคน</p>
-        <div class="rows" id="rows-everyday"></div>
-      </div>
-    </section>
-
-    <!-- FROM IDEA TO CAKE: brief, mockup, final -->
+    <!-- FROM IDEA TO CAKE: brief, summary, final -->
     <section id="process" class="path" aria-labelledby="h-process">
-      <h2 id="h-process" data-en="From your idea to the cake">จากไอเดียของคุณ ถึงเค้กในกล่อง</h2>
-      <p class="sub" data-en="A custom cake is agreed in three steps, so nothing surprises you on the day.">เค้กตามแบบตกลงกัน 3 ขั้น เพื่อวันรับไม่มีอะไรเซอร์ไพรส์</p>
-      <div class="steps">
-        <div class="step">
-          <div class="cap"><b data-en="1. Your brief">1. โจทย์ของคุณ</b><span data-en="You tell us in LINE:">คุณบอกเราในไลน์:</span></div>
-          <div class="body spec">
-            <dl>
+      <div class="in">
+        <h2 id="h-process" data-en="&lt;span&gt;From your idea&lt;/span&gt; &lt;span&gt;to the cake&lt;/span&gt;"><span>จากไอเดียของคุณ</span> <span>ถึงเค้กในกล่อง</span></h2>
+        <p class="sub" data-en="A custom cake is agreed in three steps, so nothing surprises you on the day.">เค้กตามแบบตกลงกัน 3 ขั้น ถึงวันรับจะได้เค้กตรงตามที่คุยไว้</p>
+        <div class="steps">
+          <div class="step">
+            <h3><i>1</i><span data-en="Your brief">โจทย์ของคุณ</span></h3>
+            <p data-en="You tell us in LINE">คุณบอกเราในไลน์</p>
+            <div class="slip"><dl>
               <dt data-en="Occasion">โอกาส</dt><dd data-en="Birthday, age 5">วันเกิด อายุ 5 ขวบ</dd>
               <dt data-en="Day">วัน</dt><dd data-en="Next Saturday">วันเสาร์หน้า</dd>
               <dt data-en="Size">ขนาด</dt><dd data-en="2 lb">2 ปอนด์</dd>
-              <dt data-en="Flavour">รสชาติ</dt><dd data-en="Orange">ส้ม</dd>
-              <dt data-en="Text">ข้อความ</dt><dd data-en="Happy Birthday Nun">สุขสันต์วันเกิดนุ่น</dd>
-              <dt data-en="Picture">รูปแบบ</dt><dd data-en="A link you send">ลิงก์ที่คุณส่ง</dd>
+              <dt data-en="Flavour">รสชาติ</dt><dd data-en="Vanilla">วานิลลา</dd>
+              <dt data-en="Colours">สี</dt><dd data-en="Bright, lots of them">สดใส หลายสี</dd>
+              <dt data-en="On top">ด้านบน</dt><dd data-en="Strawberries">สตรอว์เบอร์รี</dd>
+            </dl></div>
+          </div>
+          <div class="step">
+            <h3><i>2</i><span data-en="Our summary">ใบสรุปจากเรา</span></h3>
+            <p data-en="We send it back for you to approve">เราส่งกลับไปให้คุณดูก่อน</p>
+            <div class="slip"><dl>
+              <dt data-en="Cake">เค้ก</dt><dd data-en="Vanilla, 2 lb">วานิลลา 2 ปอนด์</dd>
+              <dt data-en="Cream">ครีม</dt><dd data-en="White, rough finish">สีขาว ปาดหยาบ</dd>
+              <dt data-en="Around it">รอบเค้ก</dt><dd data-en="Macarons in 3 colours">มาการอง 3 สี</dd>
+              <dt data-en="Price">ราคา</dt><dd>1,290 ฿</dd>
+              <dt data-en="Deposit">มัดจำ</dt><dd>650 ฿</dd>
             </dl>
+            <p data-en="Reply “OK” and the day is held. One round of changes included.">ตอบ “ตกลง” แล้วเราจองวันนั้นไว้ให้ แก้แบบได้ 1 รอบ</p></div>
+          </div>
+          <div class="step">
+            <h3><i>3</i><span data-en="The cake">เค้กของคุณ</span></h3>
+            <p data-en="Ready on the day">เสร็จตามวันนัด</p>
+            <div class="done"><img src="img/cake-m.webp" alt="เค้กวันเกิดติดมาการองตามใบสรุป" data-en-alt="The birthday cake with macarons, as in the summary" loading="lazy" width="760" height="816"></div>
           </div>
         </div>
-        <div class="step">
-          <div class="cap"><b data-en="2. Our mockup">2. ภาพร่างจากเรา</b><span data-en="We send back a summary to approve:">เราส่งใบสรุปกลับไปให้คุณอนุมัติ:</span></div>
-          <div class="body spec">
-            <dl>
-              <dt data-en="Cake">เค้ก</dt><dd data-en="Layer cake, 2 lb, 3 layers">เลเยอร์ 2 ปอนด์ 3 ชั้น</dd>
-              <dt data-en="Cream">ครีม</dt><dd data-en="Soft pink, hand-piped edge">ชมพูอ่อน ขอบบีบมือ</dd>
-              <dt data-en="Words">ข้อความ</dt><dd data-en="Berry-red, centre">สีแดงเบอร์รี่ กลางเค้ก</dd>
-              <dt data-en="Price">ราคา</dt><dd>890 ฿</dd>
-              <dt data-en="Deposit">มัดจำ</dt><dd>450 ฿</dd>
-            </dl>
-            <p class="stamp" data-en="Reply “OK” and the day is held. One round of changes included.">ตอบ “ตกลง” วันนั้นก็เป็นของคุณ แก้ได้ 1 รอบ</p>
-          </div>
-        </div>
-        <div class="step">
-          <div class="cap"><b data-en="3. The cake, finished">3. เค้กที่เสร็จแล้ว</b><span data-en="On the day, in the box:">ตามวันนัด ในกล่อง:</span></div>
-          <div class="body photo tone"><img src="img/layer-cake.jpg" alt="เค้กช็อกโกแลตหลายชั้นหน้าตัด" data-en-alt="A chocolate layer cake, cut open" loading="lazy" width="1000" height="667"></div>
-        </div>
+        <p class="note" data-en="Sample brief and summary, written for this demo. The photo is a stock photo.">โจทย์และใบสรุปแต่งขึ้นสำหรับเว็บตัวอย่าง รูปเค้กเป็นรูปสต็อก</p>
       </div>
-      <p class="note" data-en="Sample brief and mockup, written for this demo. The last photo is a stand-in for the finished cake.">ใบโจทย์และภาพร่างเป็นตัวอย่างเขียนขึ้นสำหรับเว็บตัวอย่าง รูปสุดท้ายเป็นรูปแทนเค้กที่เสร็จจริง</p>
     </section>
 
     <!-- FREE DAYS (sample data, drawn from today's date) -->
     <section id="days" class="days" aria-labelledby="h-days">
-      <h2 id="h-days" data-en="Which days are free" >วันไหนยังว่าง</h2>
-      <span class="sample" data-en="Sample availability, made up for this demo">ตัวอย่างวันว่าง แต่งขึ้นเพื่อสาธิต</span>
-      <div class="strip" id="strip"></div>
-      <p class="legend" data-en="Cakes take most of the oven, so a day can fill up. Tell us your day on LINE and we confirm it.">เค้กใช้เตาอบเกือบทั้งวัน วันหนึ่งจึงเต็มได้ ทักไลน์บอกวันของคุณ เราจะยืนยันให้</p>
+      <div class="in">
+        <h2 id="h-days" data-en="Which days are free">วันไหนยังว่าง</h2>
+        <span class="sample" data-en="Sample availability, made up for this demo">ตัวอย่างวันว่าง แต่งขึ้นเพื่อสาธิต</span>
+        <div class="strip" id="strip"></div>
+        <p class="legend" data-en="Cakes take most of the oven, so a day can fill up. Tell us your day on LINE and we confirm it.">เค้กใช้เตาอบเกือบทั้งวัน วันหนึ่งจึงเต็มได้ ทักไลน์บอกวันของคุณ เราจะยืนยันให้</p>
+      </div>
     </section>
 
     <!-- REVIEWS (sample text) -->
-    <section id="reviews" class="reviews" aria-labelledby="h-rev">
+    <section id="reviews" class="reviews" aria-labelledby="h-rev"><div class="in">
       <h2 id="h-rev" data-en="What customers say">เสียงจากลูกค้า</h2>
       <span class="sample" data-en="Sample reviews, written for this demo">ตัวอย่างรีวิว แต่งขึ้นเพื่อสาธิต</span>
       <div class="quotes">
@@ -370,16 +385,16 @@
         <figure><blockquote data-en="“The brownies were the hit of our office party.”">“บราวนี่ฮิตที่สุดในงานเลี้ยงที่ออฟฟิศ”</blockquote><figcaption data-en="Sample customer B">ลูกค้าตัวอย่าง B</figcaption></figure>
         <figure><blockquote data-en="“Not too sweet. My mother asked for the tart again.”">“ไม่หวานเกินไป แม่ขอทาร์ตอีก”</blockquote><figcaption data-en="Sample customer C">ลูกค้าตัวอย่าง C</figcaption></figure>
       </div>
-    </section>
+    </div></section>
 
     <!-- ORDER + PICKUP -->
-    <section id="visit" class="close" aria-labelledby="h-visit">
-      <div>
-        <h2 id="h-visit" data-en="Ready when you are">พร้อมเมื่อคุณพร้อม</h2>
-        <p data-en="Order 3 days ahead. Custom designs need 5. Pickup at our door in Bang Kruai, Nonthaburi, and we send the pin once your order is confirmed.">สั่งล่วงหน้า 3 วัน เค้กตามแบบ 5 วัน รับที่หน้าบ้านเรา บางกรวย นนทบุรี ส่งพิกัดให้หลังยืนยันออเดอร์</p>
+    <section id="visit" class="visit" aria-labelledby="h-visit"><div class="in">
+      <h2 id="h-visit" data-en="Got a day in mind?">มีวันในใจแล้วใช่ไหม</h2>
+      <div class="grid"><div>
+        <p data-en="Order 3 days ahead. Custom designs need 5. Pickup at our door in Bang Kruai, Nonthaburi, and we send the pin once your order is confirmed.">สั่งล่วงหน้า 3 วัน เค้กตามแบบ 5 วัน รับที่หน้าบ้านเรา บางกรวย นนทบุรี ส่งพิกัดให้หลัง<span class="nb">ยืนยันออเดอร์</span></p>
         <p data-en="Want it delivered? Book a Grab or LINE MAN rider to our door. You pay the rider directly.">ให้ส่งถึงบ้าน? เรียกไรเดอร์ Grab หรือ LINE MAN มารับที่หน้าบ้านเรา ค่าส่งจ่ายกับไรเดอร์เอง</p>
         <div class="btns">
-          <a class="cta" href="../line-demo/" data-en="Order on LINE">สั่งทางไลน์</a>
+          <a class="btn line" href="../line-demo/" data-en="Order on LINE">สั่งทางไลน์</a>
           <a class="btn" href="https://lineman.line.me/" data-en="Book a LINE MAN rider">เรียก LINE MAN</a>
           <a class="btn" href="https://food.grab.com/th/th/" data-en="Book a Grab rider">เรียก Grab</a>
         </div>
@@ -390,11 +405,11 @@
           <div class="hours-row"><span>จันทร์–อังคาร</span><span>ปิด</span></div>
           <div class="hours-row"><span>พุธ–อาทิตย์</span><span>10:00–18:00</span></div>
         </div>
-      </div>
-    </section>
+      </div></div>
+    </div></section>
 
     <!-- WHAT THIS PACKAGE INCLUDES (demo only, delete for a real client) -->
-    <section id="package" class="package">
+    <section id="package" class="package"><div class="in">
       <h2><span data-en="Custom plan">แพ็กเกจ Custom</span> <span class="price-tag nb">฿3,900</span></h2>
       <p data-en="A layout drawn for your shop, with Thai and English copy written for you. We show a mockup first, then build.">โครงหน้าที่ออกแบบเพื่อร้านคุณ พร้อมข้อความไทยและอังกฤษที่เราเขียนให้ เราส่งภาพร่างให้ดูก่อน แล้วค่อยสร้าง</p>
       <table class="compare">
@@ -433,29 +448,28 @@
         </div>
       </div>
       <p class="small" data-en="This page takes orders by LINE chat. Choosing pickup days and cake options on the page is the Advanced plan. Unlimited revisions within the brief for 30 days. You own the site, no monthly fee.">หน้านี้รับออเดอร์ทางแชทไลน์ ส่วนการเลือกวันรับและตัวเลือกเค้กบนหน้าเว็บอยู่ในแพ็กเกจ Advanced แก้ได้ไม่จำกัดภายในขอบเขตงาน 30 วัน เว็บเป็นของร้าน ไม่มีค่ารายเดือน</p>
-    </section>
+    </div></section>
 
   </main>
 
-  <footer>
-    <svg aria-hidden="true"><use href="#mark"/></svg>
-    <div data-en="Nuan Bakes · Bang Kruai, Nonthaburi">นวล เบคส์ บางกรวย นนทบุรี</div>
+  <footer><div class="in">
+    <div class="big" data-en="Nuan Bakes · Bang Kruai, Nonthaburi">นวล เบคส์ บางกรวย นนทบุรี</div>
     <div class="credits">
-      <span data-en="Demo website. The shop, name, story, reviews, brief and free days are made up. LINE buttons are samples. Photos, colour-toned lightly:">เว็บตัวอย่าง ร้าน ชื่อ เรื่องราว รีวิว ใบโจทย์ และวันว่างแต่งขึ้น ปุ่ม LINE เป็นตัวอย่าง รูปปรับสีเล็กน้อย:</span>
+      <span data-en="Demo website. The shop, name, story, reviews, brief and free days are made up. LINE buttons are samples. Photos, some cut out from their background:">เว็บตัวอย่าง ร้าน ชื่อ เรื่องราว รีวิว ใบโจทย์ และวันว่างแต่งขึ้น ปุ่ม LINE เป็นตัวอย่าง รูปบางรูปตัดพื้นหลังออก:</span>
       <ul class="credit-list">
+        <li>Birthday cake: <a href="https://wordpress.org/photos/photo/69963ef014/">priyawurm</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+        <li>Cake with name plaque: <a href="https://wordpress.org/photos/photo/709696ef22/">Manjil Aryal</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
         <li>Fresh Fruit Tart: <a href="https://wordpress.org/photos/photo/60861eae6e/">MarkvanJaarsveld</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
         <li>Cupcakes Icing: <a href="https://stocksnap.io/photo/cupcakes-icing-KDOALRLDV8">Brian Chan</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
         <li>Cookies: <a href="https://stocksnap.io/photo/cookies-chocolatechipcookies-S4T2FDBYCN">Suzy Hazelwood</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
-        <li>Brownies: <a href="https://wordpress.org/photos/photo/960699358c/">shirishpoudel07</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
-        <li>Pound cake: <a href="https://wordpress.org/photos/photo/7056a1534e/">Jackson Monichan</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
-        <li>Layer cake: <a href="https://wordpress.org/photos/photo/74669d77e9/">Ajith R N</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+        <li>Brownies: <a href="https://wordpress.org/photos/photo/8086495c61/">Shail Mehta</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
       </ul>
     </div>
-  </footer>
+  </div></footer>
 
   <nav class="dock" aria-label="ปุ่มลัด" data-en-label="Quick buttons">
-    <a href="#birthday" data-en="Menu">เมนู</a>
-    <a class="go" href="../line-demo/" data-en="Order on LINE">สั่งทางไลน์</a>
+    <a class="btn" href="#birthday" data-en="Menu">เมนู</a>
+    <a class="btn line" href="../line-demo/" data-en="Order on LINE">สั่งทางไลน์</a>
   </nav>
 
   <script src="hours.js"></script>
@@ -465,12 +479,12 @@
       birthday: [
         { th: "เค้กวันเกิดตามแบบ 1 ปอนด์", en: "Custom birthday cake, 1 lb", price: 790, lead: 5 },
         { th: "เค้กวันเกิดตามแบบ 2 ปอนด์", en: "Custom birthday cake, 2 lb", price: 1290, lead: 5 },
-        { th: "เค้กเลเยอร์สีรุ้ง 2 ปอนด์", en: "Rainbow layer cake, 2 lb", price: 890, lead: 3, tag: ["ใหม่", "New"] },
+        { th: "เค้กผลไม้พร้อมป้ายชื่อ 2 ปอนด์", en: "Fruit cake with a name plaque, 2 lb", price: 890, lead: 3, tag: ["ใหม่", "New"] },
       ],
       gifts: [
-        { th: "บราวนี่หน้านิ่ม กล่อง 9 ชิ้น", en: "Fudgy brownies, box of 9", price: 320, lead: 3 },
-        { th: "คุกกี้ช็อกชิป กล่อง 12 ชิ้น", en: "Choc-chip cookies, box of 12", price: 280, lead: 3 },
-        { th: "คัพเค้กช็อกโกแลต กล่อง 6 ชิ้น", en: "Chocolate cupcakes, box of 6", price: 360, lead: 3 },
+        { th: "บราวนี่หน้านิ่ม กล่อง 9 ชิ้น", en: "Fudgy brownies, box of 9", price: 320, lead: 3, img: "brownies" },
+        { th: "คุกกี้ช็อกชิป กล่อง 12 ชิ้น", en: "Choc-chip cookies, box of 12", price: 280, lead: 3, img: "cookies" },
+        { th: "คัพเค้กช็อกโกแลต กล่อง 6 ชิ้น", en: "Chocolate cupcakes, box of 6", price: 360, lead: 3, img: "cupcakes" },
       ],
       everyday: [
         { th: "ทาร์ตผลไม้รวม 6 นิ้ว", en: "Mixed fruit tart, 6 in", price: 590, lead: 3, tag: ["ขายดี", "Best seller"] },
@@ -490,8 +504,12 @@
           const tag = m.out ? [T("หมด", "Sold out")] : m.tag ? [T(m.tag[0], m.tag[1])] : null;
           if (tag) { const t = document.createElement("span"); t.className = "tagx"; t.textContent = tag[0]; nm.append(t); }
           const ld = document.createElement("span"); ld.className = "lead-days"; ld.textContent = T(`สั่งล่วงหน้า ${m.lead} วัน`, `${m.lead} days ahead`);
-          const pr = document.createElement("span"); pr.className = "pr"; pr.textContent = m.price.toLocaleString("en-US");
-          row.append(nm, ld, pr); return row;
+          const pr = document.createElement("span"); pr.className = "pr"; pr.textContent = m.price.toLocaleString("en-US") + " ฿";
+          row.append(nm, pr, ld);
+          if (!m.img) return row;
+          const box = document.createElement("figure"); box.className = "box";
+          const im = document.createElement("img"); im.src = `img/${m.img}.jpg`; im.alt = T(m.th, m.en); im.loading = "lazy";
+          box.append(im, row); return box;
         }));
       });
     }
@@ -519,6 +537,11 @@
       document.getElementById("strip").replaceChildren(...out);
     }
 
+    /* ---------- candles: blow them out, light them again ---------- */
+    const cake = document.getElementById("cake"), blow = document.getElementById("blow");
+    function renderBlow() { blow.textContent = cake.classList.contains("out") ? T("จุดเทียนใหม่", "Light them again") : T("เป่าเทียน", "Blow out the candles"); }
+    blow.addEventListener("click", () => { cake.classList.toggle("out"); renderBlow(); });
+
     /* ---------- TH / EN switch (Thai in the HTML, English in data-en) ---------- */
     const TITLE = { th: document.title, en: "Nuan Bakes | Cakes for every occasion, baked to order, Nonthaburi" };
     function setLang(next) {
@@ -538,13 +561,13 @@
       });
       document.title = TITLE[lang];
       document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
-      renderHours(lang); renderMenu(); renderDays();
+      renderHours(lang); renderMenu(); renderDays(); renderBlow();
       try { localStorage.setItem("lang", lang); } catch (e) {}
     }
     document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
 
     /* ---------- chips follow the chapter in view ---------- */
-    const chips = [...document.querySelectorAll(".chips a")];
+    const chips = [...document.querySelectorAll(".links a")];
     const targets = chips.map((a) => document.querySelector(a.getAttribute("href")));
     if ("IntersectionObserver" in window) {
       const io = new IntersectionObserver((es) => es.forEach((e) => {
