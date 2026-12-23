@@ -119,7 +119,7 @@ test('two people press Send at the same moment: one gets the time, the other is 
 });
 test('a thousand random bookings never overlap a person or a place', () => {
   for (const shop of ['salon', 'massage', 'nails']) {
-    const w = makeWorld({ shop, change: s => s.replace(/bookingsDay: \d+/, 'bookingsDay: 9999').replace(/bookings10min: \d+/, 'bookings10min: 9999').replace(/openPerPhone: \d+/, 'openPerPhone: 9999') });
+    const w = makeWorld({ shop, change: s => s.replace(/bookingsDay: \d+/, 'bookingsDay: 9999').replace(/bookings10min: \d+/, 'bookings10min: 9999').replace(/openPerPhone: \d+, waiting: \d+/, 'openPerPhone: 9999, waiting: 9999') });
     const S = w.g('SHOP'); let seed = 7, saved = 0;
     const rnd = n => (seed = (seed * 48271) % 2147483647) % n;
     for (let i = 0; i < 340; i++) {
@@ -206,7 +206,7 @@ test('deposit: on the card until it is received, once', () => {
   ok(w.said(w.press('confirm:1')).includes('deposit:1'));
   ok(!w.said(w.press('deposit:1')).includes('deposit:1'));
   ok(/ทำรายการนี้ไม่ได้/.test(w.said(w.press('deposit:1'))));
-  eq(w.post({ type: 'view', id: 1, key: r.sent.key }).depositPaid, true); ok(/received/.test(w.bookings()[0][9]));
+  eq(w.post({ type: 'view', id: 1, key: r.sent.key }).paid, 300); ok(/received/.test(w.bookings()[0][9]));
 });
 test('move: same person, new time, old time free; a taken time is refused', () => {
   const w = makeWorld(); w.book({ who: 'ton' }); w.book({ who: 'ton', date: THU });
@@ -311,7 +311,7 @@ test('move online: new time replaces the old one in one step and keeps a paid de
   const w = makeWorld(), r = w.book({ service: 'perm', date: THU, start: 840, phone: '0811111111' });
   w.press('confirm:1'); w.press('deposit:1');
   const again = { service: 'perm', date: THU, start: 870, phone: '0811111111', replaces: { id: 1, key: r.sent.key } };     // overlaps the old one
-  const m = w.book(again); eq([m.ok, m.id, m.depositPaid], [true, 2, true]); eq(w.statuses(), ['moved', 'new']);
+  const m = w.book(again); eq([m.ok, m.id, m.paid], [true, 2, 300]); eq(w.statuses(), ['moved', 'new']);
   ok(/Moved from #1/.test(w.said(w.pushes().slice(-1))));
   const wrong = w.book({ ...again, replaces: { id: 2, key: w.newKey() } }); eq(wrong.ok, false);
 });
@@ -354,14 +354,134 @@ const flood = (w, n) => { let r; for (let i = 0; i < n; i++) r = w.book({ date: 
 test('a flood: at most 10 cards in 10 minutes, one warning, then online booking pauses', () => {
   const w = makeWorld(); flood(w, 90);
   const cards = w.pushes().filter(c => c.body.messages[0].type === 'flex').length;
-  eq(cards, 10); eq(w.bookings().length, 40); eq(w.pushes().length, 12);              // + one warning + "paused"
+  eq(cards, 10); eq(w.bookings().length, 25); eq(w.pushes().length, 12);              // + one warning + "paused"
   eq(flood(w, 1).code, 'full');
-  w.advance(10); ok(w.book({ service: 'blow', date: '2026-12-27', start: 1080 }).ok);
+  w.advance(10); const real = { service: 'blow', date: '2026-12-27', start: 1080 };
+  eq(w.book(real).code, 'full', 'still 25 unanswered'); w.press('decline:1'); ok(w.book(real).ok, 'one answer makes room for one');
 });
 test('clean up after a flood: "ปฏิเสธทั้งหมด" needs the exact number', () => {
   const w = makeWorld(); flood(w, 12); const n = w.statuses().length;
   ok(w.said(w.say('ปฏิเสธทั้งหมด')).includes('ปฏิเสธทั้งหมด ' + n)); w.say('ปฏิเสธทั้งหมด ' + (n - 1)); ok(w.statuses().every(s => s === 'new'));
   w.say('ปฏิเสธทั้งหมด ' + n); ok(w.statuses().every(s => s === 'declined'));
+});
+test('B1: only a text counts as a date, so a list can\'t skip the clash check or a closed day', () => {
+  const w = makeWorld(); ok(w.book({ who: 'ton' }).ok);
+  for (const date of [[TUE], { 0: TUE }, 20261215, true]) eq(w.book({ who: 'ton', date }).ok, false, JSON.stringify(date));
+  for (const x of [{ start: [600] }, { start: '600' }, { service: ['men'] }, { who: ['ton'] }, { people: [1] }, { key: [w.newKey()] }, { options: 'x', start: 600, who: 'ton' }]) eq(w.book(x).ok, false, JSON.stringify(x));
+  eq(w.g('toDay')([TUE]), null); eq(w.bookings().length, 1); w.press('confirm:1'); eq(w.statuses(), ['ok']);
+});
+test('B2: fakes can hold only a few times, most of the shop stays free, and an answer opens booking again', () => {
+  for (const shop of ['salon', 'massage', 'nails']) {
+    const w = makeWorld({ shop }), S = w.g('SHOP'), max = S.limits.waiting;
+    const free = () => { const now = w.g('bangkokNow')(), busy = w.g('readTaken')(now).busy; let n = 0; for (let d = 1; d <= 14; d++) n += w.g('freeTimes')(S, busy, w.g('readChoice')(S, { service: S.services[0].id }), w.g('addDays')(now.date, d), now).length; return n; };
+    const before = free(), long = S.services.slice().sort((a, b) => b.min - a.min).slice(0, 3);
+    for (let round = 0; round < 6; round++, w.advance(10)) for (let d = 1; d <= 14; d++) for (const start of [600, 720, 840, 960, 1080]) w.book({ service: long[(d + round) % 3].id, date: w.g('addDays')('2026-12-14', d), start });
+    eq(w.bookings().length, max, shop); ok(free() > before * 0.6, `${shop}: ${free()} of ${before} left`);
+    const told = w.pushes().filter(c => /รอยืนยัน ระบบหยุด/.test(w.said([c]))); eq(told.length, 1, 'the owner hears it once');
+    w.say('ปฏิเสธทั้งหมด ' + max); eq(free(), before); ok(w.book({ date: '2026-12-17', start: 960 }).ok);
+  }
+});
+test('B2: a customer can still move their own booking while the list is full', () => {
+  const w = makeWorld(), a = w.book({ who: 'boss', date: '2026-12-28', start: 1080 }); flood(w, 90);
+  eq(w.book().code, 'full'); eq(w.book({ who: 'boss', date: '2026-12-28', start: 1110, replaces: { id: 1, key: a.sent.key } }).ok, true);
+});
+test('B2: testSetup says that the "are you a person" check is missing', () => {
+  const w = makeWorld(); w.g('testSetup')(); ok(/TURNSTILE_SECRET is missing/.test(w.logs.join()));
+  const v = makeWorld({ props: { TURNSTILE_SECRET: 's' } }); v.g('setupTimers')(); v.g('testSetup')(); ok(/All good/.test(v.logs.join()), v.logs.join());
+});
+const many = s => s.replace(/bookings10min: \d+/, 'bookings10min: 5').replace(/bookingsDay: \d+/, 'bookingsDay: 12');
+test('B3: the short pause and the all-day pause are each announced, and "เปิดจอง" opens again', () => {
+  const w = makeWorld({ change: many }), news = re => w.pushes().filter(c => re.test(w.said([c]))).length;
+  flood(w, 20); eq([w.bookings().length, news(/ไม่กี่นาที/), news(/เที่ยงคืน/)], [5, 1, 0]);
+  w.advance(10); flood(w, 40); w.advance(10); flood(w, 60); w.advance(10); eq(flood(w, 1).code, 'full');
+  eq([w.bookings().length, news(/ไม่กี่นาที/), news(/เที่ยงคืน/)], [12, 1, 1]);
+  ok(/เปิดจอง/.test(w.said(w.say('ปฏิเสธทั้งหมด 12'))), 'the clean-up says how to open'); eq(w.book({ date: '2026-12-20', start: 900 }).code, 'full');
+  eq(w.say('เปิดจอง', 'U_x').length, 0); ok(/is open/.test(w.said(w.say('เปิดจอง')))); ok(w.book({ date: '2026-12-20', start: 900 }).ok);
+});
+test('B3: "เปิดจอง" says so when unanswered bookings are what keeps it closed', () => {
+  const w = makeWorld(); flood(w, 90); ok(/25 bookings still wait/.test(w.said(w.say('open booking')))); eq(w.book().code, 'full');
+});
+test('B4: hundreds of junk tokens don\'t shut real customers out; when it does trip, the owner hears it once and can reopen', () => {
+  const w = makeWorld({ props: { TURNSTILE_SECRET: 's' } }), junk = n => { for (let i = 0; i < n; i++) w.book({ turnstile: 'junk' }); }; let calls = 0;
+  w.web.answer = (u, b) => (u.includes('siteverify') ? (calls++, b.response === 'good' ? '{"success":true}' : '{"success":false,"error-codes":["invalid-input-response"]}') : null);
+  junk(900); ok(w.book({ turnstile: 'good' }).ok); const n = w.pushes().length;
+  junk(200); eq(w.book({ turnstile: 'good' }).code, 'full'); eq(w.pushes().length, n + 1); ok(/junk/.test(w.said(w.pushes().slice(-1))));
+  w.say('เปิดจอง'); ok(w.book({ turnstile: 'good', start: 660 }).ok);
+  calls = 0; for (let i = 0; i < 12; i++) { junk(1100); w.advance(10); } ok(calls <= 8000, 'web calls ' + calls); ok(w.pushes().length <= n + 3, w.pushes().length);
+});
+test('B5: a long waiting list has pages, by typing or by button, and the clean-up warns about real ones', () => {
+  const w = makeWorld(); for (let i = 0; i < 24; i++) w.book({ date: ['2026-12-15', '2026-12-17'][i % 2], start: 600 + 30 * Math.floor(i / 2), service: 'kids', name: 'FAKE' });
+  const fakes = w.bookings().length; w.advance(10); w.book({ date: '2026-12-20', start: 900, name: 'REAL' });
+  ok(fakes > 12, fakes); const one = w.said(w.say('รอ')); ok(!one.includes('REAL') && one.includes('list:waiting.2'), 'page 1');
+  const two = w.said(w.press('list:waiting.2')); ok(two.includes('REAL') && two.includes(`confirm:${fakes + 1}:waiting.2`)); ok(w.said(w.say('รอ 2')).includes('REAL')); ok(w.said(w.say('รอ 99')).includes('REAL'));
+  ok(/อาจมีคิวจริง/.test(w.said(w.say('ปฏิเสธทั้งหมด'))));
+  const after = w.said(w.press(`confirm:${fakes + 1}:waiting.2`)); ok(!after.includes('REAL')); w.say('ปฏิเสธทั้งหมด ' + fakes);
+  eq(w.statuses()[fakes], 'ok'); eq(w.press('list:waiting.2', 'U_x').length, 0);
+});
+test('B6: the paid amount stays with the booking, whatever deposit the new service needs', () => {
+  const w = makeWorld({ change: s => s.replace(/(id: 'perm'.*deposit: )300/, '$11000') }), base = { date: FRI, start: 840, phone: '0811111111' };
+  const a = w.book({ ...base, service: 'colour' }); w.press('confirm:1'); w.press('deposit:1');
+  const b = w.book({ ...base, service: 'perm', replaces: { id: 1, key: a.sent.key } }); eq([b.deposit, b.paid], [1000, 300]);
+  ok(/ได้รับแล้ว 300 ค้าง 700/.test(w.said(w.pushes().slice(-1)))); ok(/received 300 still owed 700/.test(w.bookings()[1][9]), w.bookings()[1][9]);
+  const c = w.book({ ...base, service: 'women', replaces: { id: 2, key: b.sent.key } }); eq([c.deposit, c.paid], [0, 300]); ok(/ได้รับแล้ว 300/.test(w.said(w.pushes().slice(-1))));
+  const d = w.book({ ...base, service: 'perm', replaces: { id: 3, key: c.sent.key } }); w.press('confirm:4'); ok(/ได้รับมัดจำ 700/.test(w.said(w.press('view:4'))));
+  w.press('deposit:4'); eq(w.post({ type: 'view', id: 4, key: d.sent.key }).paid, 1000);
+  w.post({ type: 'cancel', id: 4, key: d.sent.key }); ok(/จ่ายมัดจำแล้ว 1,000/.test(w.said(w.pushes().slice(-1))));
+});
+test('B7: usual words in the Status column are understood; an unknown one holds the time but never says "confirmed"', () => {
+  const w = makeWorld(), r = w.book({ who: 'ton', lang: 'en' }), see = t => { w.sheets.Bookings.rows[1][11] = t; return w.post({ type: 'view', id: 1, key: r.sent.key }).status; };
+  for (const t of ['cancel', 'Canceled', ' CANCELLED ', 'ยกเลิก', 'ลูกค้ายกเลิก', 'Customer cancelled']) eq(see(t), 'cancelled', t);
+  eq([see('decline'), see('ปฏิเสธ'), see('no show'), see('Confirmed'), see('ยืนยัน'), see('มาแล้ว'), see('เสร็จ')], ['declined', 'declined', 'noshow', 'ok', 'ok', 'here', 'done']);
+  for (const t of ['', 'not cancelled', 'โทรแล้ว']) { eq(see(t), 'unclear', t); eq(w.book({ who: 'ton' }).code, 'taken'); }
+  ok(!/confirmed/i.test(w.said(w.say(`จอง 1 ${r.sent.key}`, 'U_cust')))); ok(/#1/.test(w.g('buildSummary')()) && /Can't read the status/.test(w.g('buildSummary')()));
+  ok(w.said(w.say('คิว พรุ่งนี้')).includes('confirm:1')); w.press('confirm:1'); eq(w.statuses(), ['ok']);
+});
+test('B7: the Status column has a dropdown, and every status the script writes is in it', () => {
+  const w = makeWorld(); w.book(); const cell = w.sheets.Bookings.getRange(2, 12);
+  let refused = false; try { cell.setValue('cancel pls'); } catch (e) { refused = true; } ok(refused);
+  for (const k of ['new', 'ok', 'here', 'done', 'declined', 'cancelled', 'noshow', 'moved']) cell.setValue(w.g('STATUS')[k]);
+});
+test('B8: LINE delivers nothing: the shop\'s own Google account gets an email, without customer details, a few a day', () => {
+  const w = makeWorld(); w.lineFail.on = u => u.endsWith('/push');
+  ok(w.book({ name: 'Somchai', phone: '0812345678' }).ok); eq([w.mails.length, w.mails[0].to], [1, 'shop@example.com']);
+  ok(/ยืนยัน 1/.test(w.mails[0].body) && !/Somchai|0812345678/.test(JSON.stringify(w.mails)), w.mails[0].body);
+  w.book({ start: 660 }); w.book({ start: 720 }); eq(w.mails.length, 1, 'not one email each'); w.advance(60); w.g('everyHour')(); eq(w.mails.length, 2); ok(/มี 2 ข้อความ/.test(w.mails[1].body)); w.g('everyHour')(); eq(w.mails.length, 2);
+  for (let i = 0; i < 14; i++) { w.advance(31); const r = w.book({ name: 'Somchai', date: FRI, start: 600 + 30 * i }); if (r.ok && i % 3 === 0) w.post({ type: 'cancel', id: r.id, key: r.sent.key }); }
+  eq(w.mails.length, 8); w.advance(1440); w.g('everyDay')(); ok(w.mails.length === 9 && !/Somchai/.test(JSON.stringify(w.mails)));
+});
+test('B8: LINE works for one owner: no email. LINE can\'t be reached at all: email', () => {
+  const w = makeWorld({ props: { ADMIN_IDS: '["U_a","U_b"]' } }); w.lineFail.on = (u, b) => b.to === 'U_a'; w.book(); eq(w.mails.length, 0);
+  w.web.answer = u => { if (u.includes('api.line.me')) throw new Error('DNS'); }; ok(w.book({ start: 660 }).ok); eq(w.mails.length, 1);
+});
+test('B9: declining a flood sends one LINE message per person, not one per booking', () => {
+  const w = makeWorld(); for (let i = 0; i < 20; i++) { const r = w.book({ date: ['2026-12-15', '2026-12-17'][i % 2], start: 600 + 30 * i, service: 'kids' }); if (r.ok) w.say(`จอง ${r.id} ${r.sent.key}`, r.id % 5 ? 'U_evil' : 'U_c' + r.id); }
+  const n = w.bookings().length, before = w.pushes().length; w.say('ปฏิเสธทั้งหมด ' + n);
+  const to = w.pushes().slice(before).map(c => c.body.to); eq(to.length, 1 + Math.floor(n / 5)); eq(new Set(to).size, to.length);
+});
+test('B10: junk cancel requests never take the lock', () => {
+  const w = makeWorld(), r = w.book(), n = w.stats.locks;
+  for (let i = 0; i < 20; i++) w.post({ type: 'cancel', id: 1 + i, key: w.newKey() }); eq(w.stats.locks, n);
+  eq(w.post({ type: 'cancel', id: 1, key: r.sent.key }).status, 'cancelled');
+});
+test('B11: one broken LINE event does not lose the tap that came with it', () => {
+  const w = makeWorld(); w.book();
+  w.post({ events: [{ type: 'message', source: { userId: 'U_owner' }, message: null }, null, { type: 'postback', replyToken: 'r', source: { userId: 'U_owner' }, postback: { data: 'confirm:1' } }] }, 'k'); eq(w.statuses(), ['ok']);
+});
+test('N3 + N4: the key alone finds a saved booking, also during a pause; a wrong key finds nothing', () => {
+  const w = makeWorld(), a = w.book(); w.cache.put('bookings-full', '1', 600);
+  eq([w.post(a.sent).ok, w.post(a.sent).id, w.bookings().length], [true, 1, 1]); eq(w.book().code, 'full');
+  const find = key => w.post({ type: 'view', key }); eq(find(a.sent.key).id, 1); w.advance(400); eq(find(a.sent.key).id, 1, 'after the cache forgot');
+  eq([find(w.newKey()).code, find('x').ok, find([a.sent.key]).ok], ['gone', false, false]);
+});
+test('N6: an owner\'s move far ahead still respects days off', () => {
+  const w = makeWorld(); w.book({ who: 'ton' }); w.say('หยุด ต้น 1/4/2027'); ok(/ไม่ได้/.test(w.said(w.say('ย้าย 1 1/4/2027 10:00')))); ok(/2 เม.ย. 10:00/.test(w.said(w.say('ย้าย 1 2/4/2027 10:00'))));
+});
+test('ways people type a day off: spaces around "-", ถึง, no date = today, 10.10-12.10 after กัน is a time', () => {
+  const read = t => { const w = makeWorld(); w.say(t); return (w.sheets.DaysOff ? w.sheets.DaysOff.rows.slice(1) : []).map(r => r[6]).join(); };
+  ok(/ทั้งร้าน.*31 ธ.ค. – ส. 2 ม.ค./.test(read('ปิด 31/12 - 2/1')), read('ปิด 31/12 - 2/1')); ok(/พี่ฝน.*25 ธ.ค. – .*27 ธ.ค./.test(read('หยุด ฝน 25/12 ถึง 27/12')));
+  for (const t of ['กัน ต้น 14:00-15:00', 'กัน ต้น 14.00-15.00', 'กัน ต้น วันนี้ 14.00 - 15.00']) ok(/พี่ต้น.*14 ธ.ค. 14:00–15:00/.test(read(t)), t + read(t));
+  ok(/10:10–12:10/.test(read('กัน ต้น 10.10-12.10'))); ok(/25 ธ.ค. – .*27 ธ.ค./.test(read('หยุด ต้น 25.12-27.12'))); ok(/ทั้งร้าน.*14 ธ.ค. 18:00–20:00/.test(read('close today 18:00-20:00'))); ok(/ทั้งร้าน/.test(read('ปิดร้าน 31/12')));
+  eq([read('ปิด'), read('หยุด ฝน วันศุกร์'), read('กัน 14:00-15:00')], ['', '', '']);
 });
 test('book and cancel in a loop can\'t use up the month either', () => {
   const w = makeWorld(); for (let i = 0; i < 30; i++) { const r = w.book(); if (r.ok) w.post({ type: 'cancel', id: r.id, key: r.sent.key }); }
@@ -418,6 +538,7 @@ test('biggest cards: 12 long bookings in a list, two people, long name and note'
   for (let i = 0; i < 14; i++) w.book({ service: 'thai60', people: 1 + (i % 2), who: 'female', name: 'น'.repeat(60), note: 'ห'.repeat(250), date: WED, start: 600 + 60 * i % 660 });
   w.say('คิว 16/12'); w.say('รอ'); w.press('view:1'); w.say('หยุด แก้ว 16/12 10:00-11:00'); w.say('วันหยุด');
 });
+test('a limit left out of the settings is caught, it would switch that protection off', () => ok(/limits: waiting/.test(makeWorld({ change: s => s.replace(/, waiting: \d+/, '') }).g('checkShop(SHOP)').join())));
 test('every LINE message sent in all tests above follows LINE\'s format', () => eq([...new Set(badLine)], []));
 
 console.log('Settings and build');

@@ -58,7 +58,7 @@ const SHOP = {
     { id: 'b2', type: 'basin', th: 'เก้าอี้สปาเท้า 2', en: 'Foot chair 2' },
   ],
 
-  limits: { alerts10min: 10, alertsDay: 40, bookings10min: 40, bookingsDay: 200, openPerPhone: 2 },
+  limits: { alerts10min: 10, alertsDay: 40, bookings10min: 40, bookingsDay: 200, openPerPhone: 2, waiting: 25 },
   summaryHour: 20,
   depositHow: { th: 'ร้านส่งเลขพร้อมเพย์ให้ทาง LINE หรือโทรศัพท์', en: 'the shop sends its PromptPay number by LINE or phone' },
 

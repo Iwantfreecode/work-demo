@@ -172,7 +172,7 @@
 
     function start() {
       const DEMO = !SCRIPT_URL, $ = id => document.getElementById(id);
-      const STORE = 'booking-' + (SCRIPT_URL.slice(-20) || 'demo');
+      const STORE = 'booking-' + (SCRIPT_URL.slice(-20) || 'demo'), SENDING = STORE + '-sending';
       let lang = SHOP.lang;
       const T = (th, en) => (lang === 'en' ? en : th);
       const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -386,20 +386,23 @@
         if (!body.name) return showError(T('กรุณาใส่ชื่อ', 'Please enter your name'), 'name');
         if (!body.phone) return showError(SHOP.foreignPhones ? T('เบอร์โทรไม่ถูกต้อง เบอร์ต่างประเทศใส่ + และรหัสประเทศ', 'Check the phone number. From abroad, start with + and the country code') : T('เบอร์โทรไม่ถูกต้อง', 'Please check the phone number'), 'phone');
         if (state.replaces) body.replaces = { id: state.replaces.id, key: state.replaces.key };
+        const draft = Object.assign({}, body);
         if (checkOn) {
           body.turnstile = checkId === null ? '' : turnstile.getResponse(checkId) || '';
           if (!body.turnstile) return showError(T('กำลังตรวจสอบความปลอดภัย รอสักครู่แล้วกดส่งอีกครั้ง', 'The security check is still running. Wait a moment and press Send again'));
         }
 
         $('send').disabled = true; $('send').textContent = T('กำลังส่ง...', 'Sending...');
+        keepSending(draft);
         let r;
         try {
           r = await call(body);
           if (r.code === 'busy' && !checkOn) r = await call(body);          // safe: the key makes sure it is saved only once
         } catch (err) {
           console.warn(err);
-          r = { error: T('อินเทอร์เน็ตมีปัญหา กดส่งอีกครั้งได้เลย จะไม่จองซ้ำ', 'Connection problem. Press Send again, it will not book twice') };
+          r = { code: 'busy', error: T('อินเทอร์เน็ตมีปัญหา กดส่งอีกครั้งได้เลย จะไม่จองซ้ำ', 'Connection problem. Press Send again, it will not book twice') };
         }
+        if (r.code !== 'busy') keepSending(null);                          // a clear yes or no: nothing left to find out
         if (checkId !== null) turnstile.reset(checkId);                    // each check works once
         if (!r.ok) {
           if (r.code === 'taken') { state.start = null; await loadTaken(); }
@@ -421,19 +424,52 @@
         try { localStorage.setItem(STORE, JSON.stringify({ id: booking.id, key: booking.key, date: booking.date })); } catch (err) { /* private mode: the link still works */ }
       }
 
+      // The request is kept on this phone until the script answers. If the signal drops and the page is closed or reloaded,
+      // the next visit can still find out whether the booking was saved.
+      function keepSending(body) {
+        if (DEMO) return;
+        try { if (body) localStorage.setItem(SENDING, JSON.stringify({ at: Date.now(), body })); else localStorage.removeItem(SENDING); } catch (err) { /* private mode */ }
+      }
+
+      // Returns true when the page now shows the booking from last time.
+      async function finishLast() {
+        let last = null;
+        try { last = JSON.parse(localStorage.getItem(SENDING)); } catch (err) { /* none */ }
+        if (!last || !last.body) return false;
+        const b = last.body;
+        if (Date.now() - last.at > 86400000 || b.date < now().date || !readChoice(SHOP, b)) { keepSending(null); return false; }
+        opening(T('กำลังเช็กคิวที่ส่งไว้ครั้งก่อน...', 'Checking the booking you sent last time...'));
+        let r = {};
+        try { r = await call({ type: 'view', key: b.key }); } catch (err) { console.warn(err); }
+        if (r.ok) { keepSending(null); booking = Object.assign(r, { key: b.key }); remember(); draw(); watch(); return true; }
+        booking = null;
+        // It never arrived. A change of time: the old booking still stands, the link opens it.
+        if (b.replaces) { if (r.code === 'gone') keepSending(null); draw(); return false; }
+        // Everything typed comes back, with the same key, so Send can't book twice.
+        Object.assign(state, { service: b.service, options: b.options, people: b.people, who: b.who, date: b.date, start: b.start, key: b.key });
+        for (const f of ['name', 'phone', 'note']) $(f).value = b[f];
+        draw();
+        showTop(r.code === 'gone' ? T('คิวที่ส่งครั้งก่อนไปไม่ถึงร้าน ข้อมูลยังอยู่ เช็กเวลาแล้วกดส่งอีกครั้ง', 'Your last request did not reach the shop. Your details are still here: check the time and press Send again')
+          : T('เช็กคิวที่ส่งครั้งก่อนไม่ได้ กดส่งอีกครั้งได้เลย จะไม่จองซ้ำ', "Couldn't check your last request. Press Send again, it will not book twice"));
+        return true;
+      }
+
       function drawMine() {
         let last = null;
         try { last = DEMO || state.replaces ? null : JSON.parse(localStorage.getItem(STORE)); } catch (err) { /* none */ }
         const show = last && last.date >= now().date;
-        $('mine').hidden = !show;
+        $('mine').hidden = !show; $('mine').className = 'hint';
         if (!show) return;
         const a = el('button', 'link', T(`ดูคิว #${last.id} ที่จองไว้`, `See your booking #${last.id}`)); a.type = 'button'; a.onclick = () => open(last.id, last.key);
         $('mine').replaceChildren(a);
       }
 
-      async function open(id, key) {
+      function opening(text) {
         $('form').hidden = $('bar').hidden = $('mine').hidden = true; $('done').hidden = false;
-        $('done').replaceChildren(el('p', 'hint', T('กำลังเปิดคิวของคุณ...', 'Opening your booking...')));
+        $('done').replaceChildren(el('p', 'hint', text));
+      }
+      async function open(id, key) {
+        opening(T('กำลังเปิดคิวของคุณ...', 'Opening your booking...'));
         let r = {};
         try { r = await call({ type: 'view', id, key }); } catch (err) { console.warn(err); }
         if (r.ok) { booking = Object.assign(r, { key }); remember(); draw(); return watch(); }
@@ -441,7 +477,7 @@
         booking = null; draw();
         showTop(r.error ? pick(r.error) : T('เปิดคิวไม่ได้ ตรวจอินเทอร์เน็ตแล้วรีเฟรช', "Can't open your booking. Check your connection and refresh"));
       }
-      function showTop(text) { $('mine').hidden = false; $('mine').textContent = text; }
+      function showTop(text) { $('mine').hidden = false; $('mine').className = 'note'; $('mine').textContent = text; }
 
       // While the shop hasn't answered: look every 30 seconds, for 10 minutes at most, and only while the page is in front.
       let watching = 0;
@@ -464,20 +500,23 @@
         const words = {
           new: T('ส่งแล้ว รอร้านยืนยัน', 'Sent. Waiting for the shop to confirm'), ok: T('ร้านยืนยันแล้ว เจอกันตามเวลานัด', 'Confirmed. See you then'), here: T('คุณมาถึงร้านแล้ว', 'You have arrived'),
           done: T('เสร็จแล้ว ขอบคุณที่มา', 'Done. Thank you for coming'), declined: T('ร้านรับคิวนี้ไม่ได้ เลือกเวลาอื่นได้เลย', "The shop can't take this one. Please pick another time"),
-          cancelled: T('ยกเลิกแล้ว', 'Cancelled'), noshow: T('เลยเวลานัดแล้ว', 'The time has passed'), moved: T('คิวนี้ย้ายไปเวลาใหม่แล้ว', 'This booking was moved to a new time') };
+          cancelled: T('ยกเลิกแล้ว', 'Cancelled'), noshow: T('เลยเวลานัดแล้ว', 'The time has passed'), moved: T('คิวนี้ย้ายไปเวลาใหม่แล้ว', 'This booking was moved to a new time'),
+          unclear: T('กรุณาติดต่อร้านเพื่อเช็กคิวนี้', 'Please check this booking with the shop') };
+        const n = now(), late = b.status === 'new' && (b.date < n.date || (b.date === n.date && b.start <= n.min));
+        if (late) words.new = T('ร้านไม่ได้ตอบก่อนถึงเวลานัด กรุณาติดต่อร้าน', "The shop didn't answer before the time. Please contact them") + (SHOP.phone ? ' ' + SHOP.phone : '');
         const over = !OPEN_STATUS.includes(b.status);
-        const state1 = el('p', 'state' + (over ? ' off' : b.status === 'new' ? '' : ' ok'), words[b.status]); state1.setAttribute('role', 'status');
+        const state1 = el('p', 'state' + (over || late ? ' off' : ['new', 'unclear'].includes(b.status) ? '' : ' ok'), words[b.status]); state1.setAttribute('role', 'status');
         const big = el('p', 'big', `${dayText(b.date, lang)} ${hhmm(b.start)}`); big.tabIndex = -1;
         t.append(state1, big);
         if (b.earlier) t.append(el('p', 'note', T('ครั้งก่อนส่งสำเร็จแล้ว นี่คือคิวที่บันทึกไว้ ถ้าต้องการเวลาอื่น กด "เปลี่ยนเวลา"', 'Your first try did go through, and this is the booking we saved. To take another time, press "Change time"')));
         const dl = el('dl'), row = (k, v) => dl.append(el('dt', '', k), el('dd', '', v));
         row(T('เลขที่คิว', 'Number'), '#' + b.id); row(T('บริการ', 'Service'), serviceText(SHOP, b, lang)); row(SHOP.staffWord[lang], staffText(SHOP, b, lang));
         row(T('ใช้เวลา', 'Takes'), lengthText(b.min, lang)); row(T('ราคา', 'Price'), priceText(b, lang) + T(' จ่ายที่ร้าน', ', pay at the shop'));
-        if (b.deposit) row(T('มัดจำ', 'Deposit'), b.depositPaid ? T(`${baht(b.deposit)} บาท ได้รับแล้ว`, `${baht(b.deposit)} THB, received`) : `${baht(b.deposit)} ${T('บาท', 'THB')} · ${SHOP.depositHow[lang]}`);
+        if (b.deposit || b.paid) row(T('มัดจำ', 'Deposit'), b.paid ? `${depositText(b, lang)} ${T('บาท', 'THB')}` : `${baht(b.deposit)} ${T('บาท', 'THB')} · ${SHOP.depositHow[lang]}`);
         t.append(dl);
 
         const actions = el('div', 'actions'), button = (cls, text, fn) => { const x = el('button', cls, text); x.type = 'button'; x.onclick = fn; actions.append(x); return x; };
-        if (!over && !b.linked && (SHOP.lineId || DEMO)) {
+        if (!over && !late && !b.linked && (SHOP.lineId || DEMO)) {
           const text = T('แจ้งเตือนฉันทาง LINE', 'Tell me on LINE');
           if (DEMO) button('main', text, () => demoLink(b)).style.cssText = 'background:#06C755;color:#0B2B17';
           else { const a = el('a', 'main', text); a.href = `https://line.me/R/oaMessage/${encodeURIComponent(SHOP.lineId)}/?${encodeURIComponent(`จอง ${b.id} ${b.key}`)}`; actions.append(a); }
@@ -485,17 +524,21 @@
         if (b.canChange) {
           button('plain', T('เปลี่ยนเวลา', 'Change time'), () => {
             state.replaces = { id: b.id, key: b.key, old: b };
-            Object.assign(state, { service: b.service, options: Object.assign({}, b.options), people: b.people, who: 'any', date: b.date, start: null });
+            Object.assign(state, { service: b.service, options: Object.assign({}, b.options), people: b.people, who: b.who, date: b.date, start: null });
+            if (!choice()) state.who = 'any';                                  // that person has left the shop
             booking = null; busy = null; draw(); loadTaken(); $('h-when').scrollIntoView({ block: 'start' });
           });
-          const c = button('plain', T('ยกเลิกคิว', 'Cancel booking'), async () => {
-            if (c.dataset.sure !== '1') { c.dataset.sure = '1'; c.textContent = T('แน่ใจ กดอีกครั้งเพื่อยกเลิก', 'Press again to cancel'); return; }
+          let sureAt = 0;
+          const c = button('plain', T('ยกเลิกคิว', 'Cancel booking'), async e => {
+            // A double tap lands on this button twice. Only a tap a moment later, after the words changed, means "yes, cancel".
+            if (!sureAt) { sureAt = e.timeStamp; c.textContent = T('แน่ใจ กดอีกครั้งเพื่อยกเลิก', 'Press again to cancel'); return; }
+            if (e.timeStamp - sureAt < 700) return;
             c.disabled = true;
             let r = {}; try { r = await call({ type: 'cancel', id: b.id, key: b.key }); } catch (err) { console.warn(err); }
             if (r.ok) { booking = Object.assign(r, { key: b.key }); return draw(); }
             c.disabled = false; msg.textContent = pick(r.error) || T('ยกเลิกไม่สำเร็จ ลองอีกครั้ง', 'Could not cancel, please try again');
           });
-        } else if (!over && b.status !== 'here') t.append(el('p', 'hint', T('ใกล้เวลานัดแล้ว ถ้าต้องเปลี่ยน ติดต่อร้าน', 'To change it this close to the time, please contact the shop') + (SHOP.phone ? ' ' + SHOP.phone : '')));
+        } else if (!over && !late && ['new', 'ok'].includes(b.status)) t.append(el('p', 'hint', T('ใกล้เวลานัดแล้ว ถ้าต้องเปลี่ยน ติดต่อร้าน', 'To change it this close to the time, please contact the shop') + (SHOP.phone ? ' ' + SHOP.phone : '')));
         button('plain', T('จองคิวใหม่', 'Book another'), () => { booking = null; busy = null; if (!DEMO) history.replaceState(null, '', location.pathname); draw(); loadTaken(); scrollTo(0, 0); });
         const msg = el('p', 'error'); msg.setAttribute('role', 'alert');
         t.append(actions, msg);
@@ -533,7 +576,7 @@
         const c = readChoice(SHOP, body), f = fit(SHOP, demoBusy(old), c, body.date, body.start, now());
         if (!f) return { ok: false, code: 'taken', error: 'เวลานี้ไม่ว่างแล้ว เลือกเวลาอื่น / That time is no longer free, please pick another' };
         const b = Object.assign({}, c, f, { id: nextId++, key: body.key, bookedAt: Date.now(), name: body.name, phone: body.phone, note: body.note, lang: body.lang, date: body.date, start: body.start,
-          status: 'new', depositPaid: Boolean(old && old.depositPaid && c.deposit), movedFrom: old ? old.id : 0, line: old ? old.line : '' });
+          status: 'new', paid: old ? old.paid : 0, movedFrom: old ? old.id : 0, line: old ? old.line : '' });
         if (old) old.status = 'moved';
         demoBookings.push(b); shopChat.push({ card: b });
         return view(b);
@@ -545,7 +588,7 @@
       function demoTap(data, echo) {
         const [action, id] = data.split(':'), b = demoBookings.find(x => x.id === Number(id));
         if (!b || !canAct(b, action, now())) return;
-        if (action === 'deposit') b.depositPaid = true; else b.status = ACTIONS[action].to;
+        if (action === 'deposit') b.paid = b.deposit; else b.status = ACTIONS[action].to;
         shopChat.push({ me: echo }, { card: b });
         if (b.line && ['confirm', 'decline', 'cancel'].includes(action)) customerChat.push({ text: customerText(SHOP, b, action) });
         if (booking && booking.id === b.id) Object.assign(booking, b, { canChange: canChange(SHOP, b, now()) });
@@ -612,7 +655,7 @@
       draw();
       loadTaken();
       const link = location.hash.match(/^#b=(\d+)\.([a-f0-9]{32})$/);
-      if (link && !DEMO) open(Number(link[1]), link[2]);
+      if (!DEMO) finishLast().then(shown => { if (!shown && link) open(Number(link[1]), link[2]); });
     }
   </script>
 </body>

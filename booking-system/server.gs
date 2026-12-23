@@ -43,7 +43,10 @@ function doPost(e) {
     if (Array.isArray(body.events)) {
       const key = props.getProperty('WEBHOOK_KEY');
       if (!key || e.parameter.key !== key) return json({ ok: false });
-      body.events.forEach(handleLineEvent);
+      // One event that breaks must not lose the others that came with it
+      body.events.forEach(ev => {
+        try { handleLineEvent(ev); } catch (err) { console.error('LINE event failed', err && err.stack || err); }
+      });
       return json({ ok: true });
     }
     if (body.type === 'times') return json(handleTimes());
@@ -72,8 +75,9 @@ function handleTimes() {
   return { ok: true, now: now, busy: JSON.parse(taken), settings: settingsMark(SHOP) };
 }
 
+// After every change: the free times are read again, and "too many waiting" is checked again.
 function forgetTaken() {
-  try { CacheService.getScriptCache().remove('taken-' + bangkokNow().date); } catch (err) { /* it is gone in 60 seconds anyway */ }
+  try { ['taken-' + bangkokNow().date, 'waiting-full'].forEach(k => CacheService.getScriptCache().remove(k)); } catch (err) { /* both are gone in 60 seconds anyway */ }
 }
 
 const TAKEN_TEXT = 'เวลานี้ไม่ว่างแล้ว เลือกเวลาอื่น / That time is no longer free, please pick another';
@@ -93,20 +97,21 @@ function handleBook(raw) {
     return { ok: false, error: 'ข้อมูลไม่ครบ รีเฟรชหน้าแล้วลองใหม่ / Something is missing, please refresh and try again' };
   }
 
+  // The same key again: the first try was saved but the answer got lost on the way (bad signal). Show that booking,
+  // also while online booking is paused.
+  const hash = sha256(raw.key), before = savedWith(hash);
+  if (before) return sameAgain(before, raw, choice);
+
   const cache = CacheService.getScriptCache();
-  if (cache.get('bookings-full')) return { ok: false, code: 'full', error: FULL_TEXT };
+  if (cache.get('bookings-full') || (!raw.replaces && cache.get('waiting-full'))) return { ok: false, code: 'full', error: FULL_TEXT };
   const human = checkTurnstile(raw.turnstile);
   if (!human.ok) return human;
 
   const saved = withLock(() => {
     const now = bangkokNow(), live = readLive(now);
 
-    // The same key again: the first try was saved but the answer got lost on the way (bad signal). Show that booking.
-    const hash = sha256(raw.key), before = live.find(b => b.keyHash === hash);
-    if (before) {
-      return { booking: before, again: true,
-               earlier: before.date !== raw.date || before.start !== raw.start || before.service !== choice.service };
-    }
+    const twin = live.find(b => b.keyHash === hash);                // the first try arrived a moment ago
+    if (twin) return { twin: twin };
 
     // Changing the time = a new booking that replaces the old one, in one step.
     let old = null;
@@ -116,11 +121,11 @@ function handleBook(raw) {
       if (!canChange(SHOP, old, now)) return { error: TOO_LATE };
     }
 
-    const guard = readGuard(), full = bookingsFull(guard);
+    const others = live.filter(b => b !== old);
+    const guard = readGuard(), full = bookingsFull(guard, countWaiting(others));
     if (full) return full;
 
-    const others = live.filter(b => b !== old);
-    if (others.filter(b => b.phone === phone && ['new', 'ok'].includes(b.status) && holdsTime(SHOP, b, Date.now())).length >= SHOP.limits.openPerPhone) {
+    if (others.filter(b => b.phone === phone && COMING.includes(b.status) && holdsTime(SHOP, b, Date.now())).length >= SHOP.limits.openPerPhone) {
       return { code: 'phone-full', error: 'เบอร์นี้มีคิวที่ยังไม่ถึงครบจำนวนแล้ว ติดต่อร้านเพื่อจองเพิ่ม / This number already has the most open bookings allowed, please contact the shop' };
     }
 
@@ -130,7 +135,7 @@ function handleBook(raw) {
     const id = Number(props.getProperty('LAST_ID') || 0) + 1;      // a counter, so deleting a row never repeats a number
     props.setProperty('LAST_ID', String(id));
     const b = Object.assign({}, choice, place, { id: id, bookedAt: Date.now(), name: name, phone: phone, note: note, lang: lang,
-      date: raw.date, start: raw.start, status: 'new', depositPaid: Boolean(old && old.depositPaid && choice.deposit), movedFrom: old ? old.id : 0,
+      date: raw.date, start: raw.start, status: 'new', paid: old ? old.paid : 0, movedFrom: old ? old.id : 0,
       keyHash: hash, line: old ? old.line : '' });
     getSheet().appendRow(toRow(b));
     if (old) setStatus(old, 'moved');
@@ -142,26 +147,50 @@ function handleBook(raw) {
   });
 
   if (!saved) return { ok: false, code: 'busy', error: BUSY_TEXT };
+  if (saved.twin) return sameAgain(saved.twin, raw, choice);
   if (saved.full) {
-    if (saved.tell) tellOwners(FULL_ALERT);
+    if (saved.tell) tellOwners(saved.tell);
     return { ok: false, code: 'full', error: FULL_TEXT };
   }
   if (!saved.booking) return { ok: false, code: saved.code, error: saved.error };
 
   // Saved. Even if LINE fails now, the customer must see "sent": an error would make them book twice.
   forgetTaken();
+  try { cache.put('sent-' + hash, String(saved.booking.id), 21600); } catch (err) { console.warn('Key not cached', err); }
   if (saved.send) try { pushCard(saved.booking); } catch (err) { console.error(`Booking #${saved.booking.id} saved, LINE alert failed`, err); }
   if (saved.warn) tellOwners(warnText(saved.warn));
-  return Object.assign(forCustomer(saved.booking), { ok: true, earlier: Boolean(saved.earlier) });
+  return Object.assign(forCustomer(saved.booking), { ok: true, earlier: false });
 }
 
-// The customer opens their own booking with its number and key.
+// earlier = they changed something before pressing Send again, so the page must say which booking was saved.
+function sameAgain(b, raw, choice) {
+  return Object.assign(forCustomer(b), { ok: true, earlier: b.date !== raw.date || b.start !== raw.start || b.service !== choice.service });
+}
+
+// The booking this key was just saved with, if the cache still knows it. One quick look, no lock, no search.
+function savedWith(hash) {
+  const id = CacheService.getScriptCache().get('sent-' + hash), b = id && findBooking(Number(id));
+  return b && b.keyHash === hash ? b : null;
+}
+
+// Unanswered bookings that keep a time from other customers.
+function countWaiting(bookings) {
+  return bookings.filter(b => b.status === 'new' && holdsTime(SHOP, b, Date.now())).length;
+}
+
+// The customer opens their own booking with its number and key. Only a key = "did my booking arrive?", after a lost answer.
 function handleView(raw) {
-  const b = findByKey(raw);
+  let b = null;
+  if (raw.id === undefined && isKey(raw.key)) {
+    const hash = sha256(raw.key);
+    b = savedWith(hash) || readLive(bangkokNow()).find(x => x.keyHash === hash);
+  } else b = findByKey(raw);
   return b ? Object.assign(forCustomer(b), { ok: true }) : { ok: false, code: 'gone', error: NOT_FOUND };
 }
 
 function handleCancel(raw) {
+  // Looked up before the lock, so junk requests can't keep real customers waiting. Checked again inside it.
+  if (!findByKey(raw)) return { ok: false, code: 'gone', error: NOT_FOUND };
   const result = withLock(() => {
     const b = findByKey(raw), now = bangkokNow();
     if (!b) return { error: NOT_FOUND };
@@ -177,17 +206,19 @@ function handleCancel(raw) {
   forgetTaken();
   const b = result.booking;
   if (result.send) {
-    tellOwners(`❌ ลูกค้ายกเลิกคิว #${b.id} / Customer cancelled #${b.id}\n${b.name} ${phoneText(b.phone)}\n${serviceText(SHOP, b, 'th')}\n` +
+    const text = who => `❌ ลูกค้ายกเลิกคิว #${b.id} / Customer cancelled #${b.id}\n${who}${serviceText(SHOP, b, 'th')}\n` +
       `${whenText(b, 'th')} · ${staffText(SHOP, b, 'th')}\nเวลานี้ว่างแล้ว / This time is free again` +
-      (b.depositPaid ? `\n⚠️ จ่ายมัดจำแล้ว ${baht(b.deposit)} บาท / Deposit was paid` : ''));
+      (b.paid ? `\n⚠️ จ่ายมัดจำแล้ว ${baht(b.paid)} บาท / Deposit was paid` : '');
+    tellOwners(text(`${b.name} ${phoneText(b.phone)}\n`), { mail: text('') });
   }
   return Object.assign(forCustomer(b), { ok: true });
 }
 
 // What the customer's page gets. No name, phone or note: a forwarded link shows only the time and the service.
+// who = what they asked for ("female", one person, anyone), so "Change time" keeps it.
 function forCustomer(b) {
   return { id: b.id, status: b.status, date: b.date, start: b.start, min: b.min, service: b.service, options: b.options, people: b.people,
-           staff: b.staff, places: b.places, price: b.price, from: b.from, deposit: b.deposit, depositPaid: b.depositPaid,
+           who: b.who, staff: b.staff, places: b.places, price: b.price, from: b.from, deposit: b.deposit, paid: b.paid,
            canChange: canChange(SHOP, b, bangkokNow()), linked: Boolean(b.line) };
 }
 
@@ -212,6 +243,10 @@ function getSheet() {
     sheet.setFrozenRows(1);
     sheet.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
     sheet.getRange(1, COL.start, 1, HEADERS.length - COL.start + 1).setBackground('#DDDDDD');
+    // A dropdown for the status, so nobody has to guess the words
+    const words = Object.keys(STATUS).filter(k => k !== 'unclear').map(k => STATUS[k]);
+    sheet.getRange(2, COL.status, sheet.getMaxRows() - 1, 1).setDataValidation(SpreadsheetApp.newDataValidation()
+      .requireValueInList(words, true).setAllowInvalid(false).setHelpText('เลือกจากรายการ / Please pick from the list').build());
   }
   return sheet;
 }
@@ -219,14 +254,10 @@ function getSheet() {
 // Booking → sheet row. Cells that could turn into a date, a number or a formula start with ' (Sheets hides it).
 function toRow(b) {
   const data = { service: b.service, options: b.options, people: b.people, who: b.who, staff: b.staff, places: b.places, min: b.min,
-                 price: b.price, from: b.from, deposit: b.deposit, depositPaid: b.depositPaid, lang: b.lang };
+                 price: b.price, from: b.from, deposit: b.deposit, paid: b.paid, lang: b.lang };
   return [b.id, new Date(b.bookedAt), sheetText(b.name), "'" + b.phone, "'" + whenText(b, 'th'), serviceText(SHOP, b, 'th'),
-    staffText(SHOP, b, 'th'), placeText(SHOP, b, 'th'), b.price, depositText(b), sheetText(b.note), STATUS[b.status], b.movedFrom || '',
+    staffText(SHOP, b, 'th'), placeText(SHOP, b, 'th'), b.price, [depositText(b, 'th'), depositText(b, 'en')].filter(Boolean).join(' / '), sheetText(b.note), STATUS[b.status], b.movedFrom || '',
     "'" + b.date + ' ' + hhmm(b.start), JSON.stringify(data), "'" + b.keyHash, b.line || '', b.reminded ? 'yes' : ''];
-}
-
-function depositText(b) {
-  return b.deposit ? `${b.deposit} ${b.depositPaid ? 'ได้รับแล้ว / received' : 'ยังไม่ได้รับ / not yet'}` : '';
 }
 
 // Sheet row → booking, or null for a row the script didn't write.
@@ -239,13 +270,6 @@ function toBooking(r, row) {
     name: String(r[COL.name - 1]), phone: String(r[COL.phone - 1]), note: String(r[COL.note - 1]), status: readStatus(r[COL.status - 1]),
     movedFrom: Number(r[COL.movedFrom - 1]) || 0, date: at[1], start: toMin(at[2]), keyHash: String(r[COL.key - 1]),
     line: String(r[COL.line - 1]), reminded: r[COL.reminded - 1] === 'yes' });
-}
-
-// The owner may type a status in the sheet: "ยกเลิก", "cancelled" or the full text all work.
-// Something we can't read counts as confirmed: keeping a time too long is better than booking it twice.
-function readStatus(cell) {
-  const t = String(cell).trim().toLowerCase();
-  return Object.keys(STATUS).find(k => STATUS[k].toLowerCase() === t || STATUS[k].toLowerCase().split(' / ').includes(t)) || 'ok';
 }
 
 // Every booking from today on. Rows are in booking order, not visit order, so the start column is read whole (one quick
@@ -261,9 +285,10 @@ function readLive(now) {
     .map((r, i) => toBooking(r, first + 2 + i)).filter(b => b && b.date >= now.date);
 }
 
-// Everything that takes time: these bookings plus the days off.
-function takenBy(bookings, now) {
-  return bookings.filter(b => holdsTime(SHOP, b, Date.now())).map(b => toBusy(SHOP, b)).concat(offTimes(readDaysOff(now).list, now));
+// Everything that takes time: these bookings plus the days off. until = also read days off up to this date
+// (the shop may move a booking further ahead than customers can book).
+function takenBy(bookings, now, until) {
+  return bookings.filter(b => holdsTime(SHOP, b, Date.now())).map(b => toBusy(SHOP, b)).concat(offTimes(readDaysOff(now).list, now, until));
 }
 
 function readTaken(now) {
@@ -309,12 +334,12 @@ function applyAction(action, id) {
       // Normally its time is kept. It isn't when nobody answered for holdHours, or when the owner blocked the time since.
       const mine = toBusy(SHOP, b);
       const live = readLive(now).filter(x => x.id !== id);
-      const clash = takenBy(live, now).some(x => x.date === b.date && overlaps(x, mine.start, mine.end) &&
+      const clash = takenBy(live, now, b.date).some(x => x.date === b.date && overlaps(x, mine.start, mine.end) &&
         (x.staff.includes('*') || x.staff.some(s => b.staff.includes(s)) || x.places.some(p => b.places.includes(p))));
       if (clash) return { text: `#${id} เวลานี้มีคิวอื่นหรือวันหยุดแล้ว ย้ายก่อน เช่น\nThis time is taken or blocked now. Move it first, for example:\nย้าย ${id} ${shortDate(b.date)} ${hhmm(b.start)}` };
     }
     if (action === 'deposit') {
-      b.depositPaid = true;
+      b.paid = b.deposit;
       const row = toRow(b);
       getSheet().getRange(b.row, COL.deposit).setValue(row[COL.deposit - 1]);
       getSheet().getRange(b.row, COL.data).setValue(row[COL.data - 1]);
@@ -336,7 +361,7 @@ function moveBooking(id, dateText, timeText, staffName) {
   const result = withLock(() => {
     const now = bangkokNow(), b = findBooking(id), date = readDate(dateText, now), start = toMin(timeText);
     if (!b) return { text: `ไม่พบคิว / Booking not found #${id}` };
-    if (b.status !== 'new' && b.status !== 'ok') return { text: `#${id} ตอนนี้ / now: ${STATUS[b.status]}\nย้ายไม่ได้ / Can't move it` };
+    if (!COMING.includes(b.status)) return { text: `#${id} ตอนนี้ / now: ${STATUS[b.status]}\nย้ายไม่ได้ / Can't move it` };
     if (!date || start === null) return { text: 'อ่านวันหรือเวลาไม่ได้ เช่น / I can\'t read the day or time. Example:\nย้าย 12 26/12 15:00' };
     const person = staffName ? findStaff(staffName) : null;
     if (staffName && !person) return { text: `ไม่รู้จัก "${staffName}" / I don't know "${staffName}"` };
@@ -346,7 +371,7 @@ function moveBooking(id, dateText, timeText, staffName) {
     if (!choice) return { text: `#${id} บริการนี้ไม่มีในร้านแล้ว / This service is no longer in the settings` };
     choice.min = b.min;                                            // the length that was booked, even if the settings changed
 
-    const busy = takenBy(readLive(now).filter(x => x.id !== id), now);
+    const busy = takenBy(readLive(now).filter(x => x.id !== id), now, date);
     const attempt = who => fit(SHOP, busy, Object.assign({}, choice, { who: who }), date, start, now, true);
     // The same person if possible. Someone else only when the customer didn't ask for that person.
     const place = person ? attempt(person.id) : attempt(b.staff[0]) || (SHOP.staff.some(s => s.id === b.who) ? null : attempt(b.who));
@@ -366,17 +391,30 @@ function moveBooking(id, dateText, timeText, staffName) {
 }
 
 // After a flood of fake bookings: "ปฏิเสธทั้งหมด 14". The number must match, so it can't happen by accident.
+// Each customer gets one LINE message, however many of their bookings were declined, and at most BULK_TELL go out:
+// one stranger with 90 fakes must not use up the month's messages here.
+const BULK_TELL = 10;
 function declineAll(count) {
   const result = withLock(() => {
     const waiting = readLive(bangkokNow()).filter(b => b.status === 'new');
-    if (waiting.length !== count) return { text: waiting.length ? `มี ${waiting.length} คิวรอยืนยัน ถ้าจะปฏิเสธทั้งหมด พิมพ์\n${waiting.length} are waiting. To decline them all, type:\nปฏิเสธทั้งหมด ${waiting.length}` : 'ไม่มีคิวรอยืนยัน / Nothing is waiting ✓' };
+    if (waiting.length !== count) return { text: waiting.length ? `มี ${waiting.length} คิวรอยืนยัน ถ้าจะปฏิเสธทั้งหมด พิมพ์\n${waiting.length} are waiting. To decline them all, type:\nปฏิเสธทั้งหมด ${waiting.length}\n\n⚠️ อาจมีคิวจริงปนอยู่ พิมพ์ "รอ" ดูให้ครบทุกหน้า แล้วกดยืนยันคิวจริงก่อน\nReal bookings may be in there. Type "waiting", look at every page and confirm the real ones first.` : 'ไม่มีคิวรอยืนยัน / Nothing is waiting ✓' };
     waiting.forEach(b => setStatus(b, 'declined'));
-    return { text: `ปฏิเสธแล้ว ${count} คิว / Declined ${count} ✓`, list: waiting };
+    const guard = readGuard();
+    delete guard.told.waiting;                                     // if they come back, the owner should hear it again
+    saveGuard(guard);
+    return { list: waiting, paused: guard.bookings >= SHOP.limits.bookingsDay };
   });
   if (!result) return BUSY_TEXT;
   if (result.list) {
     forgetTaken();
-    result.list.forEach(b => tellCustomer(b, 'decline'));
+    const people = [...new Set(result.list.map(b => b.line).filter(Boolean))];
+    people.slice(0, BULK_TELL).forEach(line => {
+      const mine = result.list.filter(b => b.line === line);
+      tellCustomer(mine[0], 'decline', mine.length > 1 ? `\n(+${mine.length - 1})` : '');
+    });
+    return `ปฏิเสธแล้ว ${count} คิว / Declined ${count} ✓` +
+      (people.length > BULK_TELL ? `\nลูกค้า ${people.length - BULK_TELL} คนไม่ได้รับข้อความ LINE แต่หน้าคิวของเขาบอกแล้ว / ${people.length - BULK_TELL} customers got no LINE message, but their booking page shows it` : '') +
+      (result.paused ? '\n\nวันนี้ยังหยุดรับจองออนไลน์อยู่ พิมพ์ "เปิดจอง" เพื่อเปิดอีกครั้ง\nOnline booking is still paused today. Type "open booking" to open it again.' : '');
   }
   return result.text;
 }
@@ -483,9 +521,9 @@ function clockText(text) {
   return `${h}:${m[2]}`;
 }
 
-// Days off as taken times, one per day, for the days people can book.
-function offTimes(list, now) {
-  const out = [], last = addDays(now.date, Math.max(SHOP.daysAhead, 60));      // the shop may move a booking further than customers can book
+// Days off as taken times, one per day, for the days people can book (or up to "until", if that is later).
+function offTimes(list, now, until) {
+  const far = addDays(now.date, SHOP.daysAhead), last = until > far ? until : far, out = [];
   list.forEach(o => {
     for (let d = o.from < now.date ? now.date : o.from; d <= o.to && d <= last; d = addDays(d, 1)) {
       out.push({ date: d, start: o.start, end: o.end, staff: o.staff, places: o.places });
@@ -507,12 +545,23 @@ function onEdit(e) {
   forgetTaken();
 }
 
-// "หยุด ฝน 25/12", "หยุด ฝน 25/12-27/12", "กัน ต้น วันนี้ 14:00-15:00", "ปิด 31/12". Returns null when it isn't such a command.
-const OFF_WORDS = ['หยุด', 'กัน', 'ปิด', 'off', 'block', 'close'];
+// "หยุด ฝน 25/12", "หยุด ฝน 25/12 - 27/12", "กัน ต้น วันนี้ 14:00-15:00", "กัน ต้น 14:00-15:00" (= today), "ปิด 31/12".
+// Returns null when it isn't such a command.
+const OFF_WORDS = ['หยุด', 'กัน', 'ปิด', 'ปิดร้าน', 'off', 'block', 'close'];
 function readOffCommand(text) {
-  const m = text.match(/^(\S+)\s+(?:(.+?)\s+)?(\S+?)(?:-(\d{1,2}[/.]\S+))?(?:\s+(\d{1,2}[:.]\d{2})\s*[-–]\s*(\d{1,2}[:.]\d{2}))?$/);
-  if (!m || !OFF_WORDS.includes(m[1].toLowerCase())) return null;
-  return { shopWide: ['ปิด', 'close'].includes(m[1].toLowerCase()), cells: [m[3], m[4] || '', m[2] || '', m[5] || '', m[6] || ''] };
+  const parts = text.replace(/\s*(?:[-–]|ถึง)\s*/g, '-').split(/\s+/), word = parts.shift().toLowerCase(), now = bangkokNow();
+  if (!OFF_WORDS.includes(word) || !parts.length) return null;
+  const isDate = t => t !== undefined && t.split('-').some(x => readDate(x, now)) || Boolean(readDate(t, now));
+  let from = '', to = '';
+  const time = parts[parts.length - 1].match(/^(\d{1,2}[:.]\d{2})-(\d{1,2}[:.]\d{2})$/);
+  // 10.10-12.10 can be two dates or two times: times after กัน, or when the date is already there
+  if (time && (time[0].includes(':') || ['กัน', 'block'].includes(word) || isDate(parts[parts.length - 2]))) {
+    [from, to] = [time[1], time[2]];
+    parts.pop();
+    if (!isDate(parts[parts.length - 1])) parts.push('วันนี้');
+  }
+  const day = parts.pop(), range = day.match(/^(.+?)-(\d{1,2}[/.]\S+)$/);
+  return { shopWide: ['ปิด', 'ปิดร้าน', 'close'].includes(word), cells: [range ? range[1] : day, range ? range[2] : '', parts.join(' '), from, to] };
 }
 
 function addDayOff(replyToken, cmd) {
@@ -527,7 +576,7 @@ function addDayOff(replyToken, cmd) {
     // Written out in full (2026-12-25), so nobody has to guess the year later
     const sheet = getOffSheet();
     sheet.getRange(sheet.getLastRow() + 1, 1, 1, OFF_HEADERS.length).setNumberFormat('@').setValues([[off.from, off.to === off.from ? '' : off.to, whoText(off).split(' / ')[0], cmd.cells[3], cmd.cells[4], 'LINE', '✓ ' + offText(off), off.id]]);
-    return readLive(now).filter(b => ['new', 'ok'].includes(b.status) && b.date >= off.from && b.date <= off.to &&
+    return readLive(now).filter(b => COMING.includes(b.status) && b.date >= off.from && b.date <= off.to &&
       overlaps({ start: off.start, end: off.end }, b.start, b.start + b.min) &&
       (off.staff.includes('*') || b.staff.some(s => off.staff.includes(s)) || b.places.some(p => off.places.includes(p))));
   });
@@ -617,7 +666,9 @@ function handleLineEvent(ev) {
     const now = bangkokNow(), date = queue[1] ? readDate(queue[1], now) : now.date;
     return date ? replyList(ev.replyToken, date) : reply(ev.replyToken, helpText());
   }
-  if (['รอยืนยัน', 'รอ', 'waiting'].includes(lower)) return replyList(ev.replyToken, 'waiting');
+  const waiting = lower.match(/^(?:รอยืนยัน|รอ|waiting)(?: ?(\d{1,3}))?$/);
+  if (waiting) return replyList(ev.replyToken, 'waiting.' + (waiting[1] || 1));
+  if (['เปิดจอง', 'เปิดรับจอง', 'open booking'].includes(lower)) return reply(ev.replyToken, reopenBooking());
   if (['วันหยุด', 'days off'].includes(lower)) return replyDaysOff(ev.replyToken);
   if (['สรุป', 'summary'].includes(lower)) return reply(ev.replyToken, buildSummary());
   const off = readOffCommand(text);
@@ -630,7 +681,9 @@ function handlePostback(ev, userId) {
   const data = String(ev.postback.data);
   const del = data.match(/^offdel:([a-f0-9]{8})$/);
   if (del) return removeDayOff(ev.replyToken, del[1]);
-  const m = data.match(/^([a-z]+):(\d+)(?::(waiting|\d{4}-\d{2}-\d{2}))?$/);
+  const next = data.match(/^list:((?:waiting|\d{4}-\d{2}-\d{2})\.\d{1,3})$/);
+  if (next) return replyList(ev.replyToken, next[1]);
+  const m = data.match(/^([a-z]+):(\d+)(?::((?:waiting|\d{4}-\d{2}-\d{2})(?:\.\d{1,3})?))?$/);
   if (!m) return;
   if (m[1] === 'view') {
     const b = findBooking(Number(m[2]));
@@ -656,6 +709,7 @@ function helpText() {
     'คิว / queue = คิววันนี้ / today\n' +
     'คิว พรุ่งนี้, คิว 25/12 = วันอื่น / other days\n' +
     'รอ / waiting = คิวที่รอยืนยัน / to confirm\n' +
+    'เปิดจอง / open booking = เปิดรับจองอีกครั้งหลังระบบหยุด / after a pause\n' +
     `ย้าย 12 26/12 15:00 = ย้ายคิว / move a booking\n` +
     `หยุด ${who} 25/12 = พนักงานหยุด / staff day off\n` +
     `กัน ${who} วันนี้ 14:00-15:00 = กันเวลา ลูกค้าเดินเข้าร้าน / block time for a walk-in\n` +
@@ -670,12 +724,14 @@ function listFor(list) {
   return day.sort((a, b) => (a.date + hhmm(a.start) < b.date + hhmm(b.start) ? -1 : 1));
 }
 
-function replyList(replyToken, list, note) {
+// which = the list and its page: 'waiting.2', '2026-12-25.1', or without a page
+function replyList(replyToken, which, note) {
+  const [list, page] = which.split('.');
   const now = bangkokNow(), bookings = listFor(list);
   const title = list === 'waiting' ? 'รอยืนยัน / Waiting' : `คิว ${dayText(list, 'th')} / ${dayText(list, 'en')}`;
-  const messages = (note ? [{ type: 'text', text: note }] : []).concat(listCard(SHOP, title, bookings, now, list));
+  const messages = (note ? [{ type: 'text', text: note }] : []).concat(listCard(SHOP, title, bookings, now, list, Number(page)));
   if (lineApi('reply', { replyToken: replyToken, messages: messages })) return;
-  reply(replyToken, [note, title].concat(bookings.map(lineOf)).filter(Boolean).join('\n'));
+  reply(replyToken, [note, title].concat(listPage(bookings, Number(page)).rows.map(lineOf), bookings.length > LIST_MAX ? `(${bookings.length})` : '').filter(Boolean).join('\n'));
 }
 
 function lineOf(b) {
@@ -687,12 +743,11 @@ function replyCard(replyToken, b) {
 }
 
 // The alert for a new booking, to every owner. If LINE refuses the card they get plain text with the command to type.
+// If nobody gets either (the month's messages are used up), an email goes out, without the customer's name and phone.
 function pushCard(b) {
-  getAdmins().forEach(to => {
-    if (!lineApi('push', { to: to, messages: [bookingCard(SHOP, b, bangkokNow())] })) {
-      lineApi('push', { to: to, messages: [{ type: 'text', text: `${bookingText(SHOP, b)}\n\nตอบ / Reply "ยืนยัน ${b.id}" หรือ / or "ปฏิเสธ ${b.id}"` }] });
-    }
-  });
+  const answer = `ตอบใน LINE / Reply in LINE: "ยืนยัน ${b.id}" หรือ / or "ปฏิเสธ ${b.id}"`;
+  const got = getAdmins().filter(to => push(to, bookingCard(SHOP, b, bangkokNow())) || push(to, { type: 'text', text: `${bookingText(SHOP, b)}\n\n${answer}` }));
+  if (!got.length) emailOwner(`คิวใหม่ / New booking #${b.id}\n${serviceText(SHOP, b, 'th')}\n${whenText(b, 'th')} · ${staffText(SHOP, b, 'th')}\n\n${answer}`);
 }
 
 
@@ -714,10 +769,10 @@ function linkCustomer(replyToken, userId, id, key) {
 }
 
 // One LINE message (it counts toward the month). Only customers who connected their LINE get it. Never throws.
-function tellCustomer(b, what) {
+function tellCustomer(b, what, extra) {
   if (!b.line) return false;
   try {
-    return lineApi('push', { to: b.line, messages: [{ type: 'text', text: customerText(SHOP, b, what) }] });
+    return lineApi('push', { to: b.line, messages: [{ type: 'text', text: customerText(SHOP, b, what) + (extra || '') }] });
   } catch (err) {
     console.error(`Message to the customer of #${b.id} failed`, err);
     return false;
@@ -736,11 +791,11 @@ function setupTimers() {
 
 // Each job has its own try, so one that fails can't stop the others.
 function everyDay() {
-  [remindCustomers, () => pushToAdmins(buildSummary(true)), expireRegisterCode, forgetOldCustomers].forEach(runJob);
+  [remindCustomers, () => tellOwners(buildSummary(true), { mail: () => buildSummary() }), expireRegisterCode, forgetOldCustomers].forEach(runJob);
 }
 
 function everyHour() {
-  [reportHeldBack, warnQuota].forEach(runJob);
+  [reportHeldBack, reportUnsent, warnQuota].forEach(runJob);
 }
 
 function runJob(job) {
@@ -765,14 +820,15 @@ function remindCustomers() {
 function buildSummary(evening) {
   const now = bangkokNow(), live = readLive(now), today = live.filter(b => b.date === now.date), count = s => today.filter(b => b.status === s).length;
   const earned = today.filter(b => b.status === 'done').reduce((sum, b) => sum + b.price, 0);
-  const waiting = live.filter(b => b.status === 'new').length, bad = readDaysOff(now).bad;
+  const waiting = live.filter(b => b.status === 'new').length, unclear = live.filter(b => b.status === 'unclear'), bad = readDaysOff(now).bad;
   let text = `📊 ${SHOP.name.th} ${dayText(now.date, 'th')}\n` +
     `เสร็จแล้ว / Done: ${count('done')} (${baht(earned)} บาท ตามราคาในเว็บ / at the website price)\n` +
     `ยังไม่เสร็จ / Still open: ${count('ok') + count('here')} · ไม่มา / No-show: ${count('noshow')}`;
   if (waiting) text += `\n⚠️ รอยืนยัน / Waiting for you: ${waiting} (พิมพ์ / type "รอ")`;
+  if (unclear.length) text += `\n⚠️ อ่านสถานะในชีตไม่ได้ เลือกจากรายการ / Can't read the status in the Sheet, pick from the list: ${unclear.slice(0, 10).map(b => '#' + b.id).join(', ')}`;
   if (bad.length) text += '\n' + badOffText(bad);
   if (evening) {
-    const tomorrow = addDays(now.date, 1), list = live.filter(b => b.date === tomorrow && ['new', 'ok'].includes(b.status)).sort((a, b) => a.start - b.start);
+    const tomorrow = addDays(now.date, 1), list = live.filter(b => b.date === tomorrow && COMING.includes(b.status)).sort((a, b) => a.start - b.start);
     text += `\n\nพรุ่งนี้ / Tomorrow ${dayText(tomorrow, 'th')}: ${list.length}` + list.slice(0, 30).map(b => '\n' + lineOf(b)).join('') +
       (list.length > 30 ? `\n+${list.length - 30}` : '');
   }
@@ -805,6 +861,8 @@ function testSetup() {
   if (!getAdmins().length) problems.push('No owner is registered yet. Send "register <code>" to the LINE OA first.');
   if (!props.getProperty('WEBHOOK_KEY')) problems.push('Run setupCodes first.');
   if (!ScriptApp.getProjectTriggers().length) problems.push('Run setupTimers.');
+  if (!props.getProperty('TURNSTILE_SECRET')) problems.push('TURNSTILE_SECRET is missing: a program could fill the calendar with fake bookings. See SETUP.md, step 11.');
+  if (!Session.getEffectiveUser().getEmail()) problems.push('Google does not give this account\'s email, so there is no backup when LINE messages run out.');
   getSheet(); getOffSheet();
   if (getAdmins().length && !pushToAdmins('ทดสอบ ✓ ระบบจองเชื่อมกับ LINE แล้ว\nTest ✓ The booking system is connected to LINE')) problems.push('LINE refused the message. Check LINE_TOKEN.');
   console.log(problems.length ? 'Fix these:\n- ' + problems.join('\n- ') : 'All good ✓');

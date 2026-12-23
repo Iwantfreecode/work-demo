@@ -60,7 +60,7 @@ const SHOP = {
     { id: 'c2', type: 'room',  th: 'ห้องคู่ เตียง 2', en: 'Couple room, bed 2', pair: 'couple' },
   ],
 
-  limits: { alerts10min: 10, alertsDay: 60, bookings10min: 40, bookingsDay: 300, openPerPhone: 2 },
+  limits: { alerts10min: 10, alertsDay: 60, bookings10min: 40, bookingsDay: 300, openPerPhone: 2, waiting: 30 },
   summaryHour: 21,
   depositHow: { th: '', en: '' },
 

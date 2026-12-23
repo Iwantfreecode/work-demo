@@ -45,8 +45,13 @@ function makeSheet(name, stats) {
     if (/^\d+$/.test(v)) return Number(v);
     return v;
   };
+  let rule = null;                                    // the dropdown on one column: { col, from, list }
   const cell = (r, c) => (rows[r - 1] && rows[r - 1][c - 1] !== undefined ? rows[r - 1][c - 1] : '');
-  const put = (r, c, v) => { while (rows.length < r) rows.push([]); rows[r - 1][c - 1] = store(v, c); };
+  const put = (r, c, v) => {
+    // Real Sheets throws when a script writes something the dropdown doesn't allow
+    if (rule && c === rule.col && r >= rule.from && v !== '' && !rule.list.includes(v)) throw new Error('The data you entered violates the data validation rules: ' + v);
+    while (rows.length < r) rows.push([]); rows[r - 1][c - 1] = store(v, c);
+  };
   const sheet = {
     rows,
     getName: () => name,
@@ -70,6 +75,7 @@ function makeSheet(name, stats) {
         },
         clearContent: () => { for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) if (rows[r - 1 + i]) rows[r - 1 + i][c - 1 + j] = ''; return range; },
         setNumberFormat: f => { for (let j = 0; j < nc; j++) text[c + j] = f === '@'; return range; },
+        setDataValidation: list => { rule = { col: c, from: r, list }; return range; },
         setFontWeight: () => range, setBackground: () => range,
       };
       return range;
@@ -100,9 +106,11 @@ function makeWorld(opts = {}) {
     getSheetByName: n => sheets[n] || null,
     insertSheet: n => (sheets[n] = makeSheet(n, stats)),
     getSpreadsheetTimeZone: () => 'Asia/Bangkok',
+    getUrl: () => 'https://docs.google.com/spreadsheets/d/TEST',
   };
   const line = [], lineFail = { on: null }, web = { answer: null };
-  const triggers = [];
+  const triggers = [], mails = [];
+  const dropdown = () => { let list = null; const b = { requireValueInList: l => { list = Array.from(l); return b; }, setAllowInvalid: () => b, setHelpText: () => b, build: () => list }; return b; };
   const ctx = {
     Date: FakeDate,
     console: { log: (...a) => logs.push(a.join(' ')), warn() {}, error: (...a) => { errors.push(a.map(x => (x && x.stack) || x).join(' ')); if (opts.verbose) console.error(...a); } },
@@ -112,7 +120,9 @@ function makeWorld(opts = {}) {
     LockService: { getScriptLock: () => ({
       tryLock: () => { stats.locks++; if (lock.off) return true; if (lock.held) return false; lock.held = true; return true; },
       releaseLock: () => { lock.held = false; } }) },
-    SpreadsheetApp: { getActiveSpreadsheet: () => ss, flush: () => { stats.flushes++; } },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ss, flush: () => { stats.flushes++; }, newDataValidation: dropdown },
+    MailApp: { sendEmail: (to, subject, body) => { mails.push({ to, subject, body, at: clock.now }); } },
+    Session: { getEffectiveUser: () => ({ getEmail: () => 'shop@example.com' }) },
     UrlFetchApp: { fetch: (url, o) => {
       const body = o.payload ? JSON.parse(o.payload) : null, special = web.answer && web.answer(url, body);
       if (special) return { getResponseCode: () => 200, getContentText: () => special };
@@ -154,7 +164,7 @@ function makeWorld(opts = {}) {
   const bookings = () => (sheets.Bookings ? sheets.Bookings.rows.slice(1) : []);
   const statuses = () => bookings().map(r => g('readStatus')(r[11]));
   const said = calls => calls.map(c => c.body.messages.map(m => m.text || JSON.stringify(m)).join('\n')).join('\n');
-  return { clock, propStore, cacheStore, cache, lock, sheets, line, lineFail, web, stats, logs, errors, g, post, event, say, press, book, newKey, bookings, statuses, said,
+  return { clock, propStore, cacheStore, cache, lock, sheets, line, lineFail, web, mails, stats, logs, errors, g, post, event, say, press, book, newKey, bookings, statuses, said,
            pushes: () => line.filter(c => c.url.endsWith('/push')), advance: min => { clock.now += min * 60000; } };
 }
 

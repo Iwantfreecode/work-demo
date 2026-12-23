@@ -1,5 +1,5 @@
 // The page in a real browser, against the real script code (with stand-ins for Google and LINE).
-// Run: node booking-system/tests/page.test.js [folder for pictures]     Needs Playwright.  BROWSER=webkit = Safari's engine
+// Run: node booking-system/tests/page.test.js [folder for pictures]     Needs Playwright.  BROWSER=webkit = Safari's engine, ONLY="some words" = just those tests
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 let playwright; try { playwright = require('playwright'); } catch (e) { console.log('Playwright is not installed, page tests skipped'); process.exit(0); }
 const { makeWorld } = require('./sim');
@@ -8,6 +8,7 @@ const shots = process.argv[2], root = path.join(__dirname, '..');
 
 let pass = 0, fail = 0;
 async function test(name, fn) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
   try { await fn(); pass++; console.log('  ok   ' + name); }
   catch (e) { fail++; console.log('  FAIL ' + name + '\n       ' + String(e && e.stack || e).slice(0, 900)); }
 }
@@ -113,9 +114,41 @@ const serve = dir => new Promise(done => {
   await test('come back later: confirmed by the shop, change the time, then cancel', async () => {
     fresh(); const p = await real(); await p.goto(site.url); await p.click('#who >> text=พี่ต้น'); await tue(p); await time(p, '10:00').click(); await fill(p); await p.click('#send'); await p.waitForSelector('.ticket');
     w.press('confirm:1'); await p.reload(); await p.waitForSelector('.state.ok');
-    await p.click('text=เปลี่ยนเวลา'); await p.waitForSelector('#times .chip'); await p.click('#who >> text=พี่ต้น'); await tue(p);
+    await p.click('text=เปลี่ยนเวลา'); await p.waitForSelector('#times .chip'); eq(await p.locator('#who [aria-pressed=true]').textContent(), 'พี่ต้น', 'keeps the person'); await tue(p);
     eq(await time(p, '10:00').count(), 1, 'own old time is free for them'); await time(p, '10:30').click(); await fill(p); await p.click('#send'); await p.waitForSelector('.ticket');
-    eq(w.statuses(), ['moved', 'new']); await p.click('text=ยกเลิกคิว'); await p.click('text=กดอีกครั้งเพื่อยกเลิก'); await p.waitForSelector('.state.off'); eq(w.statuses(), ['moved', 'cancelled']); eq(p.problems, []); await p.context().close();
+    eq(w.statuses(), ['moved', 'new']); await p.click('text=ยกเลิกคิว'); await p.waitForTimeout(800); await p.click('text=กดอีกครั้งเพื่อยกเลิก'); await p.waitForSelector('.state.off'); eq(w.statuses(), ['moved', 'cancelled']); eq(p.problems, []); await p.context().close();
+  });
+  for (const width of [320, 390, 430, 820]) await test(`a double tap on "Cancel booking" does not cancel (${width} px)`, async () => {
+    fresh(); const p = await real({ viewport: { width, height: 844 } }); await p.goto(site.url); await tue(p); await time(p, '10:00').click(); await fill(p); await p.click('#send'); await p.waitForSelector('.ticket');
+    await p.locator('button:text("ยกเลิกคิว")').dblclick(); await p.waitForTimeout(900); eq(w.statuses(), ['new']);
+    await p.click('text=กดอีกครั้งเพื่อยกเลิก'); await p.waitForSelector('.state.off'); eq(w.statuses(), ['cancelled']); await p.context().close();
+  });
+  await test('signal lost after saving, page closed: the next visit finds the booking by itself', async () => {
+    fresh(); const p = await real(); await p.goto(site.url); await tue(p); await time(p, '10:00').click(); await fill(p); down = 'after'; await p.click('#send');
+    await p.waitForFunction(() => document.getElementById('error').textContent); await p.reload(); await p.waitForSelector('.ticket'); ok(/#1/.test(await p.textContent('.ticket')));
+    eq(w.bookings().length, 1); eq(await p.evaluate(() => Object.keys(localStorage).filter(k => /sending/.test(k)).length), 0, 'name and phone are not kept'); eq(p.problems, []); await p.context().close();
+  });
+  await test('signal lost before saving, page closed: the form comes back filled in, and Send books once', async () => {
+    fresh(); const p = await real(); await p.goto(site.url); await p.click('#who >> text=พี่ต้น'); await tue(p); await time(p, '10:30').click(); await fill(p); down = 'before'; await p.click('#send');
+    await p.waitForFunction(() => document.getElementById('error').textContent); down = ''; await p.reload(); await p.waitForFunction(() => /ไปไม่ถึงร้าน/.test(document.getElementById('mine').textContent)); await p.waitForSelector('#times [aria-pressed=true]');
+    await snap(p, 'real-back'); eq([await p.inputValue('#name'), await p.locator('#times [aria-pressed=true]').textContent(), w.bookings().length], ['คุณแอน', '10:30', 0]);
+    await p.click('#send'); await p.waitForSelector('.ticket'); eq([w.bookings().length, w.bookings()[0][6]], [1, 'พี่ต้น']); await p.context().close();
+  });
+  await test('signal lost while changing the time: the next visit shows the new booking, or the old one if it never arrived', async () => {
+    for (const [lost, want] of [['after', '#2'], ['before', '#1']]) {
+      fresh(); const p = await real(); await p.goto(site.url); await tue(p); await time(p, '10:00').click(); await fill(p); await p.click('#send'); await p.waitForSelector('.ticket');
+      await p.click('text=เปลี่ยนเวลา'); await p.waitForSelector('#times .chip'); await time(p, '11:00').click(); await fill(p); down = lost; await p.click('#send'); await p.waitForFunction(() => document.getElementById('error').textContent);
+      down = ''; await p.reload(); await p.waitForSelector('.ticket'); ok((await p.textContent('.ticket')).includes(want), want); await p.context().close();
+    }
+  });
+  await test('"Change time" keeps "female therapist"', async () => {
+    fresh(); w = makeWorld({ now: NOW, shop: 'massage' }); const p = await phone(); await p.goto(demo.url + '?shop=massage'); await p.click('#who >> text=Female'); await p.locator('.day:enabled').nth(2).click(); await p.locator('#times .chip').first().click(); await fill(p); await p.click('#send'); await p.waitForSelector('.ticket');
+    await p.click('text=Change time'); await p.waitForSelector('#times .chip'); eq(await p.locator('#who [aria-pressed=true]').textContent(), 'Female'); await p.context().close();
+  });
+  await test('nobody answered and the time has passed: the page says to contact the shop, not "waiting"', async () => {
+    fresh(); const p = await real(); await p.goto(site.url); await tue(p); await time(p, '10:00').click(); await fill(p); await p.click('#send'); await p.waitForSelector('.ticket');
+    w.clock.now = NOW + 26 * 3600000; await p.clock.setFixedTime(w.clock.now); await p.reload(); await p.waitForSelector('.ticket'); ok(/ไม่ได้ตอบ/.test(await p.textContent('.state')), await p.textContent('.state')); await snap(p, 'real-late');
+    w.sheets.Bookings.rows[1][11] = 'โทรแล้ว'; await p.reload(); await p.waitForSelector('.ticket'); ok(/ติดต่อร้าน/.test(await p.textContent('.state'))); await p.context().close();
   });
   await test('a phone with a wrong clock still sees the shop\'s time', async () => {
     fresh(); w.clock.now = NOW + 5 * 3600000; const p = await real(); await p.goto(site.url); await p.waitForSelector('#times .chip'); eq(await p.locator('#times .chip').first().textContent(), '15:00'); await p.context().close();

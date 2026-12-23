@@ -3,7 +3,7 @@
  * the LINE quota warning, the lock and the small helpers. If you fix something here, check it there too.
  *
  * Script properties: LINE_TOKEN (from LINE Developers). setupCodes makes WEBHOOK_KEY and REGISTER_CODE.
- * Optional: TURNSTILE_SECRET turns on the "are you a person" check. The script itself saves ADMIN_IDS, LAST_ID, GUARD,
+ * TURNSTILE_SECRET turns on the "are you a person" check (needed for a real shop). The script itself saves ADMIN_IDS, LAST_ID, GUARD,
  * REGISTER_STATE and QUOTA_TOLD.
  */
 
@@ -15,10 +15,25 @@ const BUSY_TEXT = 'ระบบไม่ว่าง ลองอีกครั
 // LINE messages for the month (over alerts...: bookings are still saved, one warning an hour instead of a card each)
 // and from filling the whole calendar (over bookings...: the page says "please contact the shop").
 const WARN_MAX_DAY = 10;
-const TURNSTILE_FAIL_MAX = 100;   // failed "are you a person" checks in 10 minutes before the page says "contact the shop"
+const MAIL_MAX_DAY = 8;           // emails a day when LINE doesn't deliver
+const MAIL_GAP = 1800000;         // and at least 30 minutes between two of them
+// Failed "are you a person" checks before the page says "contact the shop". Each one is a web call, and Google allows 20,000
+// a day for everything together. High enough that a stranger with junk tokens can't easily close the shop.
+const CHECK_FAILS_10MIN = 1000;
+const CHECK_FAILS_DAY = 8000;
 const FULL_TEXT = 'ตอนนี้จองออนไลน์ไม่ได้ชั่วคราว กรุณาติดต่อร้าน / Online booking is paused right now, please contact the shop';
-const FULL_ALERT = '⚠️ มีคนจองเข้ามาเยอะผิดปกติมาก ระบบหยุดรับจองออนไลน์ชั่วคราว อาจเป็นคิวปลอม พิมพ์ "รอ" เพื่อดู หรือ "ปฏิเสธทั้งหมด"\n' +
-  'Far too many bookings came in, so online booking is paused for now. They may be fake. Type "waiting" to see them, or "decline all".';
+
+// Why online booking paused, one text per reason. Each is sent once a day (again after the owner cleans up or types "เปิดจอง").
+const PAUSE_ALERT = {
+  slot: () => '⚠️ มีคนจองเข้ามาเยอะผิดปกติ ระบบหยุดรับจองออนไลน์ไม่กี่นาที แล้วเปิดเอง พิมพ์ "รอ" เพื่อดู\n' +
+    'Unusually many bookings, so online booking is paused for a few minutes. Type "waiting" to see them.',
+  day: () => '⚠️ วันนี้มีคนจองเยอะผิดปกติมาก ระบบหยุดรับจองออนไลน์ถึงเที่ยงคืน อาจเป็นคิวปลอม พิมพ์ "รอ" เพื่อดู แล้วพิมพ์ "เปิดจอง" ถ้าจะเปิดอีกครั้ง\n' +
+    'Far too many bookings today, so online booking is paused until midnight. They may be fake. Type "waiting" to see them, then "open booking" to open again.',
+  waiting: () => `⚠️ มี ${SHOP.limits.waiting} คิวรอยืนยัน ระบบหยุดรับจองออนไลน์จนกว่าร้านจะตอบ พิมพ์ "รอ" เพื่อดูและยืนยัน ถ้าเป็นคิวปลอม พิมพ์ "ปฏิเสธทั้งหมด"\n` +
+    `${SHOP.limits.waiting} bookings are waiting for you, so online booking is paused until you answer some. Type "waiting" to see them. If they are fake: "decline all".`,
+  check: () => '⚠️ มีโปรแกรมส่งคำขอปลอมเข้ามามาก ลูกค้าอาจจองออนไลน์ไม่ได้ชั่วคราว พิมพ์ "เปิดจอง" เพื่อลองเปิดอีกครั้ง\n' +
+    'A program is sending a lot of junk, so customers may not be able to book online for a while. Type "open booking" to try to open again.',
+};
 
 function warnText(count) {
   return `⚠️ คิวเข้าเยอะผิดปกติ มี ${count} การแจ้งเตือนที่ไม่ได้ส่งแยก\n` +
@@ -31,12 +46,14 @@ function warnText(count) {
 // after 6 hours, so a day count there could quietly start again from 0.
 // Only use readGuard ... saveGuard inside withLock, so two bookings can't both write the same count.
 // slot = which 10 minutes we are in. muted = alerts held back that no warning has mentioned yet.
+// told = the pauses the owner has heard about today. unsent = messages LINE didn't deliver and no email has mentioned yet.
 function readGuard() {
   let g = {};
   try { g = JSON.parse(props.getProperty('GUARD')) || {}; } catch (err) { /* broken value: start again */ }
   const day = bangkokNow().date, slot = Math.floor(Date.now() / 600000);
-  if (g.day !== day) {
-    g = { day: day, bookings: 0, alerts: 0, warns: 0, fullTold: false, muted: g.muted || 0, warnAt: g.warnAt || 0 };
+  if (g.day !== day || !g.told) {
+    g = { day: day, bookings: 0, alerts: 0, warns: 0, told: {}, mails: 0, muted: g.muted || 0, warnAt: g.warnAt || 0,
+      unsent: g.unsent || 0, mailAt: g.mailAt || 0 };
   }
   if (g.slot !== slot) Object.assign(g, { slot: slot, slotBookings: 0, slotAlerts: 0 });
   return g;
@@ -65,28 +82,82 @@ function takeWarning(g) {
   return count;
 }
 
-// Over the booking limit? Returns null, or { full: true, tell } (tell = the first time today, so the owner hears it once).
-// The cache note lets the next requests be refused without the lock.
-function bookingsFull(g) {
-  const dayFull = g.bookings >= SHOP.limits.bookingsDay;
-  if (!dayFull && g.slotBookings < SHOP.limits.bookings10min) return null;
-  const left = dayFull ? (1440 - bangkokNow().min) * 60 : Math.ceil(((g.slot + 1) * 600000 - Date.now()) / 1000);
-  CacheService.getScriptCache().put('bookings-full', '1', Math.max(1, Math.min(left, 21600)));
-  const tell = !g.fullTold;
-  if (tell) {
-    g.fullTold = true;
-    saveGuard(g);
+// Over a limit? Returns null, or { full: true, tell } (tell = the text for the owner, '' if they already heard it).
+// waiting = unanswered bookings that hold a time now. The cache notes let the next requests be refused without the lock.
+function bookingsFull(g, waiting) {
+  const why = g.bookings >= SHOP.limits.bookingsDay ? 'day' : waiting >= SHOP.limits.waiting ? 'waiting' : g.slotBookings >= SHOP.limits.bookings10min ? 'slot' : '';
+  if (!why) return null;
+  const cache = CacheService.getScriptCache();
+  if (why === 'waiting') cache.put('waiting-full', '1', 60);          // short: it ends as soon as the shop answers
+  else {
+    const left = why === 'day' ? (1440 - bangkokNow().min) * 60 : Math.ceil(((g.slot + 1) * 600000 - Date.now()) / 1000);
+    cache.put('bookings-full', '1', Math.max(1, Math.min(left, 21600)));
   }
-  return { full: true, tell: tell };
+  return { full: true, tell: pauseNews(g, why) };
 }
 
-// A warning must never break the booking or the timer it came from.
-function tellOwners(text, list) {
+// The text about this pause the first time, '' after that.
+function pauseNews(g, why) {
+  if (g.told[why]) return '';
+  g.told[why] = true;
+  saveGuard(g);
+  return PAUSE_ALERT[why]();
+}
+
+// "เปิดจอง": the owner has looked and wants online booking back. The LINE alert limits stay, they protect the month's messages.
+function reopenBooking() {
+  const waiting = withLock(() => {
+    const g = readGuard(), cache = CacheService.getScriptCache();
+    saveGuard(Object.assign(g, { bookings: 0, slotBookings: 0, told: {} }));
+    ['bookings-full', 'waiting-full'].concat(checkFailKeys()).forEach(k => cache.remove(k));
+    return { count: countWaiting(readLive(bangkokNow())) };
+  });
+  if (!waiting) return BUSY_TEXT;
+  return waiting.count >= SHOP.limits.waiting
+    ? `ยังมี ${waiting.count} คิวรอยืนยัน ตอบบางคิวก่อน แล้วระบบจะเปิดเอง พิมพ์ "รอ"\n${waiting.count} bookings still wait for an answer. Answer some first, then booking opens by itself. Type "waiting"`
+    : 'เปิดรับจองออนไลน์แล้ว / Online booking is open ✓';
+}
+
+// A message the shop must get, to every owner (or only opts.to). If LINE delivers it to nobody, it goes by email.
+// opts.mail = the email's text (or a function that makes it) when the LINE text has customer details: those stay out of email.
+// Never throws: a warning must not break the booking or the timer it came from.
+function tellOwners(text, opts) {
+  const to = (opts && opts.to) || getAdmins(), sent = pushTo(to, text);
+  if (!sent && !(opts && opts.to && !to.length)) emailOwner(opts && opts.mail || text);
+  return sent;
+}
+
+// LINE delivers nothing once the month's messages are used up, so the shop's own Google account gets an email: a few a day at most.
+// Too soon after the last one? Then it is only counted, and the hourly timer sends one email about all of them.
+function emailOwner(text) {
+  const count = takeMail(1);
+  if (count) sendMail((typeof text === 'function' ? text() : text) + (count > 1 ? `\n\nและอีก ${count - 1} ข้อความที่ส่งไม่ได้ / and ${count - 1} more message(s) that could not be sent` : ''));
+}
+
+function takeMail(add) {
+  return withLock(() => {
+    const g = readGuard(), now = Date.now();
+    g.unsent += add;
+    const count = g.mails < MAIL_MAX_DAY && now - g.mailAt >= MAIL_GAP ? g.unsent : 0;
+    if (count) Object.assign(g, { unsent: 0, mailAt: now, mails: g.mails + 1 });
+    if (add || count) saveGuard(g);
+    return count;
+  });
+}
+
+function reportUnsent() {
+  if (!readGuard().unsent) return;
+  const count = takeMail(0);
+  if (count) sendMail(`มี ${count} ข้อความที่ส่งทาง LINE ไม่ได้ อาจมีคิวใหม่รออยู่\n${count} message(s) could not be sent on LINE. New bookings may be waiting.`);
+}
+
+function sendMail(text) {
   try {
-    return pushTo(list || getAdmins(), text);
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), `⚠️ ${SHOP.name.th}: LINE ส่งไม่ได้ / LINE did not deliver`,
+      `${text}\n\nข้อความ LINE ของเดือนนี้อาจหมดแล้ว แต่พิมพ์ "รอ" ใน LINE ของร้านเพื่อดูและยืนยันคิวได้เหมือนเดิม\n` +
+      `This month's LINE messages may be used up. Typing "waiting" in the shop's LINE still works, to see and confirm bookings.\n\n${SpreadsheetApp.getActiveSpreadsheet().getUrl()}`);
   } catch (err) {
-    console.error('Warning to owners failed', err);
-    return 0;
+    console.error('Email to the shop failed', err);
   }
 }
 
@@ -103,9 +174,8 @@ function checkTurnstile(token) {
   // Every check is one web call, and Google allows 20,000 a day. LINE alerts use the same allowance,
   // so junk tokens must not eat it up.
   const cache = CacheService.getScriptCache();
-  const failKey = 'turnstile-fail-' + Math.floor(Date.now() / 600000);
-  const fails = Number(cache.get(failKey) || 0);
-  if (fails >= TURNSTILE_FAIL_MAX) return { ok: false, error: FULL_TEXT };
+  const keys = checkFailKeys(), fails = keys.map(k => Number(cache.get(k) || 0));
+  if (fails[0] >= CHECK_FAILS_10MIN || fails[1] >= CHECK_FAILS_DAY) return { ok: false, code: 'full', error: FULL_TEXT };
 
   let answer;
   try {
@@ -125,8 +195,18 @@ function checkTurnstile(token) {
     console.error('Turnstile is not working, booking let through. Check TURNSTILE_SECRET.', codes);
     return { ok: true };
   }
-  cache.put(failKey, String(fails + 1), 600);
+  cache.put(keys[0], String(fails[0] + 1), 600);
+  cache.put(keys[1], String(fails[1] + 1), 21600);
+  if (fails[0] + 1 >= CHECK_FAILS_10MIN || fails[1] + 1 >= CHECK_FAILS_DAY) {
+    const news = withLock(() => pauseNews(readGuard(), 'check'));
+    if (news) tellOwners(news);
+  }
   return failed;
+}
+
+// Where failed checks are counted: these 10 minutes, and today.
+function checkFailKeys() {
+  return ['check-fails-' + Math.floor(Date.now() / 600000), 'check-fails-' + bangkokNow().date];
 }
 
 // Remembered for 5 minutes, so junk bookings don't use up Google's daily Script property reads.
@@ -190,7 +270,7 @@ function handleRegister(ev, userId, code, admins) {
 
   // Tell the existing owners someone new was added, so a stranger getting in can't go unnoticed.
   // (admins = the list from before this person joined)
-  tellOwners('⚠️ มีผู้ดูแลใหม่ลงทะเบียน / A new admin just registered.\nถ้าไม่ใช่คนที่รู้จัก ลบ ADMIN_IDS ใน Script properties\nIf you don\'t know who this is, delete ADMIN_IDS in Script properties.', admins);
+  tellOwners('⚠️ มีผู้ดูแลใหม่ลงทะเบียน / A new admin just registered.\nถ้าไม่ใช่คนที่รู้จัก ลบ ADMIN_IDS ใน Script properties\nIf you don\'t know who this is, delete ADMIN_IDS in Script properties.', { to: admins });
 
   return reply(ev.replyToken, 'ลงทะเบียนแล้ว ✓ / Registered ✓\nคิวใหม่จะแจ้งมาที่นี่ / New bookings will arrive here\n\n' + helpText());
 }
@@ -274,9 +354,9 @@ function warnQuota() {
   const month = bangkokNow().date.slice(0, 7);
   const [toldMonth, toldLevel] = String(props.getProperty('QUOTA_TOLD') || '').split(':');
   if (toldMonth === month && Number(toldLevel) >= level) return;
-  const sent = tellOwners(`⚠️ ใช้ข้อความ LINE เดือนนี้ไปแล้ว ${q.used}/${q.limit} ถ้าหมด จะไม่มีแจ้งเตือนคิวใหม่จนถึงเดือนหน้า\n` +
+  tellOwners(`⚠️ ใช้ข้อความ LINE เดือนนี้ไปแล้ว ${q.used}/${q.limit} ถ้าหมด จะไม่มีแจ้งเตือนคิวใหม่จนถึงเดือนหน้า\n` +
     `${q.used} of ${q.limit} LINE messages used this month. When they run out, new bookings arrive without an alert until next month.`);
-  if (sent > 0) props.setProperty('QUOTA_TOLD', month + ':' + level);
+  props.setProperty('QUOTA_TOLD', month + ':' + level);
 }
 
 
@@ -336,7 +416,17 @@ function pushToAdmins(text) {
 }
 
 function pushTo(list, text) {
-  return list.filter(to => lineApi('push', { to: to, messages: [{ type: 'text', text: text }] })).length;
+  return list.filter(to => push(to, { type: 'text', text: text })).length;
+}
+
+// Never throws: when LINE can't be reached, the next owner still gets a try.
+function push(to, message) {
+  try {
+    return lineApi('push', { to: to, messages: [message] });
+  } catch (err) {
+    console.error('LINE could not be reached', err);
+    return false;
+  }
 }
 
 // Reply = answering a message. Doesn't use the push quota. From 1 Feb 2027 LINE allows 25,000 free replies a month

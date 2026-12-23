@@ -50,8 +50,9 @@ const SHOP = {
   askFemale: false,                    // true = customers can ask for a female therapist (staff need female: true)
   places: [],                          // rooms, beds or chairs that can run out, see massage.js and nails.js
 
-  // Fake-booking limits. alertsDay = about 3 times a busy day; on LINE's free plan (300 messages a month) keep it at 60 or less
-  limits: { alerts10min: 10, alertsDay: 40, bookings10min: 40, bookingsDay: 200, openPerPhone: 2 },
+  // Fake-booking limits. alertsDay = about 3 times a busy day; on LINE's free plan (300 messages a month) keep it at 60 or less.
+  // waiting = most unanswered bookings that may hold a time at once. Then online booking pauses until the shop answers some
+  limits: { alerts10min: 10, alertsDay: 40, bookings10min: 40, bookingsDay: 200, openPerPhone: 2, waiting: 25 },
   summaryHour: 20,                     // the daily LINE message (tomorrow's bookings) and customer reminders go out at this hour
   depositHow: { th: 'ร้านส่งเลขพร้อมเพย์ให้ทาง LINE หรือโทรศัพท์', en: 'the shop sends its PromptPay number by LINE or phone' },
 

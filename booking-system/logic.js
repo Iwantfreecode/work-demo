@@ -37,8 +37,10 @@ function toSpan(text) {
 
 // '2026-12-25' → a Date at midnight UTC, or null if there is no such day. UTC only counts days here,
 // so the time zone of the phone or the server can't move it.
+// Only text is a date. A list like ['2026-12-25'] looks the same once it is turned into text, but never equals a booked day,
+// so a crafted request could skip every clash check.
 function toDay(date) {
-  const m = String(date || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const m = typeof date === 'string' && date.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!m) return null;
   const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
   return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? d : null;
@@ -215,26 +217,48 @@ const STATUS = {
   cancelled: 'ยกเลิก / Cancelled',
   noshow:    'ไม่มา / No-show',
   moved:     'ย้ายแล้ว / Moved',
+  unclear:   'อ่านสถานะไม่ได้ / Unclear',      // someone typed a word we don't know in the sheet. Never written by the script
 };
-const OPEN_STATUS = ['new', 'ok', 'here'];
+const COMING = ['new', 'ok', 'unclear'];        // the visit is still ahead
+const OPEN_STATUS = COMING.concat('here');
+
+// What people type in the Status column instead of picking from the list
+const STATUS_WORDS = {
+  new: ['รอ', 'รอยืนยัน', 'waiting', 'pending'],
+  ok: ['ok', 'confirm', 'ยืนยัน', 'คอนเฟิร์ม'],
+  here: ['arrive', 'here', 'มาแล้ว', 'มาถึงแล้ว'],
+  done: ['finished', 'complete', 'completed', 'เสร็จ'],
+  declined: ['decline', 'reject', 'rejected', 'ปฏิเสธแล้ว', 'ไม่รับ'],
+  cancelled: ['cancel', 'canceled', 'ยกเลิกแล้ว', 'ยกเลิกคิว', 'ลูกค้ายกเลิก', 'ร้านยกเลิก', 'customer cancelled', 'customer canceled'],
+  noshow: ['no show', 'noshow', 'ลูกค้าไม่มา'],
+  moved: ['ย้าย', 'move'],
+};
+
+// A cell of the Status column → status. A word we don't know keeps the time (better than booking it twice),
+// but it is never shown to the customer as confirmed.
+function readStatus(cell) {
+  const t = String(cell).trim().toLowerCase().replace(/\s+/g, ' ');
+  return Object.keys(STATUS).find(k => STATUS[k].toLowerCase() === t || STATUS[k].toLowerCase().split(' / ').includes(t) ||
+    (STATUS_WORDS[k] || []).includes(t)) || 'unclear';
+}
 
 // What the shop can do. from = the statuses it works from, day = only from the day of the visit
 const ACTIONS = {
-  confirm: { th: 'ยืนยันคิว',      en: 'Confirm',     from: ['new'],        to: 'ok' },
+  confirm: { th: 'ยืนยันคิว',      en: 'Confirm',     from: ['new', 'unclear'], to: 'ok' },
   decline: { th: 'ปฏิเสธ คืนเวลา', en: 'Decline',     from: ['new'],        to: 'declined' },
   deposit: { th: 'ได้รับมัดจำ',     en: 'Deposit received', from: ['ok', 'here'] },
   arrive:  { th: 'ลูกค้ามาแล้ว',    en: 'Arrived',     from: ['ok'],         to: 'here', day: true },
   noshow:  { th: 'ไม่มา',          en: 'No-show',     from: ['ok'],         to: 'noshow', day: true },
   done:    { th: 'เสร็จแล้ว',       en: 'Done',        from: ['here'],       to: 'done' },
-  cancel:  { th: 'ยกเลิก',         en: 'Cancel',      from: ['ok', 'here'], to: 'cancelled' },
+  cancel:  { th: 'ยกเลิก',         en: 'Cancel',      from: ['ok', 'here', 'unclear'], to: 'cancelled' },
 };
 
-// Can this action be done now? A deposit only once, and only when there is one.
+// Can this action be done now? A deposit only while some of it is still owed.
 function canAct(b, action, now) {
   if (!own(ACTIONS, action)) return false;
   const a = ACTIONS[action];
   if (!a.from.includes(b.status) || (a.day && b.date > now.date)) return false;
-  return action !== 'deposit' || (b.deposit > 0 && !b.depositPaid);
+  return action !== 'deposit' || owed(b) > 0;
 }
 
 function actionsFor(b, now) {
@@ -245,7 +269,7 @@ function actionsFor(b, now) {
 // so a forgotten or fake booking can't block the shop for days.
 function holdsTime(shop, b, nowMs) {
   if (b.status === 'new') return nowMs - b.bookedAt < shop.holdHours * 3600000;
-  return b.status === 'ok' || b.status === 'here';
+  return OPEN_STATUS.includes(b.status);
 }
 
 function toBusy(shop, b) {
@@ -290,6 +314,17 @@ function priceText(b, lang) {
   return lang === 'en' ? `${b.from ? 'from ' : ''}${baht(b.price)} THB` : `${b.from ? 'เริ่ม ' : ''}${baht(b.price)} บาท`;
 }
 
+// b.paid = the baht the shop really got. It stays with the booking when the customer changes to a service with another deposit.
+function owed(b) {
+  return Math.max(0, (b.deposit || 0) - (b.paid || 0));
+}
+
+function depositText(b, lang) {
+  const t = (th, en) => (lang === 'en' ? en : th), left = owed(b);
+  if (!b.paid) return b.deposit ? `${baht(b.deposit)} ${t('ยังไม่ได้รับ', 'not yet')}` : '';
+  return `${t('ได้รับแล้ว', 'received')} ${baht(b.paid)}` + (left ? ` ${t('ค้าง', 'still owed')} ${baht(left)}` : '');
+}
+
 function phoneText(p) {
   return /^0\d{9}$/.test(p) ? `${p.slice(0, 3)}-${p.slice(3, 6)}-${p.slice(6)}` : p;
 }
@@ -302,7 +337,7 @@ function bookingText(shop, b) {
     `${shop.staffWord.th} / ${shop.staffWord.en}: ${staffText(shop, b, 'th')}` +
     (b.places.length ? `\nที่ / Place: ${placeText(shop, b, 'th')}` : '') +
     `\nราคา / Price: ${priceText(b, 'th')}` +
-    (b.deposit ? `\nมัดจำ / Deposit: ${baht(b.deposit)} ${b.depositPaid ? 'ได้รับแล้ว / received' : 'ยังไม่ได้รับ / not yet'}` : '') +
+    (b.deposit || b.paid ? `\nมัดจำ / Deposit: ${depositText(b, 'th')} / ${depositText(b, 'en')}` : '') +
     (b.note ? `\nหมายเหตุ / Note: ${b.note}` : '');
 }
 
@@ -310,7 +345,7 @@ function bookingText(shop, b) {
 function customerText(shop, b, what) {
   const th = b.lang !== 'en', t = (x, y) => (th ? x : y), lang = b.lang === 'en' ? 'en' : 'th';
   const head = {
-    link: b.status === 'new' ? t('ได้รับคำขอจองแล้ว ร้านจะยืนยันในแชทนี้', 'We have your request. The shop will confirm in this chat') : t(STATUS[b.status].split(' / ')[0], STATUS[b.status].split(' / ')[1]),
+    link: b.status === 'unclear' ? t('กรุณาถามร้านเรื่องคิวนี้ในแชทนี้', 'Please ask the shop about this booking in this chat') : b.status === 'new' ? t('ได้รับคำขอจองแล้ว ร้านจะยืนยันในแชทนี้', 'We have your request. The shop will confirm in this chat') : t(STATUS[b.status].split(' / ')[0], STATUS[b.status].split(' / ')[1]),
     confirm: t('✓ ร้านยืนยันคิวแล้ว', '✓ Your booking is confirmed'),
     decline: t('ขออภัย ร้านรับคิวนี้ไม่ได้ เลือกเวลาอื่นได้เลย', 'Sorry, the shop can\'t take this booking. Please pick another time'),
     cancel: t('ร้านยกเลิกคิวนี้ ทักถามได้ในแชทนี้', 'The shop cancelled this booking. Ask us here if you have questions'),
@@ -318,7 +353,7 @@ function customerText(shop, b, what) {
     remind: t('พรุ่งนี้คุณมีนัด', 'You have a booking tomorrow'),
   }[what];
   return `${head}\n${shop.name[lang]} #${b.id}\n${serviceText(shop, b, lang)}\n${whenText(b, lang)}\n${shop.staffWord[lang]}: ${staffText(shop, b, lang)}` +
-    (b.deposit && !b.depositPaid && ['confirm', 'remind'].includes(what) ? `\n${t('มัดจำ', 'Deposit')} ${baht(b.deposit)} ${t('บาท', 'THB')}: ${shop.depositHow[lang]}` : '');
+    (owed(b) && ['confirm', 'remind'].includes(what) ? `\n${t('มัดจำ', 'Deposit')} ${baht(owed(b))} ${t('บาท', 'THB')}: ${shop.depositHow[lang]}` : '');
 }
 
 
@@ -338,7 +373,7 @@ function flexButton(shop, label, action, primary) {
 }
 
 // ✓ at the start = "this is the echo of a tap". The script ignores such messages.
-// list = the list it was tapped in ('2026-12-25' or 'waiting'), so the script can answer with that list again.
+// list = the list and page it was tapped in ('2026-12-25.1' or 'waiting.2'), so the script can answer with that list again.
 function tap(action, b, list) {
   const a = ACTIONS[action];
   return { type: 'postback', label: a.en, data: `${action}:${b.id}${list ? ':' + list : ''}`, displayText: `✓ ${a.th} #${b.id}` };
@@ -360,16 +395,16 @@ function bookingCard(shop, b, now) {
   if (b.note) body.push(field('หมายเหตุ / Note', [b.note]));
   body.push({ type: 'separator' });
   body.push({ type: 'box', layout: 'horizontal', contents: [flexText('ราคา / Price', { flex: 1 }), flexText(priceText(b, 'th'), { weight: 'bold', align: 'end', flex: 0, wrap: false })] });
-  if (b.deposit) {
+  if (b.deposit || b.paid) {
     body.push({ type: 'box', layout: 'horizontal', contents: [flexText('มัดจำ / Deposit', { flex: 1 }),
-      flexText(`${baht(b.deposit)} ${b.depositPaid ? '✓ ได้รับแล้ว' : 'ยังไม่ได้รับ'}`, { weight: 'bold', align: 'end', flex: 0, wrap: false, color: b.depositPaid ? '#1E7B3A' : '#B3261E' })] });
+      flexText(depositText(b, 'th'), { weight: 'bold', align: 'end', flex: 0, wrap: false, color: owed(b) ? '#B3261E' : '#1E7B3A' })] });
   }
 
   // First the next step (big), then the deposit, then the two quiet ones side by side
   const can = actionsFor(b, now), buttons = [];
   const main = ['confirm', 'arrive', 'done'].find(a => can.includes(a));
   if (main) buttons.push(flexButton(shop, `${ACTIONS[main].th} / ${ACTIONS[main].en}`, tap(main, b), true));
-  if (can.includes('deposit')) buttons.push(flexButton(shop, `${ACTIONS.deposit.th} ${baht(b.deposit)} / Deposit received`, tap('deposit', b), !main));
+  if (can.includes('deposit')) buttons.push(flexButton(shop, `${ACTIONS.deposit.th} ${baht(owed(b))} / Deposit received`, tap('deposit', b), !main));
   const quiet = ['decline', 'noshow', 'cancel'].filter(a => can.includes(a));
   if (quiet.length === 1) buttons.push(flexButton(shop, `${ACTIONS[quiet[0]].th} / ${ACTIONS[quiet[0]].en}`, tap(quiet[0], b), false));
   if (quiet.length > 1) buttons.push({ type: 'box', layout: 'horizontal', spacing: '8px', contents: quiet.map(a => flexButton(shop, ACTIONS[a].th, tap(a, b), false)) });
@@ -384,8 +419,15 @@ function bookingCard(shop, b, now) {
 }
 
 // Bookings in one list, earliest first, with one button each for the next step. list = a date or 'waiting'.
+// LINE limits a card's size, so a long list has pages and a "next" button.
 const LIST_MAX = 12;
-function listCard(shop, title, bookings, now, list) {
+function listPage(bookings, page) {
+  const pages = Math.max(1, Math.ceil(bookings.length / LIST_MAX)), at = Math.min(Math.max(1, page || 1), pages);
+  return { page: at, pages: pages, rows: bookings.slice((at - 1) * LIST_MAX, at * LIST_MAX) };
+}
+
+function listCard(shop, title, bookings, now, list, page) {
+  const part = listPage(bookings, page);
   const row = b => {
     const can = actionsFor(b, now), next = ['confirm', 'arrive', 'done'].find(a => can.includes(a));
     const left = { type: 'box', layout: 'vertical', flex: 1, spacing: '4px', justifyContent: 'center',
@@ -394,23 +436,27 @@ function listCard(shop, title, bookings, now, list) {
         flexText(`#${b.id} ${staffText(shop, b, 'th')} · ${serviceText(shop, b, 'th')}`, { size: 'sm', color: '#707070', wrap: false }) ] };
     const right = next
       ? { type: 'box', layout: 'vertical', width: '96px', height: '48px', justifyContent: 'center', alignItems: 'center', cornerRadius: '8px', backgroundColor: shop.theme.ink,
-          action: tap(next, b, list), contents: [
+          action: tap(next, b, list + '.' + part.page), contents: [
             flexText({ confirm: 'ยืนยัน', arrive: 'มาแล้ว', done: 'เสร็จ' }[next], { weight: 'bold', color: '#FFFFFF', align: 'center', wrap: false }),
             flexText(ACTIONS[next].en, { size: 'xs', color: '#E4E0DA', align: 'center', wrap: false }) ] }
       : flexText('✓ ยืนยันแล้ว', { size: 'sm', color: '#1E7B3A', flex: 0, wrap: false });
     return { type: 'box', layout: 'horizontal', spacing: '12px', alignItems: 'center', contents: [left, right] };
   };
   const body = [];
-  bookings.slice(0, LIST_MAX).forEach((b, i) => {
+  part.rows.forEach((b, i) => {
     if (i) body.push({ type: 'separator' });
     body.push(row(b));
   });
   if (!body.length) body.push(flexText('ไม่มีคิว / No bookings ✓', { weight: 'bold' }));
-  if (bookings.length > LIST_MAX) body.push(flexText(`อีก ${bookings.length - LIST_MAX} คิว ดูในชีต / ${bookings.length - LIST_MAX} more in the Sheet`, { size: 'sm', color: '#707070' }));
+  if (part.pages > 1) {
+    const next = part.page < part.pages ? part.page + 1 : 1;
+    body.push(flexButton(shop, next > 1 ? `ดูต่อ หน้า ${next}/${part.pages} / More` : 'กลับหน้าแรก / First page',
+      { type: 'postback', label: 'ดูต่อ / More', data: `list:${list}.${next}`, displayText: `✓ ${title} (${next}/${part.pages})` }, false));
+  }
   return { type: 'flex', altText: `📋 ${title}: ${bookings.length}`, contents: { type: 'bubble',
     header: { type: 'box', layout: 'vertical', backgroundColor: shop.theme.ink, paddingAll: '16px', spacing: '4px', contents: [
       flexText(title, { size: 'lg', weight: 'bold', color: '#FFFFFF' }),
-      flexText(`${bookings.length} คิว · อัปเดต ${hhmm(now.min)} / ${bookings.length} bookings`, { size: 'sm', color: '#E4E0DA' }) ] },
+      flexText(`${bookings.length} คิว${part.pages > 1 ? ` · หน้า ${part.page}/${part.pages}` : ''} · อัปเดต ${hhmm(now.min)} / ${bookings.length} bookings`, { size: 'sm', color: '#E4E0DA' }) ] },
     body: { type: 'box', layout: 'vertical', paddingAll: '16px', spacing: '12px', contents: body } } };
 }
 
@@ -447,6 +493,10 @@ function checkShop(shop) {
   if (shop.hours.length !== 7) bad.push('hours needs 7 entries, Sunday first');
   shop.hours.forEach((h, i) => { if (h !== null && !toSpan(h)) bad.push(`hours ${EN_DAYS[i]}: "${h}" is not like 10:00-20:00`); });
   Object.keys(shop.closed).forEach(d => { if (!toDay(d)) bad.push(`closed: "${d}" is not a date`); });
+  // A missing limit would quietly switch that protection off
+  ['alerts10min', 'alertsDay', 'bookings10min', 'bookingsDay', 'openPerPhone', 'waiting'].forEach(k => {
+    if (!((shop.limits || {})[k] > 0)) bad.push(`limits: ${k} is missing, see shops/salon.js`);
+  });
   if (!(shop.step >= 5 && shop.step <= 240)) bad.push('step must be 5 to 240 minutes');
   shop.staff.forEach(s => {
     if (['any', 'female'].includes(s.id)) bad.push(`staff: the id "${s.id}" is reserved`);
