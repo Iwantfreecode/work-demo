@@ -30,6 +30,7 @@ Demo websites for small Thai businesses: a café and a tutor, each in 3 styles.
 - `salon-custom/`: hair salon demo for the Custom plan (฿3,900). Its own editorial layout: service tabs with time and price, the three barbers and what each is good at, first-visit steps, a "free times this week" strip (sample data), FAQ, TH/EN. Books by LINE chat
 - `salon-advanced/`: hair salon demo with real booking rules (Advanced plan ฿5,900). Same look as Custom (editorial chapters, service tabs, the three barbers, photo-to-cut steps), with the booking on top. Demo mode, nothing is sent: pick services, a barber or "anyone", a day and a free start time worked out from opening hours, service lengths, each barber's existing bookings and breaks; deposit for colour and perm; the shop's LINE card steps and the day's chair schedule
 - `cafe-a/` `cafe-b/` `cafe-c/`: café (old shop sign / bright / calm)
+- `shop-sheets/`: stock, sales and profit in Google Sheets with LINE alerts, for a sample pet shop. The page runs the real `Logic.gs`; setup in `shop-sheets/SETUP.md`
 - `tutor-a/` `tutor-b/` `tutor-c/`: tutor (same 3 styles)
 
 Every folder works on its own. To start a client site, copy one folder and edit it.
