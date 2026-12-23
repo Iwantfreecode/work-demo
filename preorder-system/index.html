@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>สั่งล่วงหน้า / Order ahead</title>
+  <meta name="description" content="เลือกเมนูและวันที่รับ เห็นวันที่ยังว่างจริง ร้านได้รับออเดอร์ทาง LINE ทันที">
+  <style>
+    /* Colours and fonts come from the shop's settings (theme), these are only the fallback */
+    :root {
+      --ink: #1C1B1A; --page: #F5F3EF; --accent: #8C2B25; --soft: #F0DEDA; --paper: #FFFFFF;
+      --muted: #59554F; --line: rgb(0 0 0 / .13); --edge: rgb(0 0 0 / .45); --good: #1E6B38; --bad: #A32018;
+      --font: "Noto Sans Thai", sans-serif; --title: var(--font);
+      --r-lg: 22px; --r-sm: 12px; --corner: round; --ease: cubic-bezier(.23, 1, .32, 1);
+    }
+    @supports (corner-shape: squircle) { :root { --corner: squircle; --r-lg: 32px; --r-sm: 16px; } }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    body { font-family: var(--font); font-size: 17px; line-height: 1.55; color: var(--ink); background: var(--page); padding-bottom: 116px; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; touch-action: manipulation; transition: transform 120ms var(--ease); }
+    button:active:not(:disabled) { transform: scale(.98); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .wrap { max-width: 720px; margin: 0 auto; padding-inline: 16px; }
+
+    .demo { background: #fff; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .demo .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding-block: 8px; }
+    .demo nav { display: flex; gap: 4px; margin-left: auto; }
+    .demo nav a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--muted); text-decoration: none; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .demo nav a[aria-current] { color: var(--ink); font-weight: 600; background: var(--page); }
+
+    header { background: var(--ink); color: #fff; }
+    header .wrap { display: flex; align-items: flex-end; gap: 16px; padding-block: 28px 24px; }
+    h1, h2, .big { font-family: var(--title); font-weight: 600; line-height: 1.3; text-wrap: balance; }
+    h1 { font-size: 30px; font-weight: 500; }
+    header a.shop { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: inherit; opacity: .85; text-underline-offset: 4px; }
+    .lang { display: flex; margin-left: auto; flex: none; }
+    .lang button { min-width: 48px; min-height: 44px; border: 0; background: none; color: #fff; opacity: .75; border-bottom: 2px solid transparent; font-size: 15px; }
+    .lang button[aria-pressed="true"] { opacity: 1; font-weight: 600; border-color: #fff; }
+
+    section { padding-top: 32px; }
+    h2 { font-size: 22px; margin-bottom: 12px; }
+    h3 { font-size: 15px; font-weight: 600; margin: 20px 0 8px; }
+    .panel { background: var(--paper); border-radius: var(--r-lg); corner-shape: var(--corner); overflow: hidden; box-shadow: 0 0 0 1px rgb(0 0 0 / .04), 0 6px 12px -6px rgb(0 0 0 / .08); }
+
+    /* Menu: rows with a stepper. What is in the order is tinted, and its questions open right under it */
+    .item { padding: 12px 16px; }
+    .item + .item { border-top: 1px solid var(--line); }
+    .item.on { background: var(--soft); }
+    .item .row { display: flex; align-items: center; gap: 12px; }
+    .item .name { flex: 1; min-width: 0; line-height: 1.4; }
+    .item small { display: block; font-size: 14px; color: var(--muted); }
+    .item.on small { color: var(--ink); }
+    .step { display: flex; align-items: center; flex: none; }
+    .step button { width: 48px; height: 48px; font-size: 24px; line-height: 1; border: 1.5px solid rgb(0 0 0 / .22); background: var(--paper); border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .step button.more { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .step button[aria-disabled="true"] { background: none; border-style: dashed; border-color: rgb(0 0 0 / .3); color: #6B6761; }
+    .step output { min-width: 40px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .piece { border: 0; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); min-width: 0; }
+    .piece legend { float: left; width: 100%; margin-bottom: 6px; font-size: 15px; font-weight: 600; } .piece legend + * { clear: both; }
+    .piece label.f { margin-top: 10px; }
+
+    /* Choices with a dot: how to get it, how to pay */
+    .pick { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: center; padding: 12px 16px; min-height: 56px; cursor: pointer; }
+    .pick + .pick { border-top: 1px solid var(--line); }
+    .pick input { width: 22px; height: 22px; accent-color: var(--accent); }
+    .pick:has(input:checked) { background: var(--soft); }
+    .pick:has(input:disabled) { color: #6B6761; cursor: default; }
+    .pick small { display: block; font-size: 14px; color: inherit; }
+    .pick:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+    .chip { min-height: 48px; padding: 4px 16px; border: 1.5px solid rgb(0 0 0 / .22); background: var(--paper); border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+    .hint { font-size: 15px; color: var(--muted); margin-top: 8px; }
+
+    /* A real calendar: people look for a birthday, not for "the next free day" */
+    .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+    .month i { font-style: normal; text-align: center; font-size: 13px; color: var(--muted); padding: 4px 0; }
+    .day { display: grid; align-content: center; justify-items: center; min-height: 56px; padding: 0; border: 1.5px solid rgb(0 0 0 / .22); background: var(--paper); border-radius: var(--r-sm); corner-shape: var(--corner); font-size: 18px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
+    .day span { font-size: 12px; font-weight: 400; white-space: nowrap; color: var(--accent); }
+    .day[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .day[aria-pressed="true"] span { color: #fff; }
+    .day:disabled { background: none; border-color: transparent; color: #6B6761; font-weight: 400; cursor: default; }
+    .day:disabled span { color: #6B6761; }
+    @media (max-width: 374px) { .day span { font-size: 11px; letter-spacing: -.02em; } }
+    .times { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+    .times .chip { padding: 0; font-variant-numeric: tabular-nums; }
+    .loading { height: 56px; border-radius: var(--r-sm); background: linear-gradient(90deg, rgb(0 0 0 / .05) 25%, rgb(0 0 0 / .1) 50%, rgb(0 0 0 / .05) 75%); background-size: 200% 100%; animation: slide 1.4s linear infinite; }
+    @keyframes slide { to { background-position: -200% 0; } }
+
+    label.f { display: block; font-size: 15px; font-weight: 600; margin: 16px 0 4px; }
+    label.f span { font-weight: 400; color: var(--muted); }
+    input.t, select.t, textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--edge); border-radius: var(--r-sm); corner-shape: var(--corner); background: var(--paper); font-size: 17px; }
+    input.t:focus, select.t:focus, textarea:focus { outline: 3px solid var(--accent); outline-offset: 0; }
+    .hp { position: absolute; left: -9999px; }
+    .privacy { font-size: 14px; color: var(--muted); margin-top: 16px; }
+    #turnstile:not(:empty) { margin-top: 16px; }
+    .error { color: var(--bad); font-weight: 600; margin-top: 12px; scroll-margin: 140px; }
+    .note { background: var(--soft); padding: 12px 16px; border-radius: var(--r-sm); corner-shape: var(--corner); margin-top: 24px; }
+    .link { border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; min-height: 44px; }
+
+    .bar { position: fixed; inset: auto 0 0; background: var(--paper); border-top: 1px solid var(--line); padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); }
+    .bar .wrap { display: flex; align-items: center; gap: 16px; }
+    .bar p { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; }
+    .bar p b { display: block; font-size: 17px; }
+    .main { min-height: 52px; padding: 8px 24px; border: 0; background: var(--accent); color: #fff; font-weight: 600; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .main:disabled { background: #6B6761; cursor: default; }
+    .plain { min-height: 48px; padding: 8px 20px; border: 1.5px solid var(--edge); background: none; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    a.plain, a.main { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: inherit; }
+    a.main { color: #0B2B17; background: #06C755; }
+
+    /* After ordering: a ticket, not a "success" page */
+    .ticket { padding: 24px; margin-top: 24px; }
+    .state { font-weight: 600; font-size: 17px; }
+    .state::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 10px; background: var(--accent); }
+    .state.ok::before { background: var(--good); } .state.off::before { background: #8A857D; }
+    .ticket .big { font-size: 30px; margin-top: 8px; }
+    .ticket dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .ticket dt { color: var(--muted); font-size: 15px; } .ticket dd { font-weight: 600; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+    .ticket ul { list-style: none; margin-top: 12px; } .ticket li { display: flex; gap: 12px; padding: 4px 0; } .ticket li span:first-child { flex: 1; min-width: 0; }
+
+    /* Demo only: the two LINE chats */
+    .chats { display: grid; gap: 24px; margin-top: 16px; }
+    @media (min-width: 720px) { .chats { grid-template-columns: 1fr 1fr; align-items: start; } }
+    .chat { background: #8CABD9; border-radius: var(--r-lg); corner-shape: var(--corner); padding: 16px 12px; min-height: 160px; }
+    .chat > b { display: block; color: #14304B; font-size: 14px; margin: 0 4px 12px; }
+    .msg { background: #fff; border-radius: 18px; border-top-left-radius: 4px; padding: 10px 14px; font-size: 15px; white-space: pre-line; width: fit-content; max-width: 92%; margin-bottom: 8px; }
+    .msg.me { background: #A6E887; border-radius: 18px; border-top-right-radius: 4px; margin-left: auto; }
+    .flex-card { background: #fff; border-radius: 16px; overflow: hidden; margin-bottom: 8px; max-width: 320px; line-height: 1.4; }
+    .flex-card button { width: 100%; border: 0; background: none; padding: 0; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    @media (max-width: 480px) { h1 { font-size: 26px; } .bar .wrap { gap: 12px; } .main { padding-inline: 18px; } }
+  </style>
+</head>
+<body>
+  <div class="demo" id="demo" hidden><div class="wrap"><span id="demo-text"></span><nav id="demo-shops" aria-label="ตัวอย่างร้าน / Sample shops"></nav></div></div>
+
+  <header><div class="wrap">
+    <div><a class="shop" id="home" href="../"></a><h1 id="title"></h1></div>
+    <div class="lang" role="group" aria-label="ภาษา / Language">
+      <button type="button" data-lang="th" lang="th">TH</button><button type="button" data-lang="en" lang="en">EN</button>
+    </div>
+  </div></header>
+
+  <main class="wrap">
+    <p class="hint" id="mine" hidden></p>
+    <form id="form" novalidate hidden>
+      <section id="menu"></section>
+      <section><h2 id="h-day"></h2><p class="hint" id="day-hint" role="status"></p><div id="days"></div><div id="times"></div></section>
+      <section id="s-way"><h2 id="h-way"></h2><div class="panel" id="way" role="radiogroup" aria-labelledby="h-way"></div>
+        <div id="place-box"><label class="f" for="place" id="l-place"></label><input class="t" id="place" maxlength="120" autocomplete="street-address"></div></section>
+      <section><h2 id="h-pay"></h2><div class="panel" id="pay" role="radiogroup" aria-labelledby="h-pay"></div><p class="hint" id="pay-hint"></p></section>
+      <section>
+        <h2 id="h-you"></h2>
+        <label class="f" for="name" id="l-name"></label><input class="t" id="name" autocomplete="name" maxlength="50">
+        <label class="f" for="phone" id="l-phone"></label><input class="t" id="phone" type="tel" autocomplete="tel" maxlength="24">
+        <label class="f" for="note" id="l-note"></label><textarea id="note" rows="2" maxlength="200"></textarea>
+        <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="privacy" id="privacy"></p>
+        <div id="turnstile"></div>
+        <p class="error" id="error" role="alert"></p>
+      </section>
+    </form>
+    <div id="done" hidden></div>
+  </main>
+
+  <div class="bar" id="bar" hidden><div class="wrap"><p id="sum" role="status"></p><button class="main" id="send" form="form"></button></div></div>
+  <noscript><p class="wrap">หน้านี้ต้องเปิด JavaScript / This page needs JavaScript</p></noscript>
+
+  <script src="logic.js"></script>
+  <script>
+    /* ---------- Settings (build.js fills these in) ----------
+       SCRIPT_URL        the Apps Script web app address. Empty = DEMO: nothing is sent anywhere.
+       TURNSTILE_SITE_KEY  "are you a person" check, free. Empty = off. The secret goes in Script properties, never here. */
+    const SCRIPT_URL = '';
+    const TURNSTILE_SITE_KEY = '';
+    const DEMO_SHOPS = { bakery: ['เบเกอรี่', 'Bakery'], lunch: ['ข้าวกล่อง', 'Lunch boxes'] };
+    function demoShop() { const s = new URLSearchParams(location.search).get('shop'); return own(DEMO_SHOPS, s) ? s : 'bakery'; }
+    const SHOP_FILE = 'shops/' + demoShop() + '.js';
+  </script>
+  <script>
+    const settings = document.createElement('script');
+    settings.src = SHOP_FILE;
+    settings.onload = start;
+    settings.onerror = () => { document.querySelector('main').textContent = 'โหลดหน้าไม่สำเร็จ รีเฟรชอีกครั้ง / The page did not load, please refresh'; };
+    document.head.append(settings);
+
+    function start() {
+      const DEMO = !SCRIPT_URL, $ = id => document.getElementById(id);
+      const STORE = 'order-' + (SCRIPT_URL.slice(-20) || 'demo'), SENDING = STORE + '-sending';
+      let lang = SHOP.lang;
+      const T = (th, en) => (lang === 'en' ? en : th);
+      const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+      const randomKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+      // Texts from the script are "Thai / English"
+      const pick = s => { const p = String(s || '').split(' / '); return p.length === 2 ? T(p[0], p[1]) : String(s || ''); };
+
+      const root = document.documentElement.style, theme = SHOP.theme;
+      for (const [k, v] of [['--ink', theme.ink], ['--page', theme.page], ['--accent', theme.accent], ['--soft', theme.soft], ['--font', theme.font], ['--title', theme.title]]) root.setProperty(k, v);
+      const fonts = el('link'); fonts.rel = 'stylesheet'; fonts.href = theme.fonts; document.head.append(fonts);
+
+      /* ---------- Time: always Bangkok, corrected when the phone's clock is wrong ---------- */
+      let skew = 0;
+      function now() {
+        const t = new Date(Date.now() + skew + 7 * 3600000);
+        return { date: t.toISOString().slice(0, 10), min: t.getUTCHours() * 60 + t.getUTCMinutes() };
+      }
+
+      /* ---------- What the customer picked ----------
+         qty = { tart: 2 }, answers = { custom1: [{ flavour, text, design }] }, one set of answers per piece */
+      const state = { qty: {}, answers: {}, way: 'pickup', pay: SHOP.pay[0].id, date: '', start: null, key: randomKey() };
+      let taken = null, failed = false, loadedAt = 0, order = null;      // order = the one shown after sending: { id, key, ... }
+      const picked = () => SHOP.menu.filter(m => state.qty[m.id]).map(m => ({ id: m.id, qty: state.qty[m.id], details: (state.answers[m.id] || []).slice(0, state.qty[m.id]) }));
+
+      // The order so far, by the shop's own rules. Answers that are still missing get a stand-in here, so days and prices already show.
+      function cart() {
+        const items = picked().map(i => Object.assign(i, { details: i.details.map(d => Object.assign({}, d, { flavour: d.flavour || (SHOP.flavours[0] || {}).id })) }));
+        const way = state.way === 'deliver' && canDeliver() ? 'deliver' : 'pickup';
+        return readCart(SHOP, { items, way, place: way === 'deliver' ? '...' : '', pay: state.pay });
+      }
+      function canDeliver() {
+        const counts = {};
+        picked().forEach(i => { const g = SHOP.menu.find(m => m.id === i.id).group; counts[g] = (counts[g] || 0) + i.qty; });
+        return Boolean(SHOP.deliver) && mainCount(SHOP, counts) >= SHOP.deliver.from;
+      }
+
+      /* ---------- Talking to the script ---------- */
+      async function call(body) {
+        if (DEMO) return demo(body);
+        const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
+        try {
+          // text/plain avoids an extra browser check that Apps Script can't answer
+          const res = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), signal: stop.signal });
+          return await res.json();
+        } finally { clearTimeout(timer); }
+      }
+
+      async function loadDays() {
+        try {
+          const r = await call({ type: 'days' });
+          if (!r.ok) throw new Error(r.error);
+          const server = Date.parse(r.now.date + 'T00:00:00Z') + r.now.min * 60000 - 7 * 3600000;
+          skew = Math.abs(server - Date.now()) > 120000 ? server - Date.now() : 0;
+          if (r.settings !== settingsMark(SHOP)) console.warn('The page and the script have different settings. Run build.js again, then update both.');
+          taken = { used: r.used, closed: r.closed }; failed = false; loadedAt = Date.now();
+        } catch (err) { console.warn(err); if (!taken) failed = true; }
+        drawDays();
+      }
+
+      /* ---------- Drawing ---------- */
+      function draw() {
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+        const shop = SHOP.name[lang];
+        document.title = `${T('สั่งล่วงหน้า', 'Order ahead')} | ${shop}`;
+        $('home').textContent = '← ' + shop;
+        $('title').textContent = order ? T('ออเดอร์ของคุณ', 'Your order') : T('สั่งล่วงหน้า', 'Order ahead');
+        $('h-way').textContent = T('รับของอย่างไร', 'How to get it');
+        $('h-pay').textContent = T('การจ่ายเงิน', 'Payment');
+        $('h-you').textContent = T('ข้อมูลของคุณ', 'Your details');
+        $('l-place').textContent = T('ส่งที่ไหน (ตึก ชั้น หรือที่อยู่)', 'Where to (building, floor or address)');
+        $('l-name').textContent = T('ชื่อ', 'Name');
+        $('l-phone').textContent = SHOP.foreignPhones ? T('เบอร์โทร (เบอร์ต่างประเทศใส่ + รหัสประเทศ)', 'Phone (from abroad: + and country code)') : T('เบอร์โทร', 'Phone');
+        $('phone').placeholder = SHOP.foreignPhones ? '08x-xxx-xxxx, +44 ...' : '08x-xxx-xxxx';
+        $('l-note').textContent = T('หมายเหตุ เช่น แพ้อาหาร', 'Note, such as food allergies'); $('l-note').append(' ', el('span', '', T('ถ้ามี', 'optional')));
+        const what = SHOP.deliver ? T('ชื่อ เบอร์โทร จุดส่ง และรายละเอียดออเดอร์', 'name, phone, delivery place and order details') : T('ชื่อ เบอร์โทร และรายละเอียดออเดอร์', 'name, phone and order details');
+        $('privacy').textContent = T(
+          `ร้านใช้${what}เพื่อทำออเดอร์นี้เท่านั้น เก็บใน Google Sheets และส่งให้ร้านทาง LINE${SHOP.keepDays ? ` ร้านลบข้อมูลของคุณออกจากตารางออเดอร์หลังวันรับ ${SHOP.keepDays} วัน เหลือแค่รายการและราคา` : ''} อยากให้ลบก่อน แจ้งร้านได้`,
+          `The shop uses your ${what} only for this order. They are kept in Google Sheets and sent to the shop on LINE.${SHOP.keepDays ? ` They are removed from the order sheet ${SHOP.keepDays} days after the pickup day, only the items and prices stay.` : ''} Ask the shop to remove them sooner.`);
+        $('form').hidden = $('bar').hidden = Boolean(order); $('done').hidden = !order;
+        drawDemo();
+        if (order) return drawDone();
+        drawMine(); drawMenu(); drawWay(); drawDays();
+      }
+
+      const noticeText = m => (m.days === 1 ? T('สั่งล่วงหน้า 1 วัน', '1 day ahead') : T(`สั่งล่วงหน้า ${m.days} วัน`, `${m.days} days ahead`));
+      const onlyOn = m => (m.on ? T(' · เฉพาะ ', ' · only ') + m.on.map(d => (lang === 'en' ? EN_DAYS : TH_DAYS)[d]).join(' ') : '');
+
+      function drawMenu() {
+        $('menu').replaceChildren(...SHOP.groups.map((g, n) => {
+          const box = el('div', 'group'), panel = el('div', 'panel'), said = el('p', 'hint'); said.id = 'max-' + g.id; said.setAttribute('role', 'status');
+          if (n) box.style.marginTop = '24px';
+          panel.append(...SHOP.menu.filter(m => m.group === g.id).map(m => drawItem(m)));
+          box.append(el('h2', '', g[lang]), panel, said);
+          return box;
+        }));
+      }
+
+      function drawItem(m) {
+        const n = state.qty[m.id] || 0, box = el('div', 'item' + (n ? ' on' : '')), row = el('div', 'row'), name = el('p', 'name', m[lang]), step = el('div', 'step');
+        box.id = 'item-' + m.id;
+        name.append(el('small', '', `${baht(m.price)} ${T('บาท', 'THB')} · ${noticeText(m)}${onlyOn(m)}`));
+        const button = (sign, label, by) => { const b = el('button', by > 0 && !n ? 'more' : '', sign); b.type = 'button'; b.dataset.by = by; b.setAttribute('aria-label', `${label} ${m[lang]}`); b.onclick = () => add(m, by); return b; };
+        const plus = button('+', T('เพิ่ม', 'Add'), 1), out = el('output', '', String(n));
+        if (n && whyMax(m)) plus.setAttribute('aria-disabled', 'true');
+        if (n) step.append(button('−', T('ลด', 'Remove one'), -1), out);
+        step.append(plus); row.append(name, step); box.append(row);
+        if ((m.ask || []).length) for (let i = 0; i < n; i++) box.append(drawPiece(m, i, n));
+        return box;
+      }
+
+      // Flavour, text and design for one piece. Typing only changes the answers, nothing is drawn again, so the keyboard stays open.
+      function drawPiece(m, i, n) {
+        const a = state.answers[m.id][i], box = el('fieldset', 'piece'), id = k => `${k}-${m.id}-${i}`;
+        box.append(el('legend', '', n > 1 ? T(`ชิ้นที่ ${i + 1}`, `Number ${i + 1}`) : T('รายละเอียด', 'Details')));
+        const field = (k, label, input) => { const l = el('label', 'f', label); l.htmlFor = input.id = id(k); if (k !== 'flavour') l.append(' ', el('span', '', T('ถ้ามี', 'optional'))); input.value = a[k] || ''; input.addEventListener('input', () => { a[k] = input.value; if (input.getAttribute('aria-invalid')) showError(''); }); box.append(l, input); };
+        if (m.ask.includes('flavour')) {
+          const s = el('select', 't'), opt = (v, t) => { const o = el('option', '', t); o.value = v; return o; };
+          s.append(opt('', T('เลือกรส', 'Choose a flavour')), ...SHOP.flavours.map(f => opt(f.id, f[lang]))); field('flavour', T('รส', 'Flavour'), s);
+        }
+        if (m.ask.includes('text')) { const t = el('input', 't'); t.maxLength = TEXT_MAX; field('text', T('ข้อความบนเค้ก', 'Text on the cake'), t); }
+        if (m.ask.includes('design')) {
+          const t = el('textarea'); t.rows = 2; t.maxLength = DESIGN_MAX; field('design', T('แบบที่อยากได้', 'The design you want'), t);
+          box.append(el('p', 'hint', T('มีรูปตัวอย่าง ส่งใน LINE ของร้านหลังสั่ง พร้อมเลขออเดอร์', 'Have a picture? Send it in the shop\'s LINE after ordering, with your order number')));
+        }
+        return box;
+      }
+
+      // Why not one more of this? '' = one more is fine
+      function whyMax(m) {
+        const g = groupOf(SHOP, m), sum = SHOP.menu.filter(x => x.group === g.id).reduce((n, x) => n + (state.qty[x.id] || 0), 0);
+        const most = sum >= g.perOrder ? g.perOrder : m.perDay && (state.qty[m.id] || 0) >= m.perDay ? m.perDay : 0;
+        return most ? T(`สั่งออนไลน์ได้ไม่เกิน ${most} ${g.unit.th}ต่อครั้ง มากกว่านี้ทักร้านได้เลย`, `Online orders take up to ${most} ${g.unit.en}. For more, please contact the shop`) : '';
+      }
+
+      function add(m, by) {
+        const max = by > 0 ? whyMax(m) : '';
+        if (max) { $('max-' + m.group).textContent = max; return; }
+        const n = Math.max(0, (state.qty[m.id] || 0) + by), was = state.answers[m.id] || [];
+        if (n) state.qty[m.id] = n; else delete state.qty[m.id];
+        if ((m.ask || []).length) while (was.length < n) was.push({});            // answers of a removed piece stay, in case it comes back
+        state.answers[m.id] = was;
+        $('max-' + m.group).textContent = ''; showError('');
+        // Only this row is drawn again: the page doesn't jump and other open fields stay as they are
+        $('item-' + m.id).replaceWith(drawItem(m));
+        ($('item-' + m.id).querySelector(`[data-by="${by}"]`) || $('item-' + m.id).querySelector('[data-by="1"]')).focus({ preventScroll: true });
+        drawWay(); drawDays();
+      }
+
+      function radios(box, name, list, now1, onPick) {
+        // The list is only built once per language, so a keyboard user keeps their place
+        const mark = lang + list.map(x => x.id + x.off + x.small).join();
+        if (box.dataset.mark !== mark) {
+          box.dataset.mark = mark;
+          box.replaceChildren(...list.map(x => {
+            const row = el('label', 'pick'), r = el('input'), t = el('span', '', x[lang]); r.type = 'radio'; r.name = name; r.value = x.id; r.disabled = Boolean(x.off); r.onchange = () => onPick(x.id);
+            if (x.small) t.append(el('small', '', x.small)); row.append(r, t); return row;
+          }));
+        }
+        box.querySelectorAll('input').forEach(r => { r.checked = r.value === now1; });
+      }
+
+      function drawWay() {
+        $('s-way').hidden = !SHOP.deliver;
+        if (SHOP.deliver) {
+          const able = canDeliver(), d = SHOP.deliver;
+          if (!able && state.way === 'deliver' && picked().length) state.way = 'pickup';
+          radios($('way'), 'way', [{ id: 'pickup', th: 'มารับเอง', en: 'I pick it up', small: '' },
+            { id: 'deliver', th: d.th, en: d.en, off: !able && picked().length > 0, small: [d.fee ? T(`ค่าส่ง ${baht(d.fee)} บาท`, `Delivery ${baht(d.fee)} THB`) : '', d.from > 1 ? T(`สั่ง ${d.from} ชิ้นขึ้นไป`, `From ${d.from} pieces`) : ''].filter(Boolean).join(' · ') }], state.way, v => { state.way = v; drawWay(); drawSum(); });
+          $('place-box').hidden = state.way !== 'deliver';
+        }
+        const deliver = state.way === 'deliver';
+        $('h-day').textContent = deliver ? T('ส่งวันไหน กี่โมง', 'Which day and time') : T('มารับวันไหน กี่โมง', 'Pickup day and time');
+        radios($('pay'), 'pay', SHOP.pay.map(p => Object.assign({ small: '' }, p)), state.pay, v => { state.pay = v; drawWay(); drawSum(); });
+        $('pay-hint').textContent = SHOP.pay.find(p => p.id === state.pay).before ? SHOP.payHow[lang] : '';
+      }
+
+      function drawDays() {
+        if (order) return;
+        const days = $('days'), box = $('times'), hint = $('day-hint');
+        if (failed) {
+          const again = el('button', 'plain', T('ลองอีกครั้ง', 'Try again')); again.type = 'button'; again.onclick = () => { failed = false; drawDays(); loadDays(); };
+          hint.textContent = T('ดูวันที่ว่างไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง', "Can't load the free days. Check your connection and try again");
+          days.replaceChildren(again); box.replaceChildren();
+          return drawSum();
+        }
+        if (!taken) {
+          hint.textContent = T('กำลังดูวันที่ว่าง...', 'Looking for free days...');
+          const g = el('div', 'month'); g.style.marginTop = '12px'; g.append(...Array.from({ length: 14 }, () => el('div', 'loading'))); days.replaceChildren(g); box.replaceChildren();
+          return drawSum();
+        }
+        const n = now(), c = cart(), group = c && SHOP.groups.find(g => g.perDay && c.counts[g.id]);
+        const why = date => (c ? dayProblem(SHOP, c, date, n, taken) : 'cart');
+        let lost = '';
+        if (state.date && why(state.date)) { lost = dayText(state.date, lang); state.date = ''; state.start = null; }
+        const all = Array.from({ length: SHOP.daysAhead + 1 }, (_, i) => addDays(n.date, i)).map(date => ({ date, why: why(date) }));
+        const first = all.find(d => !d.why);
+        const last = first && SHOP.cutoff && lastOrderDay(SHOP, c, first.date, n, taken.closed);
+        hint.textContent = !c ? (picked().length ? T('ของเพิ่มสั่งคู่กับเมนูหลัก เลือกเมนูหลักก่อน', 'Extras come with a main item. Pick one first') : T('เลือกเมนูก่อน แล้วปฏิทินจะบอกวันที่ทำทัน', 'Pick from the menu first, then the calendar shows the days that work'))
+          : !first ? T('ช่วงนี้ไม่มีวันว่างสำหรับออเดอร์นี้ ลองลดจำนวน หรือทักร้าน', 'No free day for this order. Try fewer pieces, or contact the shop')
+          : (lost ? T(`${lost} ทำออเดอร์นี้ไม่ได้แล้ว `, `${lost} doesn't work for this order any more. `) : '') + T(`เร็วสุด ${dayText(first.date, 'th')}`, `The earliest is ${dayText(first.date, 'en')}`) +
+            (last ? T(` ถ้าสั่งก่อน ${SHOP.cutoff} ${last === n.date ? 'วันนี้' : dayText(last, 'th')}`, ` if you order before ${SHOP.cutoff} ${last === n.date ? 'today' : 'on ' + dayText(last, 'en')}`) : '') +
+            (SHOP.big && (c.counts[SHOP.big.group] || 0) >= SHOP.big.from ? T(` · ${SHOP.big.from} ${groupUnit(SHOP.big.group)}ขึ้นไปสั่งล่วงหน้า ${SHOP.big.days} วัน`, ` · ${SHOP.big.from} or more need ${SHOP.big.days} days`) : '');
+
+        const months = [];
+        all.forEach(d => { const m = d.date.slice(0, 7); if (!months.length || months[months.length - 1].m !== m) months.push({ m, list: [] }); months[months.length - 1].list.push(d); });
+        days.replaceChildren(...months.map(({ m, list }) => {
+          const box = el('div'), grid = el('div', 'month'), y = +m.slice(0, 4), names = lang === 'en' ? EN_DAYS : TH_DAYS;
+          box.append(el('h3', '', lang === 'en' ? `${EN_MONTHS[+m.slice(5) - 1]} ${y}` : `${TH_MONTHS[+m.slice(5) - 1]} ${y + 543}`));
+          grid.append(...names.map(x => el('i', '', x)), ...Array.from({ length: weekday(list[0].date) }, () => el('i')), ...list.map(({ date, why }) => {
+            const b = el('button', 'day', String(+date.slice(8))), left = group && !why ? leftOn(SHOP, taken, date, group.id) : null, shut = whyClosed(SHOP, taken.closed, date);
+            const said = shut ? T('ปิด', 'Closed') : why === 'full' ? T('เต็ม', 'Full') : why === 'menu' ? T('ไม่มี', 'None') : left !== null && left <= group.perDay / 2 ? T(`เหลือ ${left}`, `${left} left`) : '';
+            b.type = 'button'; b.disabled = Boolean(why); b.dataset.date = date; b.setAttribute('aria-pressed', date === state.date);
+            if (said) b.append(el('span', '', said));
+            b.setAttribute('aria-label', dayText(date, lang) + (shut ? ', ' + shut[lang] : said ? ', ' + said : ''));
+            b.onclick = () => { state.date = date; if (!timesOn(SHOP, date).includes(state.start)) state.start = null; showError(''); drawDays(); days.querySelector(`[data-date="${date}"]`).focus({ preventScroll: true }); };
+            return b;
+          }));
+          box.append(grid);
+          return box;
+        }));
+
+        box.replaceChildren();
+        if (state.date) {
+          const grid = el('div', 'times'); grid.append(...timesOn(SHOP, state.date).map(t => { const b = el('button', 'chip', hhmm(t)); b.type = 'button'; b.setAttribute('aria-pressed', t === state.start); b.onclick = () => { state.start = t; showError(''); grid.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); drawSum(); }; return b; }));
+          box.append(el('h3', '', `${dayText(state.date, lang)} ${T('กี่โมง', 'at what time')}`), grid);
+        }
+        drawSum();
+      }
+      const groupUnit = id => SHOP.groups.find(g => g.id === id).unit[lang];
+
+      function drawSum() {
+        const c = cart(), p = $('sum');
+        const parts = [];
+        if (c) {
+          parts.push(state.date ? dayText(state.date, lang) + (state.start !== null ? ' ' + hhmm(state.start) : T(' เลือกเวลา', ', pick a time')) : T('เลือกวันรับ', 'Pick a day'));
+          parts.push(`${T('รวม', 'Total')} ${baht(c.total)} ${T('บาท', 'THB')}` + (c.before ? ` · ${T('โอนก่อน', 'transfer')} ${baht(c.before)}` : ''));
+        } else parts.push(T('ยังไม่ได้เลือกเมนู', 'Nothing picked yet'), T('ร้านยืนยันทุกออเดอร์ก่อนทำ', 'The shop confirms every order first'));
+        if (p.textContent !== parts.join('')) p.replaceChildren(el('b', '', parts[0]), parts[1]);
+        $('send').textContent = T('ส่งออเดอร์', 'Send order');
+        $('send').disabled = !c || !state.date || state.start === null;
+      }
+
+      /* ---------- Send ---------- */
+      const checkOn = Boolean(!DEMO && TURNSTILE_SITE_KEY);
+      let checkId = null;
+      if (checkOn) {
+        const s = el('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        s.onload = () => { checkId = turnstile.render('#turnstile', { sitekey: TURNSTILE_SITE_KEY, theme: 'light', size: 'flexible', 'error-callback': code => { console.warn('Turnstile', code); return true; } }); };
+        document.head.append(s);
+      }
+
+      function showError(text, field) {
+        $('error').textContent = text;
+        document.querySelectorAll('[aria-invalid]').forEach(f => f.removeAttribute('aria-invalid'));
+        if (field) { const f = $(field); f.setAttribute('aria-invalid', 'true'); f.focus({ preventScroll: true }); f.scrollIntoView({ block: 'center' }); } else if (text) $('error').scrollIntoView({ block: 'center' });
+      }
+
+      ['name', 'phone', 'place'].forEach(f => $(f).addEventListener('input', () => { if ($(f).getAttribute('aria-invalid')) showError(''); }));
+      $('form').addEventListener('submit', async e => {
+        e.preventDefault();
+        if ($('send').disabled) return;
+        showError('');
+        const body = { type: 'order', items: picked(), way: state.way, place: state.way === 'deliver' ? $('place').value.trim() : '', pay: state.pay, date: state.date, start: state.start,
+          name: $('name').value.trim(), phone: readPhone(SHOP, $('phone').value), note: $('note').value.trim(), website: $('website').value, lang, key: state.key };
+        for (const i of body.items) {
+          const m = SHOP.menu.find(x => x.id === i.id), miss = (m.ask || []).includes('flavour') ? i.details.findIndex(d => !d.flavour) : -1;
+          if (miss >= 0) return showError(T(`เลือกรสของ${m.th}`, `Choose a flavour for the ${m.en}`), `flavour-${m.id}-${miss}`);
+        }
+        if (state.way === 'deliver' && oneLine(body.place, PLACE_MAX).length < 3) return showError(T('บอกจุดส่งด้วย เช่น ชื่อตึกและชั้น', 'Please say where to deliver, such as the building and floor'), 'place');
+        if (!body.name) return showError(T('กรุณาใส่ชื่อ', 'Please enter your name'), 'name');
+        if (!body.phone) return showError(SHOP.foreignPhones ? T('เบอร์โทรไม่ถูกต้อง เบอร์ต่างประเทศใส่ + และรหัสประเทศ', 'Check the phone number. From abroad, start with + and the country code') : T('เบอร์โทรไม่ถูกต้อง', 'Please check the phone number'), 'phone');
+        const draft = Object.assign({}, body), shown = cart().total;
+        if (checkOn) {
+          body.turnstile = checkId === null ? '' : turnstile.getResponse(checkId) || '';
+          if (!body.turnstile) return showError(T('กำลังตรวจสอบความปลอดภัย รอสักครู่แล้วกดส่งอีกครั้ง', 'The security check is still running. Wait a moment and press Send again'));
+        }
+
+        $('send').disabled = true; $('send').textContent = T('กำลังส่ง...', 'Sending...');
+        keepSending(draft);
+        let r;
+        try {
+          r = await call(body);
+          if (r.code === 'busy' && !checkOn) r = await call(body);          // safe: the key makes sure it is saved only once
+        } catch (err) {
+          console.warn(err);
+          r = { code: 'busy', error: T('อินเทอร์เน็ตมีปัญหา กดส่งอีกครั้งได้เลย จะไม่สั่งซ้ำ', 'Connection problem. Press Send again, it will not order twice') };
+        }
+        if (r.code !== 'busy') keepSending(null);                          // a clear yes or no: nothing left to find out
+        if (checkId !== null) turnstile.reset(checkId);                    // each check works once
+        if (!r.ok) {
+          if (r.code === 'day') { state.start = null; await loadDays(); }
+          drawSum();
+          return showError(pick(r.error) || T('ส่งไม่สำเร็จ ลองอีกครั้ง', 'Could not send, please try again'), ['name', 'phone'].includes(r.code) ? r.code : '');
+        }
+        order = Object.assign(r, { key: state.key, changed: r.total !== shown && !r.earlier });
+        Object.assign(state, { qty: {}, answers: {}, date: '', start: null, key: randomKey() });
+        remember();
+        draw(); scrollTo(0, 0); $('done').querySelector('.big').focus({ preventScroll: true });
+        watch();
+      });
+
+      /* ---------- The customer's order ---------- */
+      // Kept on this phone and in the address after #, so the customer can come back to it. The part after # is never sent to a server.
+      function remember() {
+        if (DEMO) return;
+        history.replaceState(null, '', `#o=${order.id}.${order.key}`);
+        try { localStorage.setItem(STORE, JSON.stringify({ id: order.id, key: order.key, date: order.date })); } catch (err) { /* private mode: the link still works */ }
+      }
+
+      // The request is kept on this phone until the script answers. If the signal drops and the page is closed or reloaded,
+      // the next visit can still find out whether the order was saved.
+      function keepSending(body) {
+        if (DEMO) return;
+        try { if (body) localStorage.setItem(SENDING, JSON.stringify({ at: Date.now(), body })); else localStorage.removeItem(SENDING); } catch (err) { /* private mode */ }
+      }
+
+      // Returns true when the page now shows the order from last time.
+      async function finishLast() {
+        let last = null;
+        try { last = JSON.parse(localStorage.getItem(SENDING)); } catch (err) { /* none */ }
+        if (!last || !last.body) return false;
+        const b = last.body;
+        if (Date.now() - last.at > 86400000 || b.date < now().date || !readCart(SHOP, b)) { keepSending(null); return false; }
+        opening(T('กำลังเช็กออเดอร์ที่ส่งไว้ครั้งก่อน...', 'Checking the order you sent last time...'));
+        let r = {};
+        try { r = await call({ type: 'view', key: b.key }); } catch (err) { console.warn(err); }
+        if (r.ok) { keepSending(null); order = Object.assign(r, { key: b.key }); remember(); draw(); watch(); return true; }
+        order = null;
+        // It never arrived. Everything typed comes back, with the same key, so Send can't order twice.
+        Object.assign(state, { qty: {}, answers: {}, way: b.way, pay: b.pay, date: b.date, start: b.start, key: b.key });
+        b.items.forEach(i => { state.qty[i.id] = i.qty; state.answers[i.id] = i.details || []; });
+        for (const f of ['name', 'phone', 'note', 'place']) $(f).value = b[f];
+        draw();
+        showTop(r.code === 'gone' ? T('ออเดอร์ที่ส่งครั้งก่อนไปไม่ถึงร้าน ข้อมูลยังอยู่ เช็กวันรับแล้วกดส่งอีกครั้ง', 'Your last order did not reach the shop. Your details are still here: check the day and press Send again')
+          : T('เช็กออเดอร์ที่ส่งครั้งก่อนไม่ได้ กดส่งอีกครั้งได้เลย จะไม่สั่งซ้ำ', "Couldn't check your last order. Press Send again, it will not order twice"));
+        return true;
+      }
+
+      function drawMine() {
+        let last = null;
+        try { last = DEMO ? null : JSON.parse(localStorage.getItem(STORE)); } catch (err) { /* none */ }
+        const show = last && last.date >= now().date;
+        $('mine').hidden = !show; $('mine').className = 'hint';
+        if (!show) return;
+        const a = el('button', 'link', T(`ดูออเดอร์ #${last.id} ที่สั่งไว้`, `See your order #${last.id}`)); a.type = 'button'; a.onclick = () => open(last.id, last.key);
+        $('mine').replaceChildren(a);
+      }
+
+      function opening(text) {
+        $('form').hidden = $('bar').hidden = $('mine').hidden = true; $('done').hidden = false;
+        $('done').replaceChildren(el('p', 'hint', text));
+      }
+      async function open(id, key) {
+        opening(T('กำลังเปิดออเดอร์ของคุณ...', 'Opening your order...'));
+        let r = {};
+        try { r = await call({ type: 'view', id, key }); } catch (err) { console.warn(err); }
+        if (r.ok) { order = Object.assign(r, { key }); remember(); draw(); return watch(); }
+        if (r.code === 'gone') { history.replaceState(null, '', location.pathname); try { localStorage.removeItem(STORE); } catch (err) { /* fine */ } }
+        order = null; draw();
+        showTop(r.error ? pick(r.error) : T('เปิดออเดอร์ไม่ได้ ตรวจอินเทอร์เน็ตแล้วรีเฟรช', "Can't open your order. Check your connection and refresh"));
+      }
+      function showTop(text) { $('mine').hidden = false; $('mine').className = 'note'; $('mine').textContent = text; }
+
+      // While the shop hasn't answered: look every 30 seconds, for 10 minutes at most, and only while the page is in front.
+      let watching = 0;
+      function watch() {
+        clearInterval(watching);
+        if (DEMO) return;
+        let left = 20;
+        watching = setInterval(() => {
+          if (!order || order.status !== 'new' || left-- <= 0) return clearInterval(watching);
+          if (!document.hidden) refreshOrder();
+        }, 30000);
+      }
+      async function refreshOrder() {
+        const b = order; if (!b) return;
+        try { const r = await call({ type: 'view', id: b.id, key: b.key }); if (r.ok && order === b) { order = Object.assign(r, { key: b.key }); draw(); } } catch (err) { console.warn(err); }
+      }
+
+      function drawDone() {
+        const o = order, box = $('done'), t = el('div', 'panel ticket'), deliver = o.way === 'deliver';
+        const words = {
+          new: T('ส่งแล้ว รอร้านยืนยัน', 'Sent. Waiting for the shop to confirm'), ok: T('ร้านยืนยันแล้ว', 'Confirmed by the shop'), ready: deliver ? T('พร้อมส่งแล้ว', 'Ready to go') : T('พร้อมแล้ว มารับได้เลย', 'Ready, come and pick it up'),
+          done: T('ส่งมอบแล้ว ขอบคุณที่สั่งกับเรา', 'Handed over. Thank you for your order'), declined: T('ร้านรับออเดอร์นี้ไม่ได้ เลือกวันอื่นหรือทักร้านได้เลย', "The shop can't take this order. Pick another day or contact the shop"),
+          cancelled: T('ยกเลิกแล้ว', 'Cancelled'), noshow: T('เลยวันรับแล้ว กรุณาติดต่อร้าน', 'The pickup time has passed, please contact the shop'),
+          unclear: T('กรุณาติดต่อร้านเพื่อเช็กออเดอร์นี้', 'Please check this order with the shop') };
+        const n = now(), late = o.status === 'new' && (o.date < n.date || (o.date === n.date && o.start <= n.min));
+        if (late) words.new = T('ร้านไม่ได้ตอบก่อนถึงวันรับ กรุณาติดต่อร้าน', "The shop didn't answer before the day. Please contact them") + (SHOP.phone ? ' ' + SHOP.phone : '');
+        const over = !COMING.includes(o.status);
+        const state1 = el('p', 'state' + (over || late ? ' off' : ['new', 'unclear'].includes(o.status) ? '' : ' ok'), words[o.status]); state1.setAttribute('role', 'status');
+        const big = el('p', 'big', whenText(o, lang)); big.tabIndex = -1;
+        t.append(state1, big);
+        if (o.earlier) t.append(el('p', 'note', T('ครั้งก่อนส่งสำเร็จแล้ว นี่คือออเดอร์ที่บันทึกไว้ ถ้าต้องการอย่างอื่น ยกเลิกแล้วสั่งใหม่ หรือทักร้าน', 'Your first try did go through, and this is the order we saved. If you need something else, cancel it and order again, or contact the shop')));
+        if (o.changed) t.append(el('p', 'note', T('ร้านเพิ่งเปลี่ยนราคา ยอดด้านล่างคือยอดที่ถูกต้อง ถ้าไม่สะดวก ยกเลิกได้', 'The shop just changed a price. The total below is the right one. You can cancel if it doesn\'t suit you')));
+        const ul = el('ul'); o.items.forEach(i => { const li = el('li'); li.append(el('span', '', itemText(i, lang)), el('span', '', baht(i.price * i.qty))); ul.append(li); });
+        if (o.fee) { const li = el('li'); li.append(el('span', '', T('ค่าส่ง', 'Delivery')), el('span', '', baht(o.fee))); ul.append(li); }
+        const dl = el('dl'), row = (k, v) => dl.append(el('dt', '', k), el('dd', '', v));
+        row(T('เลขที่ออเดอร์', 'Order number'), '#' + o.id); row(T('รับของ', 'How'), deliver ? SHOP.deliver ? SHOP.deliver[lang] : wayText(o, lang) : wayText(o, lang));
+        row(T('รวม', 'Total'), `${baht(o.total)} ${T('บาท', 'THB')}`);
+        if (!over || o.status === 'done') row(T('การจ่าย', 'Payment'), moneyText(o, lang));
+        t.append(ul, dl);
+        if (!over && owedBefore(o)) t.append(el('p', 'hint', SHOP.payHow[lang]));
+
+        const actions = el('div', 'actions'), button = (cls, text, fn) => { const x = el('button', cls, text); x.type = 'button'; x.onclick = fn; actions.append(x); return x; };
+        if (!over && !late && !o.linked && (SHOP.lineId || DEMO)) {
+          const text = T('แจ้งเตือนฉันทาง LINE', 'Tell me on LINE');
+          if (DEMO) button('main', text, () => demoLink(o)).style.cssText = 'background:#06C755;color:#0B2B17';
+          else { const a = el('a', 'main', text); a.href = `https://line.me/R/oaMessage/${encodeURIComponent(SHOP.lineId)}/?${encodeURIComponent(`ออเดอร์ ${o.id} ${o.key}`)}`; actions.append(a); }
+        }
+        if (o.canCancel) {
+          let sureAt = 0;
+          const c = button('plain', T('ยกเลิกออเดอร์', 'Cancel order'), async e => {
+            // A double tap lands on this button twice. Only a tap a moment later, after the words changed, means "yes, cancel".
+            if (!sureAt) { sureAt = e.timeStamp; c.textContent = T('แน่ใจ กดอีกครั้งเพื่อยกเลิก', 'Press again to cancel'); return; }
+            if (e.timeStamp - sureAt < 700) return;
+            c.disabled = true;
+            let r = {}; try { r = await call({ type: 'cancel', id: o.id, key: o.key }); } catch (err) { console.warn(err); }
+            if (r.ok) { order = Object.assign(r, { key: o.key }); return draw(); }
+            c.disabled = false; msg.textContent = pick(r.error) || T('ยกเลิกไม่สำเร็จ ลองอีกครั้ง', 'Could not cancel, please try again');
+          });
+        } else if (!over && !late && ['new', 'ok'].includes(o.status)) t.append(el('p', 'hint', T('ใกล้วันรับแล้ว ถ้าต้องเปลี่ยน ติดต่อร้าน', 'To change it this close to the day, please contact the shop') + (SHOP.phone ? ' ' + SHOP.phone : '')));
+        button('plain', T('สั่งอีกออเดอร์', 'Order again'), () => { order = null; taken = null; if (!DEMO) history.replaceState(null, '', location.pathname); draw(); loadDays(); scrollTo(0, 0); });
+        const msg = el('p', 'error'); msg.setAttribute('role', 'alert');
+        t.append(actions, msg);
+        if (!DEMO && !over) t.append(el('p', 'hint', T('เก็บหน้านี้ไว้ (บุ๊กมาร์กหรือคัดลอกลิงก์) เพื่อดูหรือยกเลิกออเดอร์ อย่าส่งลิงก์ให้คนอื่น', 'Keep this page (bookmark it or copy the link) to see or cancel your order. Don\'t share the link')));
+        box.replaceChildren(t);
+        if (DEMO) box.append(drawChats());
+      }
+
+      /* ---------- Demo: no internet, same rules and same LINE card as the real script ---------- */
+      const shopChat = [], customerChat = [];               // [{ text }, { me }, { card: order }]
+      let demoOrders = null, nextId = 57;
+      function demoSamples() {
+        // Made-up orders, the same for everyone on the same day, placed by the real rules
+        const out = [], n = now(), names = ['คุณเมย์', 'คุณต้น', 'คุณฟ้า', 'คุณนิด', 'Anna', 'คุณบี'], texts = ['Happy Birthday', 'สุขสันต์วันเกิด', '', 'HBD คุณแม่'];
+        for (let i = 1; i <= SHOP.daysAhead; i++) {
+          const date = addDays(n.date, i); let seed = (daysBetween('2026-01-01', date) * 7919 + 13) % 2147483647;
+          const rnd = max => (seed = (seed * 48271) % 2147483647) % max, times = timesOn(SHOP, date);
+          if (!times.length) continue;
+          for (let k = rnd(SHOP.type === 'lunch' ? 9 : 5); k >= 0; k--) {
+            const m = SHOP.menu[rnd(SHOP.menu.length)], qty = 1 + rnd(Math.max(1, Math.ceil(groupOf(SHOP, m).perOrder / 2)));
+            const c = readCart(SHOP, { items: [{ id: m.id, qty, details: Array.from({ length: qty }, () => ({ flavour: (SHOP.flavours[rnd(5)] || {}).id, text: texts[rnd(4)], design: '' })) }], pay: SHOP.pay[0].id });
+            if (!c || c.on.some(d => !d.includes(weekday(date))) || dayProblem(SHOP, c, date, n, { used: usageOf(SHOP, out, Date.now(), {}), closed: [] }, true)) continue;
+            out.push(Object.assign(c, { id: out.length % 56 + 1, orderedAt: Date.now(), name: names[rnd(6)], phone: '', note: '', lang: 'th', date, start: times[rnd(times.length)], status: 'ok', paid: c.before, line: '' }));
+          }
+        }
+        return out;
+      }
+      const demoTaken = () => ({ used: usageOf(SHOP, demoOrders, Date.now(), {}), closed: [] });
+      async function demo(body) {
+        demoOrders = demoOrders || demoSamples();
+        await new Promise(done => setTimeout(done, body.type === 'days' ? 150 : 500));
+        const view = o => Object.assign({}, o, { ok: true, canCancel: canCancel(SHOP, o, now()), linked: Boolean(o.line) });
+        const old = demoOrders.find(o => o.key && o.key === body.key);
+        if (body.type === 'days') return Object.assign({ ok: true, now: now(), settings: settingsMark(SHOP) }, demoTaken());
+        if (body.type === 'view') return view(old);
+        if (body.type === 'cancel') { old.status = 'cancelled'; shopChat.push({ text: `❌ ลูกค้ายกเลิกออเดอร์ #${old.id} / Customer cancelled #${old.id}` }); return view(old); }
+        const c = readCart(SHOP, body), mine = demoOrders.filter(o => o.phone === body.phone && o.date === body.date && holdsPlace(SHOP, o, Date.now()));
+        const problem = dayProblem(SHOP, withOthers(SHOP, c, mine), body.date, now(), demoTaken());
+        if (problem) return { ok: false, code: 'day', error: 'วันนั้นไม่ว่างแล้ว เลือกวันอื่น / That day is no longer free, please pick another' };
+        const o = Object.assign({}, c, { id: nextId++, key: body.key, orderedAt: Date.now(), name: body.name, phone: body.phone, note: body.note, lang: body.lang, date: body.date, start: body.start, status: 'new', paid: 0, line: '' });
+        demoOrders.push(o); shopChat.push({ card: o });
+        return view(o);
+      }
+      function demoLink(o) {
+        const real = demoOrders.find(x => x.key === o.key); real.line = 'demo'; o.linked = true;
+        customerChat.push({ me: `ออเดอร์ ${o.id} …` }, { text: customerText(SHOP, real, 'link') }); draw();
+      }
+      function demoTap(data, echo) {
+        const [action, id] = data.split(':'), o = demoOrders.find(x => x.key && x.id === Number(id));
+        if (!o || !canAct(o, action, now())) return;
+        if (action === 'deposit') o.paid = o.before; else o.status = ACTIONS[action].to;
+        shopChat.push({ me: echo }, { card: o });
+        if (o.line && ['confirm', 'decline', 'cancel'].includes(action)) customerChat.push({ text: customerText(SHOP, o, action) });
+        if (order && order.key === o.key) Object.assign(order, o, { canCancel: canCancel(SHOP, o, now()) });
+        draw();
+      }
+      function demoCook(date) {
+        shopChat.push({ me: `ทำ ${+date.slice(8)}/${+date.slice(5, 7)}` }, { text: cookText(SHOP, demoOrders, date, {}, now(), []) }); draw();
+      }
+      function drawChats() {
+        const s = el('section'), grid = el('div', 'chats');
+        s.append(el('h2', '', T('ลองกดปุ่มแทนร้าน', 'Now play the shop')), el('p', 'hint', T('นี่คือการ์ดที่ร้านได้รับใน LINE จริง กดแล้วดูหน้าลูกค้าด้านบนเปลี่ยน', 'This is the card the shop gets in LINE. Tap a button and watch the customer\'s page above change')));
+        const chat = (title, items) => {
+          const c = el('div', 'chat'); c.append(el('b', '', title));
+          items.forEach((m, i) => {
+            if (!m.card) return c.append(el('div', 'msg' + (m.me ? ' me' : ''), m.me || m.text));
+            // Only the newest card of an order keeps working buttons, so the chat stays short
+            if (items.slice(i + 1).some(x => x.card === m.card)) return;
+            const card = el('div', 'flex-card'), f = orderCard(SHOP, m.card, now()).contents;
+            card.append(flex(f.header), flex(f.body)); if (f.footer) card.append(flex(f.footer));
+            c.append(card);
+          });
+          return c;
+        };
+        const mine = chat(T('LINE ของร้าน', "The shop's LINE"), shopChat), cook = el('button', 'main', T('ถามว่าวันนั้นต้องทำอะไรบ้าง', 'Ask what to make that day'));
+        cook.type = 'button'; cook.id = 'cook'; cook.onclick = () => demoCook(order.date); mine.append(cook);
+        grid.append(mine);
+        if (customerChat.length) grid.append(chat(T('LINE ของลูกค้า', "The customer's LINE"), customerChat));
+        s.append(grid);
+        return s;
+      }
+      // Draws the parts of LINE's card format that orderCard uses
+      function flex(x, across) {
+        if (x.type === 'separator') { const h = el('div'); h.style.cssText = 'height:1px;background:#E3E3E3'; return h; }
+        const tapData = x.action && x.action.type === 'postback', n = el(tapData ? 'button' : 'div'), s = n.style;
+        if (tapData) { n.type = 'button'; n.onclick = () => demoTap(x.action.data, x.action.displayText); }
+        if (across) s.flex = x.flex === 0 ? 'none' : '1';
+        if (x.type === 'text') {
+          n.textContent = x.text; s.fontSize = { xs: '12px', sm: '14px', md: '15px', lg: '17px' }[x.size]; s.color = x.color; s.fontWeight = x.weight === 'bold' ? 600 : 400;
+          if (x.align) s.textAlign = x.align;
+          if (x.wrap === false) s.cssText += 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%'; else s.overflowWrap = 'anywhere';
+          return n;
+        }
+        s.display = 'flex'; s.flexDirection = x.layout === 'vertical' ? 'column' : 'row'; s.gap = x.spacing || 0; s.padding = x.paddingAll || 0; s.minWidth = 0;
+        for (const k of ['height', 'width', 'justifyContent', 'alignItems', 'backgroundColor']) if (x[k]) s[k] = x[k];
+        if (x.cornerRadius) s.borderRadius = x.cornerRadius;
+        if (x.borderWidth) s.border = `${x.borderWidth} solid ${x.borderColor}`;
+        n.append(...x.contents.map(c => flex(c, x.layout === 'horizontal')));
+        return n;
+      }
+      function drawDemo() {
+        $('demo').hidden = !DEMO;
+        if (!DEMO) return;
+        $('home').href = `../${SHOP.type}-advanced/`;
+        $('demo-text').textContent = T('ตัวอย่างระบบสั่งล่วงหน้า ลองสั่งได้ ไม่มีอะไรถูกส่งจริง', 'Sample pre-order system. Try it, nothing is really sent');
+        $('demo-shops').replaceChildren(...Object.keys(DEMO_SHOPS).map(k => {
+          const a = el('a', '', DEMO_SHOPS[k][lang === 'en' ? 1 : 0]); a.href = '?shop=' + k; if (k === SHOP.type) a.setAttribute('aria-current', 'page'); return a;
+        }));
+      }
+
+
+      /* ---------- Start ---------- */
+      document.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('order-lang', lang); } catch (err) { /* fine */ } showError(''); draw(); }; });
+      try { const saved = localStorage.getItem('order-lang'); if (!DEMO && ['th', 'en'].includes(saved)) lang = saved; } catch (err) { /* fine */ }
+      const asked = SHOP.menu.find(m => m.id === new URLSearchParams(location.search).get('item'));        // a link such as ?item=tart from the shop's menu
+      if (asked) { state.qty[asked.id] = 1; state.answers[asked.id] = [{}]; }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) return;
+        if (order) { if (!DEMO && COMING.includes(order.status)) refreshOrder(); } else if (Date.now() - loadedAt > 60000) loadDays();
+      });
+      draw();
+      loadDays();
+      const link = location.hash.match(/^#o=(\d+)\.([a-f0-9]{32})$/);
+      if (!DEMO) finishLast().then(shown => { if (!shown && link) open(Number(link[1]), link[2]); });
+    }
+  </script>
+</body>
+</html>
