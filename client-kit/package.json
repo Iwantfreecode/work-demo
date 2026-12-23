@@ -1,0 +1,7 @@
+{
+  "name": "client-kit",
+  "private": true,
+  "description": "Turns a demo in this repo into a client's own site, then checks nothing of the demo is left",
+  "scripts": { "test": "node tests/kit.test.js" },
+  "dependencies": { "cheerio": "1.2.0", "sharp": "0.35.6" }
+}

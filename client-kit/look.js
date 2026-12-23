@@ -1,0 +1,95 @@
+/* Opens the built site in a real browser on a phone, a small phone and a computer, uses it, and saves pictures. */
+const fs = require("fs"), path = require("path"), http = require("http"), { execSync } = require("child_process");
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".csv": "text/csv; charset=utf-8", ".jpg": "image/jpeg", ".png": "image/png" };
+
+/* A small server that answers like Cloudflare Pages does for these files */
+function serve(dir, port = 0) {
+  const s = http.createServer((q, a) => {
+    const p = decodeURIComponent(q.url.split("?")[0]), f = path.join(dir, p.endsWith("/") ? p + "index.html" : p);
+    const ok = f.startsWith(path.resolve(dir)) && fs.existsSync(f) && fs.statSync(f).isFile() && !f.endsWith("_headers");
+    const send = ok ? f : path.join(dir, "404.html");
+    a.writeHead(ok ? 200 : 404, { "content-type": TYPES[path.extname(send)] || "application/octet-stream" });
+    a.end(fs.existsSync(send) ? fs.readFileSync(send) : "");
+  });
+  return new Promise((r) => s.listen(port, "127.0.0.1", () => r(s)));
+}
+
+/* Runs in the page: texts whose colour is too close to what is behind them. Text over photos is skipped. */
+function contrast() {
+  const rgba = (s) => { const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); c.fillStyle = s; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data]; };
+  const lum = (c) => c.slice(0, 3).map((v) => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
+  const mix = (t, b) => { const a = t[3] / 255; return t.slice(0, 3).map((v, i) => v * a + b[i] * (1 - a)); };
+  const bad = new Map();
+  for (const e of document.querySelectorAll("body *")) {
+    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || !e.getClientRects().length || /SCRIPT|STYLE|OPTION/.test(e.tagName) || e.closest('[aria-disabled="true"], .item.out')) continue;
+    const st = getComputedStyle(e); let bg = null, op = 1;
+    for (let p = e; p; p = p.parentElement) { const s = getComputedStyle(p); op *= +s.opacity; if (!bg && s.backgroundImage !== "none") { bg = "skip"; break; } const b = rgba(s.backgroundColor); if (!bg && b[3] > 250) bg = b; }
+    if (bg === "skip") continue; bg = bg || [255, 255, 255, 255];
+    const t = rgba(st.color); t[3] *= op; const a = lum(mix(t, bg)), b = lum(bg), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    const big = parseFloat(st.fontSize) >= 24 || (parseFloat(st.fontSize) >= 18.6 && +st.fontWeight >= 700);
+    if (r < (big ? 3 : 4.5)) bad.set(e.className || e.tagName, `${r.toFixed(1)}:1 "${e.textContent.trim().slice(0, 40)}"`);
+  }
+  return [...bad.values()];
+}
+
+async function look(clientDir) {
+  let chromium;
+  try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(execSync("npm root -g").toString().trim(), "playwright"))); }
+  const site = path.resolve(clientDir, "site"), shots = path.join(clientDir, "screens"), stop = [], ask = [];
+  fs.rmSync(shots, { recursive: true, force: true }); fs.mkdirSync(shots, { recursive: true });
+  const c = JSON.parse(fs.readFileSync(path.join(clientDir, "client.json"), "utf8"));
+  const server = await serve(site), base = `http://127.0.0.1:${server.address().port}/`;
+  const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: "127.0.0.1" } : undefined;
+  const browser = await chromium.launch({ proxy });
+  try {
+    for (const [name, width, height] of [["phone", 390, 844], ["small-phone", 360, 640], ["computer", 1280, 800]]) {
+      const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: name === "computer" ? 1 : 2, locale: "th-TH", ignoreHTTPSErrors: !!proxy });
+      const page = await ctx.newPage(), failed = [];
+      page.on("pageerror", (e) => stop.push(`${name}: script error: ${e.message.split("\n")[0]}`));
+      page.on("requestfailed", (r) => failed.push(r.url())); page.on("response", (r) => { if (r.status() >= 400) failed.push(`${r.status()} ${r.url()}`); });
+      await page.goto(base, { waitUntil: "load" }); await page.waitForTimeout(800);
+      await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } scrollTo(0, 0); });
+      await page.waitForTimeout(400);
+      const langs = await page.$$eval(".lang button", (b) => b.map((x) => x.dataset.lang));
+      for (const l of langs.length ? langs : [""]) {
+        const tag = l ? `${name}-${l}` : name;
+        if (l) { await page.click(`.lang button[data-lang="${l}"]`); await page.waitForTimeout(250); }
+        const r = await page.evaluate(() => ({
+          over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          cut: [...document.querySelectorAll("h1,h2,h3,p,a,span,button,figcaption")].filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.right > innerWidth + 1 || b.left < -1); }).map((e) => e.textContent.trim().slice(0, 40)).slice(0, 3),
+          pics: [...document.images].filter((i) => !i.naturalWidth).map((i) => i.getAttribute("src")),
+          small: [...document.querySelectorAll("a.btn, .dock a, button")].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.height < 40; }).map((e) => e.textContent.trim()),
+          items: [...document.querySelectorAll(".board-grid .item")].map((e) => [e.querySelector(".name").textContent.trim(), e.querySelector(".price").textContent.replace(/\D/g, "")]),
+          thai: [...document.querySelectorAll("body *")].filter((e) => e.getClientRects().length && !/SCRIPT|STYLE/.test(e.tagName) && !e.closest('[lang="th"]:not(html)') && [...e.childNodes].some((n) => n.nodeType === 3 && /[\u0E01-\u0E2E]/.test(n.data))).map((e) => e.textContent.trim().slice(0, 40)),
+          now: [...document.querySelectorAll("[data-now]")].map((e) => e.textContent),
+        }));
+        if (r.over > 1 || r.cut.length) stop.push(`${tag}: runs off the side of the screen: ${r.cut.join(" / ") || r.over + "px"}`);
+        r.pics.forEach((p) => stop.push(`${tag}: picture does not load: ${p}`));
+        if (r.small.length) ask.push(`${tag}: small buttons: ${r.small.join(", ")}`);
+        r.thai = r.thai.filter((t) => t !== c.shop);
+        if (l === "en" && r.thai.length) ask.push(`${tag}: still Thai in English mode: ${r.thai.slice(0, 6).join(" / ")}`);
+        if ((c.menu || []).length && r.items.length && !c.menuSheet) {
+          if (r.items.length !== c.menu.length) stop.push(`${tag}: ${c.menu.length} menu rows in client.json, ${r.items.length} on the page`);
+          else c.menu.forEach((m, i) => { if (r.items[i][1] !== String(m.price)) stop.push(`${tag}: price of ${m.th || m.en} shows ${r.items[i][1]}, should be ${m.price}`); });
+        }
+        if (r.now.some((t) => !t.trim())) stop.push(`${tag}: the open / closed line is empty`);
+        (await page.evaluate(contrast)).forEach((t) => stop.push(`hard to read, ${t}`));
+        await page.screenshot({ path: path.join(shots, `${tag}-top.jpg`), quality: 82, type: "jpeg" });
+        await page.addStyleTag({ content: ".dock,.bar{position:static!important} body{padding-bottom:0!important}" }).then(async (s) => {
+          await page.screenshot({ path: path.join(shots, `${tag}-full.jpg`), quality: 78, type: "jpeg", fullPage: true }); await s.evaluate((n) => n.remove());
+        });
+      }
+      const form = await page.$("#f-send");
+      if (form) {
+        const href = await form.getAttribute("href");
+        if (!/^https:\/\/line\.me\/R\/oaMessage\/%40[^/]+\/\?./.test(href)) stop.push(`${name}: the message button does not open the shop's LINE with the text`);
+        else if (name === "phone") fs.writeFileSync(path.join(shots, "line-message.txt"), decodeURIComponent(href.split("/?")[1]) + "\n");
+      }
+      const own = failed.filter((u) => u.includes("127.0.0.1")); own.forEach((u) => stop.push(`${name}: does not load: ${u.replace(base, "")}`));
+      failed.filter((u) => !u.includes("127.0.0.1")).forEach((u) => ask.push(`does not load from here: ${u.slice(0, 90)}`));
+      await ctx.close();
+    }
+  } finally { await browser.close(); server.close(); }
+  return { stop: [...new Set(stop)], ask: [...new Set(ask)], shots };
+}
+module.exports = { look, serve };
