@@ -4,7 +4,7 @@ const fs = require("fs"), path = require("path"), assert = require("assert"), { 
 const R = require("../read.js"), B = require("../build.js"), BK = require("../book.js"), { check } = require("../check.js"), { serve } = require("../look.js"), { shop } = require("./shop.js");
 let n = 0; const ok = (name, v, info) => { assert.ok(v, name + (info !== undefined ? ": " + JSON.stringify(info).slice(0, 600) : "")); n++; };
 const SRC = path.resolve(process.env.KIT_BOOKING || path.join(R.REPO, "booking-system")), SCRIPT = "https://script.google.com/macros/s/AKfyc_test_test_test_test/exec";
-const make = async (demo, change = () => {}) => { const s = await shop(demo, undefined, true); Object.values(s.c.colours).forEach((v) => { v.use = "="; }); s.c.system.script = SCRIPT; change(s.c); s.save(); return s; };
+const make = async (demo, change = () => {}) => { const s = await shop(demo, undefined, true); Object.values(s.c.colours).forEach((v) => { v.use = "="; }); s.c.system.script = SCRIPT; s.c.system.turnstile = "0x4AAAAAAAtestkey"; change(s.c); s.save(); return s; };
 
 async function wholeBooking(demo, browser, makeWorld) {
   const s = await make(demo), r = await B.build(s.dir); ok(`${demo} builds with a booking page`, !r.todo.length, r.todo);
@@ -24,6 +24,7 @@ async function wholeBooking(demo, browser, makeWorld) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await ctx.newPage(), errors = []; ctx.setDefaultTimeout(8000); page.on("pageerror", (e) => errors.push(e.message));
   await page.clock.setFixedTime(now); await page.route(/fonts\.g|maps\.google/, (x) => x.abort());
   await page.route(SCRIPT, (x) => x.fulfill({ json: w.post(JSON.parse(x.request().postData())), headers: { "access-control-allow-origin": "*" } }));
+  await page.route(/challenges\.cloudflare\.com/, (x) => x.fulfill({ contentType: "text/javascript", body: "window.turnstile = { render: () => 1, getResponse: () => 'test', reset() {} };" }));
   await page.goto(`http://127.0.0.1:${server.address().port}/`); await page.locator(".book-go").click(); await page.waitForSelector("#times .chip");
   if (S.lang !== "th") await page.click('[data-lang="th"]');
   const times = () => page.$$eval("#times .chip", (x) => x.map((e) => e.textContent.trim().slice(0, 5)));
@@ -57,7 +58,7 @@ async function wholeBooking(demo, browser, makeWorld) {
 
   // what a hand edit or a half set-up leaves behind
   const { dir } = made[2];
-  for (const [name, f, from, to, re] of [["another price", "system/Code.gs", '"price": 1250', '"price": 1150', /different settings/], ["no script", "site/booking/index.html", SCRIPT, "", /demo mode/]]) {
+  for (const [name, f, from, to, re] of [["another price", "system/Code.gs", '"price": 1250', '"price": 1150', /different settings/], ["no script", "site/booking/index.html", SCRIPT, "", /demo mode/], ["no person check", "site/booking/index.html", "0x4AAAAAAAtestkey", "", /are you a person/]]) {
     const p = path.join(dir, f), was = fs.readFileSync(p, "utf8"); ok(`${name} is planted`, was.includes(from)); fs.writeFileSync(p, was.replace(from, to));
     ok(`${name} is caught`, check(dir).stop.some((x) => re.test(x)), check(dir).stop); fs.writeFileSync(p, was);
   }

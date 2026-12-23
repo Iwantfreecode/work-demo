@@ -97,7 +97,7 @@ function settings(c, week, theme, bad) {
     step: num(s.step, "step", 5, 240), clean: num(s.clean, "clean", 0, 120), lead: num(s.notice, "notice", 0, 10080), daysAhead: num(s.days, "days", 1, 90), holdHours: num(s.hold, "hold", 1, 72), changeBefore: num(s.changeBefore, "changeBefore", 0, 10080),
     maxPeople: num(s.people, "people", 1, 10), keepDays: num(s.keepDays, "keepDays", 1, 3650), foreignPhones: said(s.foreignPhones, "foreignPhones"),
     services, options, staffWord: s.staffWord ? both(s.staffWord, "staffWord") : WHO[t], staff, askFemale: t === "massage" ? said(s.askFemale, "askFemale") : false, places,
-    limits: { alerts10min: 10, alertsDay: Math.min(60, Math.max(10, busy * 3)), bookings10min: 40, bookingsDay: Math.max(100, busy * 6), openPerPhone: 2 }, summaryHour: num(s.summaryHour, "summaryHour", 0, 23),
+    limits: { alerts10min: 10, alertsDay: Math.min(60, Math.max(10, busy * 3)), bookings10min: 40, bookingsDay: Math.max(100, busy * 6), openPerPhone: 2, waiting: Math.min(40, Math.max(20, busy)) }, summaryHour: num(s.summaryHour, "summaryHour", 0, 23),
     depositHow: deposit ? { th: "ร้านส่งเลขพร้อมเพย์ให้ทาง LINE หรือโทรศัพท์", en: "the shop sends its PromptPay number by LINE or phone" } : { th: "", en: "" }, theme,
   });
   return out;
@@ -153,6 +153,7 @@ function check(clientDir, c, stop, ask) {
   if (!gs.startsWith(shop)) stop.push("the booking page and system/Code.gs have different settings: prices or free times would differ. Build again");
   if (!gs.includes(logic)) stop.push("the booking page and system/Code.gs have different rules. Build again");
   if (!/const SCRIPT_URL = "https:/.test(page)) stop.push("the booking page is in demo mode: bookings do not reach the shop. Set up system/ (booking-system/SETUP.md) and put the Web app URL in system.script");
+  else if (!/const TURNSTILE_SITE_KEY = "0x/.test(page)) stop.push("the \"are you a person\" check is off. A real shop needs it: without it a program can keep online booking paused. booking-system/SETUP.md, step 11, then system.turnstile");
   const s = c.system, all = rowsOf(c).length;
   ask.push(`booking rules. Did the client say so? Book ${s.notice} min ahead or more, up to ${s.days} days; ${s.lastStart === "finish" ? "ends by closing time" : `last start ${s.lastStart} min before closing`}; ${s.clean} min between customers; change or cancel until ${s.changeBefore} min before; up to ${s.people} people`);
   s.staff.forEach((x) => ask.push(`staff ${x.th}. Did the client say so? Does ${x.can === "all" ? `all ${all} services` : x.can.join(", ")}; off ${x.off.join(", ") || "never"}; break ${x.rest}${x.hours ? `; works ${x.hours}` : ""}`));

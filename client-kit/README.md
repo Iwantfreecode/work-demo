@@ -88,11 +88,11 @@ Still by hand for a café:
 
 **Salon, massage, nails: built, not yet proven on real accounts.** `new nails-brand <folder> th booking` (or `salon-brand`, `massage-brand`) adds `system` to client.json. Build then also makes `site/booking/` (free times, linked from the shop's page in place of the LINE message form) and `system/Code.gs`. Needs `booking-system/` (PR 56).
 
-> **Do not accept a paid Advanced order from these shops until the booking system has passed one full test with a real Google account and a real LINE OA** (`booking-system/SETUP.md`, step 11). The kit repeats this until `UNTESTED` is taken out of `book.js`.
+> **Do not accept a paid Advanced order from these shops until the booking system has passed one full test with a real Google account and a real LINE OA** (`booking-system/SETUP.md`, step 12). The kit repeats this until `UNTESTED` is taken out of `book.js`.
 
 | `system` | Write |
 |---|---|
-| `script`, `turnstile` | as in `order` |
+| `script`, `turnstile` | as in `order`, but here `turnstile` is required once `script` is set: the check stops without it. Put the site key on the page first, the secret in the script after that |
 | `phone` | the number customers may call, or `"-"` |
 | `notice`, `days` | minutes and days ahead |
 | `lastStart` | `"finish"` = done by closing time, or minutes before closing |
@@ -109,7 +109,7 @@ Still by hand for a café:
 
 Menu rows also take `place` (a type from `places`), `deposit` (baht), `tomorrow: "yes"` (not for today) and `book: "no"`. Every row needs `minutes`.
 
-By hand: the Custom look, `booking-system/SETUP.md` in the shop's own Google account and LINE OA (about 25 minutes; paste `system/Code.gs` from the client's folder, no need to run its `build.js`), one real test, and after every change of price, service or staff the script again. The shop must block phone bookings and walk-ins in LINE, or those times stay open online.
+By hand: the Custom look, `booking-system/SETUP.md` in the shop's own Google account and LINE OA (about 30 minutes; paste `system/Code.gs` from the client's folder, no need to run its `build.js`; Google also asks for permission to send email, used only when LINE delivers nothing), one real test, and after every change of price, service or staff the script again. The shop must block phone bookings and walk-ins in LINE, or those times stay open online.
 
 **Everything else: no working system yet.** Do not take a paid Advanced order for these before it is built and tested:
 
