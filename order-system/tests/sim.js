@@ -67,6 +67,7 @@ function makeWorld(dir, opts = {}) {
   // LINE calls are recorded
   const line = [];
   const lineFail = { on: false };
+  const sheetFail = { on: false };   // on: the next save fails and the row just added is lost
   const mail = { sent: [], fail: false };
   const web = { answer: null, calls: [] };   // answer(url, body) → text, or null for the normal LINE answer; may throw
   const UrlFetchApp = { fetch: (url, o) => {
@@ -96,7 +97,7 @@ function makeWorld(dir, opts = {}) {
     PropertiesService: { getScriptProperties: () => props },
     CacheService: { getScriptCache: () => cache },
     LockService: { getScriptLock: () => scriptLock },
-    SpreadsheetApp: { getActiveSpreadsheet: () => ss, flush: () => { stats.flushes++; } },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ss, flush: () => { stats.flushes++; if (sheetFail.on) { rows.pop(); throw new Error('sheet not saved'); } } },
     UrlFetchApp, Utilities,
     ContentService: { createTextOutput: t => ({ text: t, setMimeType() { return this; } }), MimeType: { JSON: 'json' } },
     ScriptApp: {},
@@ -113,7 +114,7 @@ function makeWorld(dir, opts = {}) {
   const lineText = (userId, text) => { const before = line.length; post({ events: [{ type: 'message', replyToken: 'r', source: { userId }, message: { type: 'text', text } }] }, { key: 'k' }); return line.slice(before); };
   const order = (extra = {}) => post(Object.assign({ type: 'order', name: 'Ann', phone: '0812345678', items: [{ id: Object.keys(g('MENU'))[0], qty: 1 }], pickup: { type: 'asap' } }, extra));
 
-  return { clock, propStore, cache, cacheStore, cacheFail, lock, rows, line, lineFail, web, mail, stats, g, post, lineText, order,
+  return { clock, propStore, cache, cacheStore, cacheFail, lock, rows, line, lineFail, sheetFail, web, mail, stats, g, post, lineText, order,
            advance: min => { clock.now += min * 60000; } };
 }
 

@@ -197,6 +197,18 @@ test('sent again while online ordering is paused, or after closing time: still t
   w.advance(60);
   eq(w.order({ key: K }), first);
 });
+test('Google fails to save the row: "busy", and Send again really saves it and alerts the owner', () => {
+  const w = makeWorld(dir);
+  w.order({ phone: phone() });
+  const before = cards(w).length;
+  w.sheetFail.on = true;
+  ok(/Busy/.test(w.order({ key: K }).error));
+  eq([w.rows.length - 1, cards(w).length], [1, before]);
+  w.sheetFail.on = false;
+  const again = w.order({ key: K });
+  eq([again.ok, w.rows.length - 1, w.rows[2][0]], [true, 2, again.id]);
+  eq(cards(w).length, before + 1);
+});
 test('second try waits for the lock while the first is saving: no second row', () => {
   const w = makeWorld(dir);
   const real = w.cache.get;                               // the first answer appears only after the early check

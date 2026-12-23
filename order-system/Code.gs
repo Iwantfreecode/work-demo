@@ -302,6 +302,9 @@ function handleOrder(order) {
       // sheetText: a name like "=1+1" must stay text, not become a formula in the shop's sheet.
       sheet.appendRow([next, new Date(), sheetText(name), "'" + phone, lines.join('\n'), total, pickup, sheetText(note),
                        STATUS.new, PAY.atPickup, "'" + when.at, alert]);
+      // Really in the sheet before the key is remembered. If saving fails here, the key must stay unknown,
+      // or Send again would answer "received" for an order nobody has.
+      SpreadsheetApp.flush();
       if (key) {
         try {
           cache.put('order-' + key, JSON.stringify({ ok: true, id: next, total: total, pickup: pickup }), 21600);
