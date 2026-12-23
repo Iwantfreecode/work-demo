@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ตัวอย่างเว็บไซต์ร้านค้า หน้าเดียว</title>
-  <meta name="description" content="ตัวอย่างเว็บไซต์หน้าเดียวสำหรับคาเฟ่ ร้านอาหาร และติวเตอร์ รองรับมือถือ เชื่อม LINE">
-  <meta property="og:title" content="ตัวอย่างเว็บไซต์ร้านค้า หน้าเดียว">
-  <meta property="og:description" content="คาเฟ่ ร้านอาหาร ติวเตอร์ 3 สไตล์ รองรับมือถือ เชื่อม LINE">
-  <meta property="og:image" content="https://iwantfreecode.github.io/work-demo/cafe-a/img/share.jpg">
+  <title>ตัวอย่างเว็บไซต์ร้านค้า 4 แพ็กเกจ</title>
+  <meta name="description" content="ตัวอย่างเว็บไซต์ร้านค้า 8 แบบ คาเฟ่ เบเกอรี่ ข้าวกล่อง ร้านตัดผม ทำเล็บ ร้านนวด ทัวร์ ร้านละ 4 แพ็กเกจ ใช้ดีบนมือถือ เชื่อม LINE">
+  <meta property="og:title" content="ตัวอย่างเว็บไซต์ร้านค้า 4 แพ็กเกจ">
+  <meta property="og:description" content="ร้านค้า 8 แบบ ร้านละ 4 แพ็กเกจ เปิดดูเว็บจริงได้เลย">
+  <meta property="og:image" content="https://iwantfreecode.github.io/work-demo/cafe-starter/img/share.jpg">
   <meta property="og:url" content="https://iwantfreecode.github.io/work-demo/">
   <meta property="og:type" content="website">
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;700&display=swap" rel="stylesheet">
@@ -31,34 +31,127 @@
 
     h2 { font-size: 1.3rem; margin: 40px 0 16px; }
     .lead + h2 { margin-top: 0; }
-    .note { color: #4A505C; font-size: .92rem; margin-top: 14px; }
+
+    /* One card per shop type: picture, name, then its four plans */
+    .shops { display: grid; gap: 20px; }
+    @media (min-width: 700px) { .shops { grid-template-columns: 1fr 1fr; gap: 28px; } }
+    .shop { background: #fff; border-radius: 20px; corner-shape: squircle; overflow: hidden; }
+    .shop > a { display: block; color: inherit; text-decoration: none; }
+    .shop img { width: 100%; height: auto; display: block; }
+    .shop strong { display: block; font-size: 1.15rem; line-height: 1.4; padding: 14px 16px 0; }
+    .shop span { display: block; color: #4A505C; font-size: .95rem; padding: 0 16px; }
+    .shop > a:hover strong, .shop > a:focus-visible strong { text-decoration: underline; }
+    .plans { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 12px; list-style: none; }
+    .plans a { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 52px; padding: 6px 2px; background: #ECEEF1;
+               border-radius: 12px; corner-shape: squircle; color: #16181D; text-decoration: none; font-weight: 700; font-size: .88rem; line-height: 1.3; }
+    .plans small { font-weight: 400; color: #4A505C; font-size: .85rem; }
+    .plans a:hover, .plans a:focus-visible { background: #16181D; color: #fff; }
+    .plans a:hover small, .plans a:focus-visible small { color: #D4D7DD; }
+    .shop a:focus-visible { outline: 3px solid #16181D; outline-offset: -3px; }
+    .older { margin-top: 48px; color: #4A505C; }
+    .older h2 { font-size: 1rem; margin: 0; }
+    .older ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 20px; }
+    .older a { color: #16181D; display: inline-flex; align-items: center; min-height: 44px; font-size: .95rem; }
     .contact { margin-top: 48px; color: #4A505C; font-size: .95rem; }
   </style>
 </head>
 <body>
   <main class="wrap">
-    <h1>ตัวอย่างเว็บไซต์หน้าเดียว</h1>
-    <p class="lead">กดเพื่อดูเว็บจริง ลองเปิดในมือถือได้เลย ทุกแบบปรับสี ข้อความ และเมนูให้เป็นของร้านคุณได้</p>
+    <h1>ตัวอย่างเว็บไซต์ร้านค้า</h1>
+    <p class="lead">ร้าน 8 แบบ แบบละ 4 แพ็กเกจ เริ่ม ฿1,500 กดเปิดเว็บจริงได้เลย สี ข้อความ และรูปเปลี่ยนเป็นของร้านคุณ</p>
 
-    <h2>คาเฟ่ ร้านอาหาร</h2>
-    <div class="demos">
-      <a class="demo" href="cafe-a/"><img src="img/a-m.jpg" alt="ร้านกาแฟ สไตล์ป้ายร้านเก่า" loading="lazy"><strong>A <span class="nb">ป้ายร้านเก่า</span></strong><span>ร้านดั้งเดิม อบอุ่น</span></a>
-      <a class="demo" href="cafe-b/"><img src="img/b-m.jpg" alt="ร้านกาแฟ สไตล์สดใส" loading="lazy"><strong>B สดใส</strong><span>ร้านวัยรุ่น เครื่องดื่ม ขนม</span></a>
-      <a class="demo" href="cafe-c/"><img src="img/c-m.jpg" alt="ร้านกาแฟ สไตล์เรียบ สงบ" loading="lazy"><strong>C <span class="nb">เรียบ สงบ</span></strong><span>ดูพรีเมียม รูปเด่น</span></a>
+    <h2>ร้านอาหารและคาเฟ่</h2>
+    <div class="shops">
+      <article class="shop">
+        <a href="cafe-starter/"><img src="img/shop-cafe.jpg" alt="ตัวอย่างเว็บคาเฟ่" loading="lazy" width="800" height="420"><strong>คาเฟ่</strong><span>เมนู เวลาเปิด สั่งล่วงหน้าเข้า LINE</span></a>
+        <ul class="plans">
+          <li><a href="cafe-starter/">Starter <small>฿1,500</small></a></li>
+          <li><a href="cafe-brand/">Brand <small>฿2,500</small></a></li>
+          <li><a href="cafe-custom/">Custom <small>฿3,900</small></a></li>
+          <li><a href="cafe-advanced/">Advanced <small>฿5,900</small></a></li>
+        </ul>
+      </article>
+      <article class="shop">
+        <a href="bakery-custom/"><img src="img/shop-bakery.jpg" alt="ตัวอย่างเว็บร้านเบเกอรี่" loading="lazy" width="800" height="420"><strong>เบเกอรี่โฮมเมด</strong><span>สั่งเค้กล่วงหน้า เลือกวันรับ มัดจำ</span></a>
+        <ul class="plans">
+          <li><a href="bakery-starter/">Starter <small>฿1,500</small></a></li>
+          <li><a href="bakery-brand/">Brand <small>฿2,500</small></a></li>
+          <li><a href="bakery-custom/">Custom <small>฿3,900</small></a></li>
+          <li><a href="bakery-advanced/">Advanced <small>฿5,900</small></a></li>
+        </ul>
+      </article>
+      <article class="shop">
+        <a href="lunch-custom/"><img src="img/shop-lunch.jpg" alt="ตัวอย่างเว็บร้านข้าวกล่อง" loading="lazy" width="800" height="420"><strong>ข้าวกล่อง</strong><span>สั่งตามวัน ส่งออฟฟิศ จำกัดจำนวนต่อวัน</span></a>
+        <ul class="plans">
+          <li><a href="lunch-starter/">Starter <small>฿1,500</small></a></li>
+          <li><a href="lunch-brand/">Brand <small>฿2,500</small></a></li>
+          <li><a href="lunch-custom/">Custom <small>฿3,900</small></a></li>
+          <li><a href="lunch-advanced/">Advanced <small>฿5,900</small></a></li>
+        </ul>
+      </article>
+      <article class="shop">
+        <a href="rivercafe-custom/"><img src="img/shop-rivercafe.jpg" alt="ตัวอย่างเว็บคาเฟ่ริมแม่น้ำ" loading="lazy" width="800" height="420"><strong>คาเฟ่ย่านท่องเที่ยว</strong><span>อังกฤษ/ไทย จองโต๊ะริมน้ำ</span></a>
+        <ul class="plans">
+          <li><a href="rivercafe-starter/">Starter <small>฿1,500</small></a></li>
+          <li><a href="rivercafe-brand/">Brand <small>฿2,500</small></a></li>
+          <li><a href="rivercafe-custom/">Custom <small>฿3,900</small></a></li>
+          <li><a href="rivercafe-advanced/">Advanced <small>฿5,900</small></a></li>
+        </ul>
+      </article>
     </div>
 
-    <h2>ติวเตอร์ โรงเรียนกวดวิชา</h2>
-    <div class="demos">
-      <a class="demo" href="tutor-a/"><img src="img/ta-m.jpg" alt="ติวเตอร์ สไตล์ป้ายร้านเก่า" loading="lazy"><strong>A <span class="nb">ป้ายร้านเก่า</span></strong><span>กวดวิชาสยามแบบดั้งเดิม</span></a>
-      <a class="demo" href="tutor-b/"><img src="img/tb-m.jpg" alt="ติวเตอร์ สไตล์สดใส" loading="lazy"><strong>B สดใส</strong><span>มีรีวิวผู้ปกครองวิ่งด้านบน</span></a>
-      <a class="demo" href="tutor-c/"><img src="img/tc-m.jpg" alt="ติวเตอร์ สไตล์เรียบ สงบ" loading="lazy"><strong>C <span class="nb">เรียบ สงบ</span></strong><span>สะอาด อ่านง่าย</span></a>
+    <h2>ร้านบริการและท่องเที่ยว</h2>
+    <div class="shops">
+      <article class="shop">
+        <a href="salon-custom/"><img src="img/shop-salon.jpg" alt="ตัวอย่างเว็บร้านตัดผม" loading="lazy" width="800" height="420"><strong>ร้านตัดผม บาร์เบอร์</strong><span>เลือกช่าง จองเวลาที่ว่างจริง</span></a>
+        <ul class="plans">
+          <li><a href="salon-starter/">Starter <small>฿1,500</small></a></li>
+          <li><a href="salon-brand/">Brand <small>฿2,500</small></a></li>
+          <li><a href="salon-custom/">Custom <small>฿3,900</small></a></li>
+          <li><a href="salon-advanced/">Advanced <small>฿5,900</small></a></li>
+        </ul>
+      </article>
+      <article class="shop">
+        <a href="nails-custom/"><img src="img/shop-nails.jpg" alt="ตัวอย่างเว็บร้านทำเล็บ" loading="lazy" width="800" height="420"><strong>ร้านทำเล็บ</strong><span>เลือกสีเล็บบนหน้าเว็บ แล้วจองคิว</span></a>
+        <ul class="plans">
+          <li><a href="nails-starter/">Starter <small>฿1,500</small></a></li>
+          <li><a href="nails-brand/">Brand <small>฿2,500</small></a></li>
+          <li><a href="nails-custom/">Custom <small>฿3,900</small></a></li>
+          <li><a href="nails-advanced/">Advanced <small>฿5,900</small></a></li>
+        </ul>
+      </article>
+      <article class="shop">
+        <a href="massage-custom/"><img src="img/shop-massage.jpg" alt="ตัวอย่างเว็บร้านนวด" loading="lazy" width="800" height="420"><strong>ร้านนวด</strong><span>อังกฤษ/ไทย จองคิว จองคู่ได้</span></a>
+        <ul class="plans">
+          <li><a href="massage-starter/">Starter <small>฿1,500</small></a></li>
+          <li><a href="massage-brand/">Brand <small>฿2,500</small></a></li>
+          <li><a href="massage-custom/">Custom <small>฿3,900</small></a></li>
+          <li><a href="massage-advanced/">Advanced <small>฿5,900</small></a></li>
+        </ul>
+      </article>
+      <article class="shop">
+        <a href="tours-custom/"><img src="img/shop-tours.jpg" alt="ตัวอย่างเว็บทัวร์เรือ" loading="lazy" width="800" height="420"><strong>ทัวร์เรือ</strong><span>อังกฤษ/ไทย จองที่นั่ง เช็กที่ว่าง</span></a>
+        <ul class="plans">
+          <li><a href="tours-starter/">Starter <small>฿1,500</small></a></li>
+          <li><a href="tours-brand/">Brand <small>฿2,500</small></a></li>
+          <li><a href="tours-custom/">Custom <small>฿3,900</small></a></li>
+          <li><a href="tours-advanced/">Advanced <small>฿5,900</small></a></li>
+        </ul>
+      </article>
     </div>
-    <p class="note">ทุกแบบมีโจทย์ให้ลองทำในเว็บ ผู้ปกครองเห็นวิธีสอนจริงก่อนจ้าง</p>
 
     <h2>ระบบอัตโนมัติ</h2>
     <div class="demos">
       <a class="demo" href="order-system/"><img src="img/order-m.jpg" alt="ระบบรับออเดอร์ส่งเข้า LINE" loading="lazy"><strong>รับออเดอร์ → LINE</strong><span>บันทึกลง Google Sheets แจ้งเตือนร้านทาง LINE</span></a>
       <a class="demo" href="line-chatbot/"><img src="img/chatbot-m.jpg" alt="แชทบอท LINE ตอบลูกค้าอัตโนมัติ" loading="lazy"><strong>แชทบอท LINE</strong><span>ตอบลูกค้าอัตโนมัติ Rich menu เช็กออเดอร์ ลองคุยได้เลย</span></a>
+    </div>
+
+    <div class="older">
+      <h2>ตัวอย่างรุ่นแรก</h2>
+      <ul>
+        <li><a href="cafe-a/">คาเฟ่ A</a></li><li><a href="cafe-b/">คาเฟ่ B</a></li><li><a href="cafe-c/">คาเฟ่ C</a></li>
+        <li><a href="tutor-a/">ติวเตอร์ A</a></li><li><a href="tutor-b/">ติวเตอร์ B</a></li><li><a href="tutor-c/">ติวเตอร์ C</a></li>
+      </ul>
     </div>
 
     <p class="contact">สนใจทำเว็บ ทักได้ที่ Fastwork<br>ร้าน ติวเตอร์ ชื่อ และรูปในตัวอย่างเป็นข้อมูลสมมติ</p>

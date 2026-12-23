@@ -175,6 +175,10 @@
     .hours-row.today { font-weight: 600; color: var(--accent-ink); }
     .faq details { border-bottom: 1px solid var(--line); }
     .faq summary { cursor: pointer; font-weight: 600; min-height: 48px; display: flex; align-items: center; padding: 8px 0; }
+    .faq summary { list-style: none; gap: 16px; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: "+"; margin-left: auto; font-size: 1.4rem; font-weight: 400; color: var(--muted); }
+    .faq details[open] summary::after { content: "–"; }
     .faq details p { padding: 0 0 16px; color: var(--muted); }
 
     /* ---------- Package (demo only) ---------- */
@@ -206,6 +210,12 @@
       .dock a.line { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
       body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
       footer { margin-bottom: -1px; }
+    }
+
+    /* Plan links on phones: one row of four equal buttons, name over price */
+    @media (max-width: 599px) {
+      .demo-strip .picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+      .demo-strip .picker a { justify-content: center; text-align: center; padding: 4px 2px; line-height: 1.3; word-spacing: 100vw; }
     }
   </style>
 </head>
@@ -460,7 +470,7 @@
       <div class="wrap visit-grid">
         <div>
           <h2 id="h-visit" data-en="Find us">มาที่ร้าน</h2>
-          <p data-en="Phahonyothin Soi 7, Phaya Thai, Bangkok. 4 minutes' walk from BTS Saphan Khwai, exit 2. Second floor, above the pharmacy.">ซอยพหลโยธิน 7 พญาไท กรุงเทพฯ เดิน 4 นาทีจาก BTS สะพานควาย ทางออก 2 ชั้น 2 เหนือร้านขายยา</p>
+          <p data-en="Phahonyothin Soi 11, Phaya Thai, Bangkok. 4 minutes' walk from BTS Saphan Khwai, exit 2. Second floor, above the pharmacy.">ซอยพหลโยธิน 11 พญาไท กรุงเทพฯ เดิน 4 นาทีจาก BTS สะพานควาย ทางออก 2 ชั้น 2 เหนือร้านขายยา</p>
           <div class="map">
             <iframe title="แผนที่ร้านปลายนิ้ว เนลสตูดิโอ" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
               src="https://maps.google.com/maps?q=13.7937,100.5497&amp;z=17&amp;hl=th&amp;output=embed"></iframe>
@@ -529,7 +539,7 @@
 
   <footer>
     <svg aria-hidden="true"><use href="#mark"/></svg>
-    <div data-en="Plai Niw nail studio · Phahonyothin Soi 7, Phaya Thai, Bangkok">ปลายนิ้ว เนลสตูดิโอ ซอยพหลโยธิน 7 พญาไท กรุงเทพฯ</div>
+    <div data-en="Plai Niw nail studio · Phahonyothin Soi 11, Phaya Thai, Bangkok">ปลายนิ้ว เนลสตูดิโอ ซอยพหลโยธิน 11 พญาไท กรุงเทพฯ</div>
     <div class="credits"><span data-en="Demo website. The shop, names, sketch, prices and rules are made up. LINE buttons are samples and the map shows the Saphan Khwai area, not a real shop. Photos are not from a Bangkok shop: all CC0 (public domain) from the WordPress Photo Directory, resized only. The hand and nail sets are drawn for this demo.">เว็บตัวอย่าง ร้าน ชื่อ ภาพร่าง ราคา และกติกาแต่งขึ้น ปุ่ม LINE เป็นตัวอย่าง แผนที่ชี้ย่านสะพานควาย ไม่ใช่ร้านจริง รูปไม่ได้ถ่ายที่ร้านในกรุงเทพฯ ทุกรูป CC0 (สาธารณสมบัติ) จาก WordPress Photo Directory ปรับขนาดเท่านั้น มือและลายเล็บเป็นภาพวาดสำหรับเดโม</span>
       <ul class="credit-list">
         <li><span data-en="Red nails">เล็บสีแดง</span>: <a href="https://wordpress.org/photos/photo/85968d22cb/">Alina Kakshapati</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>

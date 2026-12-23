@@ -259,6 +259,12 @@
       body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
       footer { margin-bottom: -1px; }
     }
+
+    /* Plan links on phones: one row of four equal buttons, name over price */
+    @media (max-width: 599px) {
+      .demo-strip .picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+      .demo-strip .picker a { justify-content: center; text-align: center; padding: 4px 2px; line-height: 1.3; word-spacing: 100vw; }
+    }
   </style>
 </head>
 <body>

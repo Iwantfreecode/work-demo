@@ -81,7 +81,7 @@
     const shape = document.querySelector(`[data-shape="${state.shape}"]`).textContent;
     const finish = document.querySelector(`[data-finish="${state.finish}"]`).textContent;
     paintLook();
-    $("send-colour").href = lineURL([T("สนใจทาสีนี้ครับ/ค่ะ", "I'd like this colour"),
+    $("send-colour").href = lineURL([T("สนใจทาสีนี้", "I'd like this colour"),
       `${T("สี", "Colour")}: ${T(state.sw.dataset.th, state.sw.dataset.nameEn)}`, `${T("ทรง", "Shape")}: ${shape}`, `${T("ความเงา", "Finish")}: ${finish}`,
       T("ขอดูวันว่างและราคาด้วย", "Which days are free, and what is the price?")].join("\n"));
   }

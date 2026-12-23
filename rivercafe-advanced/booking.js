@@ -292,12 +292,12 @@
                        `${people} คน · ${tb} · ${dayText(day)} ${hhmm(start.t)}–${hhmm(endOf(start.t))}` + (sun ? ` · ริมราวช่วงพระอาทิตย์ตก ขั้นต่ำ ${SUNSET_MIN_ORDER * people} บาท` : "") + (pre ? ` · สั่งล่วงหน้า ${pre} บาท` : ""));
     $("send").disabled = false;
   }
-  function err(t) { $("error").textContent = t; }
+  function err(t) { $("error").textContent = t; if (t) requestAnimationFrame(() => $("error").scrollIntoView({ block: "center" })); }   // the phone dock would hide it
 
   $("form").addEventListener("submit", (e) => {
     e.preventDefault(); err("");
     if ($("website").value) return;                                   // honeypot: bots fill hidden fields
-    const name = $("name").value.trim(), contact = $("contact").value.trim();
+    const name = $("name").value.trim(), contact = $("contact").value.trim().replace(/[๐-๙]/g, (d) => d.charCodeAt(0) - 0xE50);
     const digits = contact.replace(/\D/g, "");
     if (!start) return err(T("Pick a time first", "เลือกเวลาก่อน"));
     if (!name) { $("name").focus(); return err(T("Enter your name", "ใส่ชื่อของคุณ")); }

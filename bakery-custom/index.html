@@ -92,6 +92,7 @@
     .hero .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
     .now { margin-top: 16px; font-weight: 600; color: var(--berry); display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
     .now::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+    .now.is-open { color: #04612A; }
     .hero-photo { aspect-ratio: 4 / 5; border-radius: var(--r-lg); corner-shape: var(--corner); box-shadow: var(--shadow-float); }
     .hero-photo img { object-position: 50% 45%; }
     @media (min-width: 900px) { .hero-photo { aspect-ratio: 4 / 5; max-height: 78svh; } }
@@ -207,6 +208,12 @@
       .dock a.go { background: var(--line-green); border-color: var(--line-green); color: var(--ink); }
       body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
     }
+
+    /* Plan links on phones: one row of four equal buttons, name over price */
+    @media (max-width: 599px) {
+      .demo-strip .mode { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+      .demo-strip .mode a { justify-content: center; text-align: center; padding: 4px 2px; line-height: 1.3; word-spacing: 100vw; }
+    }
   </style>
 </head>
 <body>
@@ -317,7 +324,7 @@
           <div class="body spec">
             <dl>
               <dt data-en="Occasion">โอกาส</dt><dd data-en="Birthday, age 5">วันเกิด อายุ 5 ขวบ</dd>
-              <dt data-en="Day">วัน</dt><dd data-en="Sat 20 Dec">ส. 20 ธ.ค.</dd>
+              <dt data-en="Day">วัน</dt><dd data-en="Next Saturday">วันเสาร์หน้า</dd>
               <dt data-en="Size">ขนาด</dt><dd data-en="2 lb">2 ปอนด์</dd>
               <dt data-en="Flavour">รสชาติ</dt><dd data-en="Orange">ส้ม</dd>
               <dt data-en="Text">ข้อความ</dt><dd data-en="Happy Birthday Nun">สุขสันต์วันเกิดนุ่น</dd>
@@ -483,7 +490,7 @@
           const tag = m.out ? [T("หมด", "Sold out")] : m.tag ? [T(m.tag[0], m.tag[1])] : null;
           if (tag) { const t = document.createElement("span"); t.className = "tagx"; t.textContent = tag[0]; nm.append(t); }
           const ld = document.createElement("span"); ld.className = "lead-days"; ld.textContent = T(`สั่งล่วงหน้า ${m.lead} วัน`, `${m.lead} days ahead`);
-          const pr = document.createElement("span"); pr.className = "pr"; pr.textContent = m.price;
+          const pr = document.createElement("span"); pr.className = "pr"; pr.textContent = m.price.toLocaleString("en-US");
           row.append(nm, ld, pr); return row;
         }));
       });

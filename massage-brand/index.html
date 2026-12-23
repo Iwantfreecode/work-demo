@@ -99,7 +99,7 @@
     }
     .now span { display: inline-flex; align-items: center; gap: 8px; }
     .now span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
-    .now.is-open { color: var(--line-ink); }
+    .now .is-open { color: var(--line-ink); }
     .now a { color: var(--muted); font-weight: 400; display: inline-flex; align-items: center; min-height: 44px; }
 
     /* Signboard hangs over the bottom of the photo, like a shop front */
@@ -302,6 +302,12 @@
     .total { margin-top: 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
     .th-line { display: block; font-size: 15px; color: var(--muted); }
     .sign-th { font-family: "Trirong", serif; font-size: 1.05rem; opacity: .9; }
+
+    /* Plan links on phones: one row of four equal buttons, name over price */
+    @media (max-width: 599px) {
+      .demo-strip .picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+      .demo-strip .picker a { justify-content: center; text-align: center; padding: 4px 2px; line-height: 1.3; word-spacing: 100vw; }
+    }
   </style>
 </head>
 <body>
@@ -466,7 +472,7 @@
         <p class="total" id="f-total"></p>
         <div class="preview"><span data-th="ข้อความของคุณ:">Your message:</span><pre id="f-pre"></pre></div>
         <a class="btn line" id="f-send" href="../line-demo/" data-th="เปิดไลน์พร้อมข้อความนี้">Open LINE with this message</a>
-        <p class="demo-note" data-th="ตัวอย่าง: ปุ่มนี้เปิดบัญชีไลน์ทดสอบ งานจริงจะเปิดไลน์ของร้าน (หรือ WhatsApp) ร้านยังต้องเช็กว่าเวลานั้นว่าง">Demo: this opens a test LINE account. In a real job it opens the shop's own (or WhatsApp). The shop still checks the time is free.</p>
+        <p class="demo-note" data-th="ตัวอย่าง: ปุ่มนี้เปิดหน้าตัวอย่าง งานจริงจะเปิดไลน์ของร้าน (หรือ WhatsApp) ร้านยังต้องเช็กว่าเวลานั้นว่าง">Demo: this opens a sample page. In a real job it opens the shop's own (or WhatsApp). The shop still checks the time is free.</p>
       </form>
     </section>
 

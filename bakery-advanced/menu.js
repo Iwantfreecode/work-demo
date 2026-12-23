@@ -29,7 +29,7 @@
           const tag = m.out ? [T("หมด", "Sold out")] : m.tag ? [T(m.tag[0], m.tag[1])] : null;
           if (tag) { const t = document.createElement("span"); t.className = "tagx"; t.textContent = tag[0]; nm.append(t); }
           const ld = document.createElement("span"); ld.className = "lead-days"; ld.textContent = T(`สั่งล่วงหน้า ${m.lead} วัน`, `${m.lead} days ahead`);
-          const pr = document.createElement("span"); pr.className = "pr"; pr.textContent = m.price;
+          const pr = document.createElement("span"); pr.className = "pr"; pr.textContent = m.price.toLocaleString("en-US");
           row.append(nm, ld, pr); return row;
         }));
       });
