@@ -57,6 +57,9 @@
     .send:disabled { background: #B9B9B9; cursor: default; }
     button:focus-visible { outline: 3px solid #06C755; outline-offset: 2px; }
 
+    .privacy { font-size: .82rem; color: var(--muted); margin-top: 14px; }
+    #turnstile:not(:empty) { margin-top: 14px; }
+
     .error { color: #C0392B; font-size: .9rem; margin-top: 10px; min-height: 1.2em; }
 
     /* Result screen */
@@ -89,7 +92,7 @@
         <label for="name">ชื่อ <span class="en">Name</span></label>
         <input id="name" autocomplete="given-name" maxlength="50" required>
         <label for="phone">เบอร์โทร <span class="en">Phone</span></label>
-        <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="08x-xxx-xxxx" required>
+        <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="08x-xxx-xxxx" required>
         <label id="pickup-label">เวลารับ <span class="en">Pickup</span></label>
         <div class="seg" role="group" aria-labelledby="pickup-label">
           <button type="button" id="mode-asap" data-mode="asap" aria-pressed="true">รับเลย<span class="en">ASAP</span></button>
@@ -105,6 +108,11 @@
         <label for="note">หมายเหตุ (ถ้ามี) <span class="en">Note (optional)</span></label>
         <textarea id="note" rows="2" maxlength="120" placeholder="เช่น หวานน้อย / e.g. less sweet"></textarea>
         <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="privacy">ร้านใช้ชื่อ เบอร์โทร และออเดอร์ของคุณเพื่อเตรียมออเดอร์นี้เท่านั้น ข้อมูลเก็บใน Google Sheets และส่งให้ร้านทาง LINE
+          ร้านลบชื่อ เบอร์ และหมายเหตุออกจากบันทึกออเดอร์หลัง 90 วัน อยากให้ลบก่อน แจ้งที่ร้านได้
+          <span class="en">The shop uses your name, phone and order only to prepare this order. They are kept in Google Sheets and sent to the shop on LINE.
+          Your name, phone and note are removed from the order records after 90 days. Ask the shop to remove them sooner.</span></p>
+        <div id="turnstile"></div>
         <div class="error" id="error" role="alert"></div>
       </div>
     </form>
@@ -125,6 +133,9 @@
        Leave it empty and the page runs in DEMO mode: nothing is sent,
        it just shows the LINE message the shop would get. */
     const SCRIPT_URL = "";
+    // Cloudflare Turnstile site key ("are you a person" check, free). Empty = off.
+    // The matching secret goes in the TURNSTILE_SECRET Script property, never here. Steps: SETUP.md
+    const TURNSTILE_SITE_KEY = "";
     // Pickup rules. Code.gs has the same numbers at the top: change both together.
     const OPEN = 7, CLOSE = 16;       // pickup times offered, in hours
     const PREP = 15;                  // minutes the shop needs to make an order
@@ -279,6 +290,21 @@
       return mode === "asap" ? `รับเลย / ASAP ~${hhmm(bangkokNow().minutes + PREP)}` : `${dayText($("pdate").value)} ${$("ptime").value}`;
     }
 
+    /* ---------- "Are you a person" check (only when a site key is set) ---------- */
+    const checkOn = Boolean(SCRIPT_URL && TURNSTILE_SITE_KEY);
+    let checkId = null;                                     // the widget, once Cloudflare's script has loaded
+    let checkWait = "กำลังตรวจสอบความปลอดภัย รอสักครู่แล้วกดส่งอีกครั้ง / Security check still running, wait a moment and press Send again";
+    if (checkOn) {
+      const s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      s.onload = () => {
+        checkId = turnstile.render("#turnstile", { sitekey: TURNSTILE_SITE_KEY, theme: "light", size: "flexible",
+          "error-callback": code => { console.warn("Turnstile error", code); return true; } });   // it retries by itself
+      };
+      s.onerror = () => showError(checkWait = "โหลดตัวตรวจสอบไม่ได้ รีเฟรชหน้าแล้วลองใหม่ / Security check didn't load, please refresh the page");
+      document.head.append(s);
+    }
+
     /* ---------- Send ---------- */
     $("form").addEventListener("submit", async e => {
       e.preventDefault();
@@ -295,11 +321,16 @@
       };
 
       if (!order.name) return showError("กรุณาใส่ชื่อ / Please enter your name");
-      if (order.phone.length < 9 || order.phone.length > 10) return showError("เบอร์โทรไม่ถูกต้อง / Invalid phone number");
+      if (!/^(0|66)([689]\d{8}|[2-7]\d{7})$/.test(order.phone)) return showError("เบอร์โทรไม่ถูกต้อง / Invalid phone number");
 
       if (order.pickup.type === "later" && !order.pickup.time) return showError("ไม่มีเวลาว่าง เลือกวันอื่น / No time left, pick another day");
 
       if (!SCRIPT_URL) return showDemo(order);
+
+      if (checkOn) {
+        order.turnstile = checkId === null ? "" : turnstile.getResponse(checkId) || "";
+        if (!order.turnstile) return showError(checkWait);
+      }
 
       $("send").disabled = true;
       $("send").textContent = "กำลังส่ง... / Sending...";
@@ -311,6 +342,7 @@
         showDone(data.id, data.total, data.pickup || pickupText());
       } catch (err) {
         showError(err.message.startsWith("Failed") ? "เน็ตมีปัญหา ลองใหม่อีกครั้ง / Connection problem, please try again" : err.message);
+        if (checkId !== null) turnstile.reset(checkId);     // each check works once, so a retry needs a new one
         $("send").disabled = false;
         $("send").textContent = "ส่งออเดอร์ / Send order";
       }

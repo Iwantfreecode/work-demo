@@ -5,9 +5,11 @@
  * Paste this whole file into Extensions → Apps Script of a Google Sheet.
  * Then add 3 Script properties (Project Settings → Script properties):
  *   LINE_TOKEN     Channel access token from LINE Developers (Messaging API tab)
- *   WEBHOOK_KEY    any random text. Also goes at the end of the webhook URL (?key=...)
+ *   WEBHOOK_KEY    long random text. Also goes at the end of the webhook URL (?key=...)
  *   REGISTER_CODE  a code the shop owner types in LINE once
- * ADMIN_IDS and LAST_ID are saved by the script itself.
+ *   (run setupCodes once and it makes both codes for you)
+ * Optional: TURNSTILE_SECRET turns on the "are you a person" check (SETUP.md).
+ * ADMIN_IDS, LAST_ID, GUARD and the other properties are saved by the script itself.
  * Full steps: SETUP.md
  */
 
@@ -52,6 +54,26 @@ const TAP_ECHO = true;            // a button tap shows "✓ รับ #3" in th
 const SHORTCUTS = 'bar';
 const QUICK_REPLIES = SHORTCUTS === 'chips' || SHORTCUTS === 'both';
 const BOARD_MAX = 10;             // rows shown on the order board
+
+// Fake-order protection. The script URL is public, so a stranger could send orders in a loop and use up the shop's
+// LINE messages for the month. Then real orders would arrive with no alert.
+// Over ALERT_MAX: orders are still saved, but the shop gets one warning an hour instead of one card per order.
+// Set ALERT_MAX_DAY to about 3 times a busy day. On LINE's free plan (300 a month) keep it at 60 or less.
+const ALERT_MAX_10MIN = 15;       // order alerts in 10 minutes
+const ALERT_MAX_DAY = 60;         // order alerts in a day (each alert = 1 LINE message per owner)
+const WARN_MAX_DAY = 10;          // "many orders" warnings in a day
+// Over ORDER_MAX: the page says "please order at the counter". This keeps the sheet and Google's daily limits alive.
+const ORDER_MAX_10MIN = 100;
+const ORDER_MAX_DAY = 1000;
+const TURNSTILE_FAIL_MAX = 100;   // failed "are you a person" checks in 10 minutes before the page says "busy"
+
+const REGISTER_TRIES = 20;        // wrong owner codes from everyone together, then the code is deleted
+const REGISTER_HOURS = 23;        // an unused owner code is deleted by the daily summary once it is this old
+
+// Customer name, phone and note are blanked in the sheet after this many days (runs with the daily summary).
+// The order itself stays, so sales history is kept. The order page tells customers this number: change both together.
+// 0 = keep forever.
+const KEEP_DAYS = 90;
 
 // Rich menu: a permanent bar (📋 Orders, 📊 Summary) at the bottom of the owner's chat. Set up once with setupRichMenu.
 const RICH_MENU_NAME = 'owner-menu';
@@ -172,12 +194,13 @@ function handleOrder(order) {
   // Bots fill every field, people don't see this one. If it has text, it's spam.
   if (order.website) return { ok: true, id: 0 };
 
-  const name = String(order.name || '').trim().slice(0, 50);
-  const phone = String(order.phone || '').replace(/\D/g, '');
-  const note = String(order.note || '').trim().slice(0, 120);
+  const name = oneLine(order.name).slice(0, 50);
+  const phone = String(order.phone || '').replace(/\D/g, '').replace(/^66(?=\d{8,9}$)/, '0');     // +66 81... → 081...
+  const note = oneLine(order.note).slice(0, 120);
 
   if (!name) return { ok: false, error: 'กรุณาใส่ชื่อ / Please enter your name' };
-  if (phone.length < 9 || phone.length > 10) return { ok: false, error: 'เบอร์โทรไม่ถูกต้อง / Invalid phone number' };
+  // Thai mobile (06, 08, 09 + 8 digits) or landline (02-07 + 7 digits)
+  if (!/^0([689]\d{8}|[2-7]\d{7})$/.test(phone)) return { ok: false, error: 'เบอร์โทรไม่ถูกต้อง / Invalid phone number' };
 
   // The page sends {type:'asap'} or {type:'later', date:'2026-11-28', time:'07:30'}.
   // We check it against the shop's hours ourselves and write the text ourselves,
@@ -205,9 +228,15 @@ function handleOrder(order) {
   });
   if (lines.length === 0) return { ok: false, error: 'ยังไม่ได้เลือกเมนู / No drinks selected' };
 
-  // One order per phone number every 30 seconds, so double-taps don't create two orders.
+  // Far too many orders (see ORDER_MAX): say no before touching the sheet, the lock or Script properties.
   const cache = CacheService.getScriptCache();
+  if (cache.get('orders-full')) return { ok: false, error: FULL_TEXT };
+
+  // One order per phone number every 30 seconds, so double-taps don't create two orders.
   if (cache.get('recent-' + phone)) return { ok: false, error: 'เพิ่งสั่งไป รอสักครู่ / Just ordered, please wait a moment' };
+
+  const human = checkTurnstile(order.turnstile);
+  if (!human.ok) return human;
   cache.put('recent-' + phone, '1', 30);
 
   // Later orders get two alerts: now (Accept / Cancel) and again LEAD_MIN minutes before pickup.
@@ -217,9 +246,13 @@ function handleOrder(order) {
 
   // The lock makes sure two orders at the same moment don't get the same number.
   // If the script stays busy for 10 seconds, say so clearly instead of crashing, and let the customer retry at once.
-  let id;
+  let saved;
   try {
-    id = withLock(() => {
+    saved = withLock(() => {
+      const guard = readGuard();
+      const full = ordersFull(guard);
+      if (full) return full;
+
       const sheet = getSheet();
       // A saved counter, not the row count, so deleting a row never repeats a number.
       const next = Number(props.getProperty('LAST_ID') || 0) + 1;
@@ -227,27 +260,160 @@ function handleOrder(order) {
       // sheetText: a name like "=1+1" must stay text, not become a formula in the shop's sheet.
       sheet.appendRow([next, new Date(), sheetText(name), "'" + phone, lines.join('\n'), total, pickup, sheetText(note),
                        STATUS.new, PAY.atPickup, "'" + when.at, alert]);
-      return next;
+      guard.orders++;
+      guard.slotOrders++;
+      const send = takeAlert(guard);
+      const warn = takeWarning(guard);
+      saveGuard(guard);
+      return { id: next, send: send, warn: warn };
     });
   } catch (err) {
     cache.remove('recent-' + phone);                // Sheets crashed: nothing saved, so the retry must not be blocked
     throw err;                                      // doPost answers "busy, try again"
   }
-  if (id === null) {
-    cache.remove('recent-' + phone);                // busy: nothing saved, so the retry must not be blocked
-    return { ok: false, error: BUSY_TEXT };
+  if (saved === null || saved.full) {
+    cache.remove('recent-' + phone);                // nothing saved, so the retry must not be blocked
+    if (saved && saved.tell) tellOwners(FULL_ALERT);
+    return { ok: false, error: saved ? FULL_TEXT : BUSY_TEXT };
   }
+  const id = saved.id;
   // The order is saved. Even if LINE or the board fails here, the customer must see "Order received", not an error
   // (an error would make them order twice). The order is in the sheet either way.
   bumpBoard();                                      // the tablet board shows it on its next poll
   try {
-    pushOrderCard({ id: id, name: name, phone: phone, items: lines, total: total, pickup: pickup, note: note,
+    if (saved.send) pushOrderCard({ id: id, name: name, phone: phone, items: lines, total: total, pickup: pickup, note: note,
                     status: STATUS.new, payment: PAY.atPickup, at: when.at, alert: alert });
   } catch (err) {
     console.error('Order #' + id + ' saved, but the LINE alert failed', err);
   }
+  if (saved.warn) tellOwners(warnText(saved.warn));
 
   return { ok: true, id: id, total: total, pickup: pickup };
+}
+
+
+// ========== Fake-order protection ==========
+const FULL_TEXT = 'ออเดอร์ออนไลน์เยอะเกินไปตอนนี้ กรุณาสั่งที่ร้าน / Too many online orders right now, please order at the counter';
+const FULL_ALERT = '⚠️ ออเดอร์เข้าเยอะผิดปกติมาก ระบบหยุดรับออเดอร์ออนไลน์ชั่วคราว อาจมีคนส่งออเดอร์ปลอม\n' +
+  'Far too many orders came in, so online ordering is paused for now. Someone may be sending fake orders.';
+
+function warnText(count) {
+  return `⚠️ ออเดอร์เข้าเยอะผิดปกติ มี ${count} การแจ้งเตือนที่ไม่ได้ส่งแยก\n` +
+    'ออเดอร์บันทึกครบทุกรายการ พิมพ์ "ออเดอร์" หรือเปิดชีตเพื่อดู\n' +
+    `Unusually many orders: ${count} alert(s) were not sent one by one.\n` +
+    'Every order is saved. Type "orders" or open the Sheet to see them.';
+}
+
+// The counters live in one Script property, not the cache: the cache can drop a value at any time and forgets
+// after 6 hours, so a day count there could quietly start again from 0.
+// Only use readGuard ... saveGuard inside withLock, so two orders can't both write the same count.
+// slot = which 10 minutes we are in. muted = alerts held back that no warning has mentioned yet.
+function readGuard() {
+  let g = {};
+  try { g = JSON.parse(props.getProperty('GUARD')) || {}; } catch (err) { /* broken value: start again */ }
+  const day = bangkokNow().today, slot = Math.floor(Date.now() / 600000);
+  if (g.day !== day) {
+    g = { day: day, orders: 0, alerts: 0, warns: 0, fullTold: false, muted: g.muted || 0, warnAt: g.warnAt || 0 };
+  }
+  if (g.slot !== slot) Object.assign(g, { slot: slot, slotOrders: 0, slotAlerts: 0 });
+  return g;
+}
+
+function saveGuard(g) {
+  props.setProperty('GUARD', JSON.stringify(g));
+}
+
+// May this order alert be sent? Counts it either way.
+function takeAlert(g) {
+  if (g.slotAlerts >= ALERT_MAX_10MIN || g.alerts >= ALERT_MAX_DAY) {
+    g.muted++;
+    return false;
+  }
+  g.slotAlerts++;
+  g.alerts++;
+  return true;
+}
+
+// How many held-back alerts to warn about now. 0 = no warning (nothing held back, or warned less than an hour ago).
+function takeWarning(g) {
+  if (!g.muted || g.warns >= WARN_MAX_DAY || Date.now() - g.warnAt < 3600000) return 0;
+  const count = g.muted;
+  Object.assign(g, { muted: 0, warnAt: Date.now(), warns: g.warns + 1 });
+  return count;
+}
+
+// Over ORDER_MAX? Returns null, or { full: true, tell } (tell = the first time today, so the owner hears it once).
+// The cache note lets the next requests be refused without the lock.
+function ordersFull(g) {
+  const dayFull = g.orders >= ORDER_MAX_DAY;
+  if (!dayFull && g.slotOrders < ORDER_MAX_10MIN) return null;
+  const left = dayFull ? (1440 - bangkokNow().minutes) * 60 : Math.ceil(((g.slot + 1) * 600000 - Date.now()) / 1000);
+  CacheService.getScriptCache().put('orders-full', '1', Math.max(1, Math.min(left, 21600)));
+  const tell = !g.fullTold;
+  if (tell) {
+    g.fullTold = true;
+    saveGuard(g);
+  }
+  return { full: true, tell: tell };
+}
+
+// A warning must never break the order or the timer it came from.
+function tellOwners(text, list) {
+  try {
+    return pushTo(list || getAdmins(), text);
+  } catch (err) {
+    console.error('Warning to owners failed', err);
+    return 0;
+  }
+}
+
+// Cloudflare Turnstile (free): checks that a person, not a program, sent the order. Off until the TURNSTILE_SECRET
+// Script property is set. Set the site key in the order page FIRST, or every order is refused.
+// If Cloudflare is down or the secret is wrong, orders go through: a shop must not lose orders because of our setup.
+// The alert limits above still protect it.
+function checkTurnstile(token) {
+  const failed = { ok: false, error: 'ตรวจสอบไม่ผ่าน กดส่งอีกครั้ง / Check failed, please press Send again' };
+  const secret = turnstileSecret();
+  if (!secret) return { ok: true };
+  if (typeof token !== 'string' || !token || token.length > 2048) return failed;
+
+  // Every check is one web call, and Google allows 20,000 a day. LINE alerts use the same allowance,
+  // so junk tokens must not eat it up.
+  const cache = CacheService.getScriptCache();
+  const failKey = 'turnstile-fail-' + Math.floor(Date.now() / 600000);
+  const fails = Number(cache.get(failKey) || 0);
+  if (fails >= TURNSTILE_FAIL_MAX) return { ok: false, error: FULL_TEXT };
+
+  let answer;
+  try {
+    const res = UrlFetchApp.fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      payload: JSON.stringify({ secret: secret, response: token }),
+    });
+    answer = JSON.parse(res.getContentText());
+  } catch (err) {
+    console.error('Turnstile did not answer, order let through', err);
+    return { ok: true };
+  }
+  if (answer && answer.success === true) return { ok: true };
+
+  const codes = (answer && answer['error-codes']) || [];
+  if (!codes.length || codes.some(c => ['missing-input-secret', 'invalid-input-secret', 'internal-error'].includes(c))) {
+    console.error('Turnstile is not working, order let through. Check TURNSTILE_SECRET.', codes);
+    return { ok: true };
+  }
+  cache.put(failKey, String(fails + 1), 600);
+  return failed;
+}
+
+// Remembered for 5 minutes, so junk orders don't use up Google's daily Script property reads.
+function turnstileSecret() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('turnstile-secret');
+  if (hit) return hit === '-' ? '' : hit;
+  const secret = props.getProperty('TURNSTILE_SECRET') || '';
+  cache.put('turnstile-secret', secret || '-', 300);
+  return secret;
 }
 
 
@@ -405,21 +571,83 @@ function handleRegister(ev, userId, code, admins) {
   const tries = Number(cache.get(triesKey) || 0);
   if (tries >= 5) return;
 
-  const realCode = props.getProperty('REGISTER_CODE');
-  if (!realCode || code !== realCode) {
+  // No code is open: nothing to check, so no lock either.
+  const outcome = !props.getProperty('REGISTER_CODE') ? 'wrong' : withLock(() => {
+    const realCode = props.getProperty('REGISTER_CODE');
+    if (!realCode) return 'wrong';                  // someone else used it a moment ago
+    if (code !== realCode) return countWrongCode(realCode);
+
+    const list = getAdmins();
+    list.push(userId);
+    props.setProperty('ADMIN_IDS', JSON.stringify(list));
+    dropRegisterCode();                             // one-time code: used up now
+    return 'ok';
+  });
+  if (outcome === null) return reply(ev.replyToken, BUSY_TEXT);
+
+  if (outcome !== 'ok') {
     cache.put(triesKey, String(tries + 1), 3600);
+    if (outcome === 'locked') {
+      tellOwners(`⚠️ มีคนใส่รหัสลงทะเบียนผิด ${REGISTER_TRIES} ครั้ง รหัสถูกยกเลิกแล้ว ถ้าจะเพิ่มผู้ดูแล ให้ตั้งรหัสใหม่\n` +
+        `Someone typed ${REGISTER_TRIES} wrong owner codes, so the code was cancelled. To add an owner, make a new one (setupCodes).`);
+    }
     return reply(ev.replyToken, 'รหัสไม่ถูกต้อง / Wrong code');
   }
 
   // Tell the existing owners someone new was added, so a stranger getting in can't go unnoticed.
-  pushToAdmins('⚠️ มีผู้ดูแลใหม่ลงทะเบียน / A new admin just registered.\nถ้าไม่ใช่คนที่รู้จัก ลบ ADMIN_IDS ใน Script properties\nIf you don\'t know who this is, delete ADMIN_IDS in Script properties.');
-
-  admins.push(userId);
-  props.setProperty('ADMIN_IDS', JSON.stringify(admins));
-  props.deleteProperty('REGISTER_CODE');            // one-time code: used up now
+  // (admins = the list from before this person joined)
+  tellOwners('⚠️ มีผู้ดูแลใหม่ลงทะเบียน / A new admin just registered.\nถ้าไม่ใช่คนที่รู้จัก ลบ ADMIN_IDS ใน Script properties\nIf you don\'t know who this is, delete ADMIN_IDS in Script properties.', admins);
   linkRichMenu(userId);                             // the new owner gets the bottom bar too
 
   return reply(ev.replyToken, 'ลงทะเบียนแล้ว ✓ / Registered ✓\nออเดอร์ใหม่จะแจ้งมาที่นี่ / New orders will arrive here\n\n' + helpText());
+}
+
+// The 5-per-person limit is useless against someone with many LINE accounts, so wrong codes are also counted
+// for everyone together. REGISTER_STATE = { code, at: when we first saw this code, fails }.
+function registerState(realCode) {
+  let state = null;
+  try { state = JSON.parse(props.getProperty('REGISTER_STATE')); } catch (err) { /* broken value: start again */ }
+  return state && state.code === realCode ? state : { code: realCode, at: Date.now(), fails: 0 };
+}
+
+function countWrongCode(realCode) {
+  const state = registerState(realCode);
+  state.fails++;
+  if (state.fails >= REGISTER_TRIES) {
+    dropRegisterCode();
+    return 'locked';
+  }
+  props.setProperty('REGISTER_STATE', JSON.stringify(state));
+  return 'wrong';
+}
+
+function dropRegisterCode() {
+  props.deleteProperty('REGISTER_CODE');
+  props.deleteProperty('REGISTER_STATE');
+}
+
+// Runs with the daily summary. A code nobody used is a door left open. Script properties don't say when a value was
+// set, so the first summary after that writes down the time and the next one deletes the code.
+function expireRegisterCode() {
+  withLock(() => {
+    const code = props.getProperty('REGISTER_CODE');
+    if (!code) return;
+    const state = registerState(code);
+    if (Date.now() - state.at >= REGISTER_HOURS * 3600000) dropRegisterCode();
+    else props.setProperty('REGISTER_STATE', JSON.stringify(state));
+  });
+}
+
+// Run this from the Apps Script editor: makes strong random codes and shows them in the log.
+// Run it again to add another owner later: REGISTER_CODE is new each time, WEBHOOK_KEY is only made if it is missing
+// (changing it would break the webhook URL saved at LINE).
+function setupCodes() {
+  const random = () => Utilities.getUuid().replace(/-/g, '');
+  if (!props.getProperty('WEBHOOK_KEY')) props.setProperty('WEBHOOK_KEY', random() + random());
+  dropRegisterCode();
+  props.setProperty('REGISTER_CODE', random().slice(0, 12));
+  console.log('Webhook URL ends with:  ?key=' + props.getProperty('WEBHOOK_KEY'));
+  console.log('Send this to the LINE OA:  register ' + props.getProperty('REGISTER_CODE'));
 }
 
 
@@ -445,23 +673,72 @@ function buildSummary() {
     quotaLine();
 }
 
-// How much of LINE's monthly free message limit is used. Alerts count, replies don't. Empty if LINE doesn't answer
-// or the account has no limit.
-function quotaLine() {
+// How much of LINE's monthly free message limit is used. Alerts count, replies don't.
+// null if LINE doesn't answer or the account has no limit.
+function quotaUsage() {
   try {
     const limit = JSON.parse(lineCall('get', LINE_API + '/message/quota').text);
     const used = JSON.parse(lineCall('get', LINE_API + '/message/quota/consumption').text);
-    if (limit.type !== 'limited' || typeof used.totalUsage !== 'number') return '';
-    const warn = used.totalUsage >= limit.value * 0.8 ? '  ⚠️ ใกล้เต็ม / almost full' : '';
-    return `\nข้อความ LINE เดือนนี้ / LINE messages this month: ${used.totalUsage}/${limit.value}${warn}`;
+    if (limit.type !== 'limited' || !(limit.value > 0) || typeof used.totalUsage !== 'number') return null;
+    return { used: used.totalUsage, limit: limit.value };
   } catch (err) {
-    return '';
+    return null;
   }
 }
 
-// Runs every day at SUMMARY_HOUR (set up once with setupDailySummary)
+function quotaLine() {
+  const q = quotaUsage();
+  if (!q) return '';
+  const warn = q.used >= q.limit * 0.8 ? '  ⚠️ ใกล้เต็ม / almost full' : '';
+  return `\nข้อความ LINE เดือนนี้ / LINE messages this month: ${q.used}/${q.limit}${warn}`;
+}
+
+// One message when half of the month's LINE messages are used, and one at 80%.
+function warnQuota() {
+  const q = quotaUsage();
+  if (!q) return;
+  const level = q.used >= q.limit * 0.8 ? 80 : q.used >= q.limit * 0.5 ? 50 : 0;
+  if (!level) return;
+  const month = bangkokNow().today.slice(0, 7);
+  const [toldMonth, toldLevel] = String(props.getProperty('QUOTA_TOLD') || '').split(':');
+  if (toldMonth === month && Number(toldLevel) >= level) return;
+  const sent = tellOwners(`⚠️ ใช้ข้อความ LINE เดือนนี้ไปแล้ว ${q.used}/${q.limit} ถ้าหมด จะไม่มีแจ้งเตือนออเดอร์ใหม่จนถึงเดือนหน้า\n` +
+    `${q.used} of ${q.limit} LINE messages used this month. When they run out, new orders arrive without an alert until next month.`);
+  if (sent > 0) props.setProperty('QUOTA_TOLD', month + ':' + level);
+}
+
+// Runs every day at SUMMARY_HOUR (set up once with setupDailySummary).
+// Each job has its own try, so one that fails can't stop the others.
 function sendDailySummary() {
-  pushToAdmins(buildSummary());
+  [() => pushToAdmins(buildSummary()), warnQuota, expireRegisterCode, forgetOldCustomers].forEach(job => {
+    try {
+      job();
+    } catch (err) {
+      console.error('Daily job failed', err);
+    }
+  });
+}
+
+// Blank the name, phone and note of orders older than KEEP_DAYS. The rest of the row stays for the sales history.
+function forgetOldCustomers() {
+  if (!(KEEP_DAYS > 0)) return;
+  const cutoff = new Date(Date.now() - KEEP_DAYS * 86400000);
+  withLock(() => {
+    const sheet = getSheet();
+    const last = sheet.getLastRow();
+    if (last < 2) return;
+    const rows = sheet.getRange(2, 1, last - 1, COL.note).getValues();
+    const old = r => r && r[COL.time - 1] instanceof Date && r[COL.time - 1] < cutoff &&
+      [COL.name, COL.phone, COL.note].some(c => r[c - 1] !== '');
+    // Blank whole blocks of rows at once: one call per row would be too slow for a big sheet.
+    for (let i = 0; i < rows.length; i++) {
+      if (!old(rows[i])) continue;
+      let end = i;
+      while (old(rows[end + 1])) end++;
+      [COL.name, COL.phone, COL.note].forEach(c => sheet.getRange(i + 2, c, end - i + 1, 1).clearContent());
+      i = end;
+    }
+  });
 }
 
 // Run this ONE time from the Apps Script editor to turn on the daily summary.
@@ -481,19 +758,25 @@ function sendStartAlerts() {
   if (LEAD_MIN <= 0) return;
   const now = bangkokNow();
   if (now.minutes < OPEN_HOUR * 60 - LEAD_MIN || now.minutes > CLOSE_HOUR * 60) return;    // nothing can be due outside shop hours
+  guardChores();
 
   // Step 1, inside the lock (quick): find the due orders and mark them "sent", so two timer runs can't both send one.
   // Sending to LINE is slow, so it happens AFTER the lock is released. Customers' orders never wait for it.
   const due = withLock(() => {
     const sheet = getSheet();
     const found = [];
+    const guard = readGuard();
     openRows().forEach(({ row, values }) => {
       if (values[COL.alert - 1] !== ALERT.later) return;
       const o = rowToOrder(values);
       if (isWaiting(o, now.key)) return;                                     // not time yet
       sheet.getRange(row, COL.alert).setValue(ALERT.sent);
-      if (o.status !== STATUS.picked && o.status !== STATUS.cancelled) found.push(o);   // closed: just mark it, no alert
+      if (o.status === STATUS.picked || o.status === STATUS.cancelled) return;   // closed: just mark it, no alert
+      // The owner accepted it, so it is a real order: always alert. Not accepted: it may be fake, so it counts
+      // toward ALERT_MAX like a new order.
+      if (o.status !== STATUS.new || takeAlert(guard)) found.push(o);
     });
+    if (found.length || guard.muted) saveGuard(guard);
     return found;
   });
   if (!due) return;                                   // busy: the next run, 5 minutes later, tries again
@@ -512,7 +795,40 @@ function sendStartAlerts() {
     if (delivered > 0) return;
     const found = findOrder(o.id);
     if (found) getSheet().getRange(found.row, COL.alert).setValue(ALERT.later);
+    if (o.status === STATUS.new) withLock(refundAlert);
   });
+}
+
+// An alert LINE refused is tried again every 5 minutes. Without this, each try would use up one of the day's alerts.
+function refundAlert() {
+  const g = readGuard();
+  g.alerts = Math.max(0, g.alerts - 1);
+  g.slotAlerts = Math.max(0, g.slotAlerts - 1);
+  saveGuard(g);
+}
+
+// Runs with the 5-minute timer. Sends the "many orders" warning if alerts were held back after the last one,
+// and once an hour checks how many LINE messages are left. Never stops the start alerts.
+function guardChores() {
+  try {
+    const g = readGuard();                          // a quick look without the lock: usually there is nothing to do
+    if (g.muted) {
+      const count = withLock(() => {
+        const fresh = readGuard();
+        const n = takeWarning(fresh);
+        if (n) saveGuard(fresh);
+        return n;
+      });
+      if (count) tellOwners(warnText(count));
+    }
+    const cache = CacheService.getScriptCache();
+    if (!cache.get('quota-checked')) {
+      cache.put('quota-checked', '1', 3600);
+      warnQuota();
+    }
+  } catch (err) {
+    console.error('Guard chores failed', err);
+  }
 }
 
 // Run this ONE time from the Apps Script editor (and again after changing LEAD_MIN).
@@ -621,6 +937,12 @@ function withLock(fn) {
 // so those get a leading ' (Sheets hides it and keeps the cell as plain text).
 function sheetText(s) {
   return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+// Customer text on one line. Without this, a name with a line break could fake a line in the LINE message
+// ("Total: 0"). Also drops the invisible characters that make text run backwards.
+function oneLine(text) {
+  return String(text || '').replace(/[\u202A-\u202E\u2066-\u2069]/g, '').replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029\s]+/g, ' ').trim();
 }
 
 // Every row that can still matter: all orders placed in the last DAYS_AHEAD + 1 days (a later order can be up to
@@ -952,8 +1274,13 @@ function getAdmins() {
 }
 
 // Push = the shop starts the message. Counts toward the LINE monthly free quota (1 per admin).
+// Returns how many owners got it.
 function pushToAdmins(text) {
-  getAdmins().forEach(to => lineApi('push', { to: to, messages: [{ type: 'text', text: text }] }));
+  return pushTo(getAdmins(), text);
+}
+
+function pushTo(list, text) {
+  return list.filter(to => lineApi('push', { to: to, messages: [{ type: 'text', text: text }] })).length;
 }
 
 // Order alert with buttons (the first alert, or the start alert for a later order). If LINE refuses the card for any
@@ -971,7 +1298,8 @@ function pushOrderCard(o) {
   return delivered;
 }
 
-// Reply = answering the owner's message. Free, doesn't use the quota.
+// Reply = answering a message. Doesn't use the push quota. From 1 Feb 2027 LINE allows 25,000 free replies a month
+// per account, and the account must be registered through a LINE partner to keep using replies (see SETUP.md).
 function reply(replyToken, messages) {
   const list = typeof messages === 'string' ? [{ type: 'text', text: messages }] : messages;
   lineApi('reply', { replyToken: replyToken, messages: list });

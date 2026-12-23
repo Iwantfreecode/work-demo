@@ -2,7 +2,10 @@
 
 Website order form → Google Sheet → LINE message to the shop.
 
-You need: a Google account, a LINE account.
+You need: the **shop's own** Google account, a LINE account.
+
+**One Google account per shop.** Make the Sheet and deploy the script while logged in as the shop, never as you. Google's
+daily limits belong to the account, so if several shops share one, a flood of orders at one shop stops all of them.
 
 ---
 
@@ -18,15 +21,16 @@ You need: a Google account, a LINE account.
 
 1. Make a new Google Sheet. Name it e.g. `Orders - เหมือนเดิม`.
 2. **Extensions → Apps Script**. Delete what's there, paste all of `Code.gs`, press Save.
-3. **Project Settings** (gear icon) → **Script properties** → add 3:
+3. **Project Settings** (gear icon) → **Script properties** → add 1:
 
    | Property | Value |
    |---|---|
    | `LINE_TOKEN` | the token from Part 1 |
-   | `WEBHOOK_KEY` | any random text, e.g. `kx81-mo2q` |
-   | `REGISTER_CODE` | a short code, e.g. `4821` |
 
-4. **Deploy → New deployment** → type **Web app**
+4. In the function menu pick `setupCodes`, press **Run**, and allow the permissions Google asks for. It makes two long random
+   codes, saves them as `WEBHOOK_KEY` and `REGISTER_CODE`, and shows both in the log. Copy them from there.
+   Don't replace them with short ones: a 4-digit code can be guessed, and whoever guesses it sees every customer's phone number.
+5. **Deploy → New deployment** → type **Web app**
    - Execute as: **Me**
    - Who has access: **Anyone**
    - Press Deploy, allow the permissions Google asks for, and copy the **Web app URL**.
@@ -38,9 +42,9 @@ You need: a Google account, a LINE account.
    Turn on **Use webhook**.
    (The **Verify** button may show an error because Apps Script answers with a redirect. That's a known quirk; test by sending a message instead.)
 2. Add your Official Account as a friend in LINE (QR code on manager.line.biz).
-3. In the chat, send: `ลงทะเบียน 4821` or `register 4821` (your REGISTER_CODE). It should reply "ลงทะเบียนแล้ว ✓ / Registered ✓".
+3. In the chat, send: `ลงทะเบียน <code>` or `register <code>` (the REGISTER_CODE from the log). Do it the same day: an unused code is deleted after a day or two. It should reply "ลงทะเบียนแล้ว ✓ / Registered ✓".
 4. In Apps Script, pick `testLineMessage` in the function menu and press **Run**. You should get "ทดสอบ ✓" in LINE.
-5. Pick `setupDailySummary` and press **Run** once. Now you get a summary at 21:00 every day. The summary also shows how many of LINE's free monthly messages are used.
+5. Pick `setupDailySummary` and press **Run** once. Now you get a summary at 21:00 every day. **Don't skip this one:** the same timer removes old customer names and phone numbers and deletes unused owner codes. The summary also shows how many of LINE's free monthly messages are used.
 6. Pick `setupStartAlerts` and press **Run** once. This turns on the second alert for "order for later" (see below). It needs no extra permission.
 
 ## Part 4: Turn on the order page
@@ -50,6 +54,19 @@ In `index.html`, set:
 const SCRIPT_URL = "<your Web app URL>";
 ```
 Push to GitHub. Place a test order. You should see a new row in the sheet and a LINE message.
+
+## Part 5 (recommended): "are you a person" check (5 min, free)
+Cloudflare Turnstile stops programs that send fake orders. Most customers only see a small box that ticks itself.
+It is off until you do these steps, **in this order**:
+
+1. Make a free account at **dash.cloudflare.com** → **Turnstile** → **Add widget**. Hostname = the website address of the order page
+   (e.g. `iwantfreecode.github.io`), mode **Managed**.
+2. Copy the **site key** into `TURNSTILE_SITE_KEY` in `index.html` and push. Open the page and check that the box shows.
+3. Copy the **secret key** into a Script property called `TURNSTILE_SECRET`. Never put it in the web page. It starts within 5 minutes.
+4. Place a test order.
+
+If the secret is set but the page has no site key, **every order is refused**. To turn the check off: delete `TURNSTILE_SECRET`, wait 5 minutes,
+then empty `TURNSTILE_SITE_KEY`. If Cloudflare is down or the secret is wrong, orders still go through (see the Apps Script log).
 
 ---
 
@@ -97,6 +114,32 @@ If Run shows "Could not download the menu image", GitHub Pages isn't updated yet
 - `สรุป` / `summary`: today's sales and orders still pending
 - `ลงทะเบียน <code>` / `register <code>`: become an owner (once)
 
+## Fake orders: what happens in a flood
+Anyone can find the script URL, so a stranger could send orders in a loop. Limits at the top of `Code.gs` stop that from using up the
+shop's LINE messages:
+
+| Setting | Default | What happens over it |
+|---|---|---|
+| `ALERT_MAX_10MIN`, `ALERT_MAX_DAY` | 15, 60 | Orders are still saved. Instead of one card per order, the owner gets one "unusually many orders" message an hour, at most `WARN_MAX_DAY` (10) a day |
+| `ORDER_MAX_10MIN`, `ORDER_MAX_DAY` | 100, 1000 | The page says "please order at the counter". The owner is told once that day |
+
+- **Set these for each shop.** `ALERT_MAX_DAY` = about 3 times a busy day. If it is too low, real orders on a very busy day come without their
+  own alert (they are still in the sheet, on the order board and in the hourly message).
+- On LINE's free plan (300 a month) keep `ALERT_MAX_DAY` at 60 or less. A flood nobody reacts to could still use up the month in about 4 days,
+  so on the warning: turn on Part 5, or press **Deploy → Manage deployments → Archive** to stop online orders completely.
+- An order the owner has accepted always gets its start alert.
+- The owner also gets one LINE message when 50% of the month's LINE messages are used, and one at 80%. This is checked every hour by the start
+  alert timer, or once a day if `LEAD_MIN` is 0.
+- Phone numbers must look Thai: mobile 06/08/09 or landline 02-07 (`+66` works too). Foreign numbers are refused.
+
+Tell owners: **never open a link that comes inside an order.** The name and note are typed by strangers.
+
+## Customer data (PDPA)
+The order page says what is kept, why, who sees it and for how long. After `KEEP_DAYS` (90) the daily summary timer blanks the name, phone and
+note in the sheet. The order, items and total stay. **This can't be undone.** If the shop wants another number, change `KEEP_DAYS` in `Code.gs` and
+the "90" in `index.html` (Thai and English). Alerts already sent stay in the owner's LINE chat. If a customer asks to be removed sooner, clear those cells by hand.
+(This is a practical minimum, not legal advice.)
+
 ## Customize for each shop
 Everything a shop might want to change is at the top of `Code.gs` (section 1) and the top of the script in `index.html`. Change the same numbers in both files.
 
@@ -119,13 +162,22 @@ Everything a shop might want to change is at the top of `Code.gs` (section 1) an
 After changing `Code.gs`, redeploy (see the limits below). After changing `index.html`, push and regenerate `live.html`.
 
 ## Owner security
-- The REGISTER_CODE works **once**. After someone registers, the script deletes it.
-- To add staff: set a new `REGISTER_CODE` in Script properties, they register, it's deleted again. Existing owners get a ⚠️ alert.
-- 5 wrong codes from one LINE user = ignored for an hour.
+- The REGISTER_CODE works **once**. After someone registers, the script deletes it. A code nobody uses is deleted by the second daily summary.
+- To add staff: run `setupCodes` again, send them the new code from the log, they register, it's deleted again. Existing owners get a ⚠️ alert.
+  (`WEBHOOK_KEY` stays the same, so the LINE webhook keeps working.)
+- 5 wrong codes from one LINE user = ignored for an hour. 20 wrong codes from everyone together = the code is deleted and the owners are told.
+- `WEBHOOK_KEY` is the only proof that a message comes from LINE. Don't show it in screenshots. If it leaks: delete it in Script properties,
+  run `setupCodes`, and change the webhook URL at LINE.
 - To remove everyone: delete `ADMIN_IDS` in Script properties, then register again with a new code.
 
 ## Limits to tell clients
-- **LINE messages.** An ASAP order sends 1 message per registered owner. An "order for later" sends 2 per owner (the first alert, then the start alert). The daily summary sends 1 more per owner per day. LINE's free plan has a monthly limit (300 at the time of writing; check LINE OA Manager → plan). Replies to the owner's commands and button taps are free. The daily summary shows the number used this month and warns at 80%.
+- **LINE messages.** An ASAP order sends 1 message per registered owner. An "order for later" sends 2 per owner (the first alert, then the start alert). The daily summary sends 1 more per owner per day. LINE's free plan has a monthly limit (300 at the time of writing; check LINE OA Manager → plan). Replies to the owner's commands and button taps don't count toward it. The daily summary shows the number used this month.
+- **LINE replies from 1 Feb 2027.** Each account gets 25,000 free replies a month (an order uses about 3 or 4), and to keep using replies the account must be
+  registered through a LINE partner. **Checklist for every client: registered before 1 Feb 2027.** If not, the buttons in LINE may stop answering.
+  The web order board needs no LINE messages, so it is the fallback. Source: https://lineforbusiness.com/th/news/20261030 (check it again before selling).
 - Rough sizing on the free plan with 1 owner (300 messages, minus about 30 for the daily summary): about 270 ASAP orders a month, or about 135 later orders. A shop with many orders needs a paid LINE plan, or the web order board add-on (a page on a tablet needs no LINE messages to show orders).
 - Changed `Code.gs`? **Deploy → Manage deployments → Edit → New version**, or the old code keeps running.
 - Keep `LINE_TOKEN` private. Never put it in the web page.
+
+## Tests
+`node order-system/tests/guard.test.js` (limits, codes, customer data) and `node order-system/tests/board.test.js` (orders and board).
