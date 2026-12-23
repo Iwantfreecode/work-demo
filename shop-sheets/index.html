@@ -366,7 +366,8 @@ document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => {
 $('cats').onclick = e => { const b = e.target.closest('button'); if (b) { cat = b.dataset.cat; $('err').textContent = ''; renderMoney(); } };
 $('moneyForm').onsubmit = e => {
   e.preventDefault();
-  const text = $('amount').value.replace(/,/g, '').trim(), amount = Number(text);
+  const typed = $('amount').value.replace(/[๐-๙]/g, d => d.charCodeAt(0) - 0x0E50);
+  const text = typed.replace(/,/g, '').trim(), amount = Number(text);
   if (!cat) { $('err').textContent = 'เลือกหมวดก่อน'; return; }
   if (!/^\d+(\.\d{1,2})?$/.test(text) || amount <= 0 || amount > 1000000) { $('err').textContent = 'ใส่จำนวนเงินเป็นตัวเลข ไม่เกิน 1,000,000'; return; }
   data.money.push({ date: TODAY, type: kind, cat, note: '', amount });
