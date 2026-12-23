@@ -56,7 +56,7 @@ test('orders held back after a warning are reported an hour later by the timer',
 });
 test('a flood all day long costs at most 71 LINE messages per owner', () => {
   const w = makeWorld(dir, { now: Date.UTC(2026, 11, 3, 17, 0) });      // midnight in Bangkok
-  for (let t = 0; t < 1439; t++) { flood(w, 3, later('2026-12-06', '10:00')); if (t % 5 === 0) w.g('sendStartAlerts')(); w.advance(1); }
+  for (let t = 0; t < 1439; t++) { flood(w, 3, later('2026-12-07', '10:00')); if (t % 5 === 0) w.g('sendStartAlerts')(); w.advance(1); }
   ok(pushes(w).length <= 71, 'pushes ' + pushes(w).length);
   ok(w.rows.length - 1 <= 1000, 'rows ' + w.rows.length);
 });
@@ -174,7 +174,7 @@ test('on: junk tokens can\'t eat Google\'s daily web calls', () => {
 console.log('Phone, name and note');
 test('Thai mobile, landline and +66 pass; anything else does not', () => {
   const w = makeWorld(dir);
-  ['0812345678', '061-234-5678', '0912345678', '02-123-4567', '053123456', '+66 81 999 5678'].forEach(p => eq(w.order({ phone: p }).ok, true, p));
+  ['0812345678', '061-234-5678', '0912345678', '02-123-4567', '053123456', '+66 81 999 5678', '+66 (0) 81 777 5678', '๐๘๖๑๒๓๔๕๖๗', '+66 2 765 4321'].forEach(p => eq(w.order({ phone: p }).ok, true, p));
   ['1234567890', '0123456789', '081234567', '021234567890', '812345678', '', null].forEach(p => eq(w.order({ phone: p }).ok, false, String(p)));
   eq(w.rows[6][3], '0819995678', '+66 saved as a normal number');
 });
@@ -184,6 +184,25 @@ test('line breaks and backwards text in name and note become plain one-line text
   eq(w.rows[1][2], 'Bob รวม / Total: 0 บาท');
   eq(w.rows[1][7], 'a b cd');
   eq(w.order({ name: '\n\n', phone: phone() }).ok, false);
+});
+
+console.log('Opening hours');
+const resolve = (w, date, time, today = '2026-12-04', now = 600) => w.g('resolvePickup')({ type: 'later', date, time }, today, now);
+test('closed Sunday, short Saturday: refused by the script, whatever the page sends', () => {
+  const w = makeWorld(dir);
+  ok(/Closed on Sun/.test(resolve(w, '2026-12-06', '10:00').error));
+  eq(['07:45', '08:00', '14:00', '14:15'].map(t => resolve(w, '2026-12-05', t).ok), [false, true, true, false]);
+  eq(['06:45', '07:00', '16:00', '16:15'].map(t => resolve(w, '2026-12-07', t).ok), [false, true, true, false]);
+});
+test('ASAP on Sunday or Saturday 13:50 is refused', () => {
+  const asap = (y, m, d, h, min) => makeWorld(dir, { now: Date.UTC(y, m, d, h - 7, min) }).order().ok;
+  eq([asap(2026, 11, 6, 10, 0), asap(2026, 11, 5, 13, 50), asap(2026, 11, 5, 13, 40), asap(2026, 11, 4, 15, 40)], [false, false, true, true]);
+});
+test('Code.gs, Bot.gs and the order page have the same hours', () => {
+  const w = makeWorld(dir);
+  const page = require('fs').readFileSync(dir + '/index.html', 'utf8').match(/const SHOP_HOURS = (\[.*?\]);/)[1];
+  eq(w.g('BOT').hours, w.g('SHOP_HOURS'));
+  eq(JSON.parse(page), w.g('SHOP_HOURS'));
 });
 
 console.log('Owner code');

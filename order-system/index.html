@@ -92,7 +92,7 @@
         <label for="name">ชื่อ <span class="en">Name</span></label>
         <input id="name" autocomplete="given-name" maxlength="50" required>
         <label for="phone">เบอร์โทร <span class="en">Phone</span></label>
-        <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="08x-xxx-xxxx" required>
+        <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="24" placeholder="08x-xxx-xxxx" required>
         <label id="pickup-label">เวลารับ <span class="en">Pickup</span></label>
         <div class="seg" role="group" aria-labelledby="pickup-label">
           <button type="button" id="mode-asap" data-mode="asap" aria-pressed="true">รับเลย<span class="en">ASAP</span></button>
@@ -137,7 +137,8 @@
     // The matching secret goes in the TURNSTILE_SECRET Script property, never here. Steps: SETUP.md
     const TURNSTILE_SITE_KEY = "";
     // Pickup rules. Code.gs has the same numbers at the top: change both together.
-    const OPEN = 7, CLOSE = 16;       // pickup times offered, in hours
+    // One entry per weekday, Sunday first: [opens, last pickup] in hours, null = closed.
+    const SHOP_HOURS = [null, [7, 16], [7, 16], [7, 16], [7, 16], [7, 16], [8, 14]];   // Sun closed, Mon-Fri 07-16, Sat 08-14
     const PREP = 15;                  // minutes the shop needs to make an order
     const SLOT = 15;                  // later pickups are every 15 minutes
     const DAYS_AHEAD = 7;             // "order for later" up to 7 days ahead
@@ -219,19 +220,24 @@
       return `${TH_DAYS[wd]} ${d} ${TH_MONTHS[m - 1]} / ${EN_DAYS[wd]} ${d} ${EN_MONTHS[m - 1]}`;
     }
 
+    const hoursOf = date => SHOP_HOURS[new Date(date + "T00:00:00Z").getUTCDay()];
+
     // Free times on one day. Today starts PREP minutes from now, rounded up to the next slot.
     function slotsFor(date, now) {
-      let from = OPEN * 60;
+      const h = date && hoursOf(date);
+      if (!h) return [];                                    // closed that day
+      let from = h[0] * 60;
       if (date === now.today) from = Math.max(from, Math.ceil((now.minutes + PREP) / SLOT) * SLOT);
       const slots = [];
-      for (let m = from; m <= CLOSE * 60; m += SLOT) slots.push(hhmm(m));
+      for (let m = from; m <= h[1] * 60; m += SLOT) slots.push(hhmm(m));
       return slots;
     }
 
     // Rebuild everything that depends on "now": ASAP on/off, the date list, the time list.
     function refreshPickup() {
       const now = bangkokNow();
-      const asapOk = now.minutes >= OPEN * 60 && now.minutes + PREP <= CLOSE * 60;
+      const h = hoursOf(now.today);
+      const asapOk = Boolean(h) && now.minutes >= h[0] * 60 && now.minutes + PREP <= h[1] * 60;
       $("mode-asap").disabled = !asapOk;
       if (!asapOk) mode = "later";
 
@@ -247,13 +253,14 @@
       if (keepDate && $("pdate").querySelector(`option[value="${keepDate}"]`)) $("pdate").value = keepDate;
       fillTimes(now);
 
-      const open = `${hhmm(OPEN * 60)}–${hhmm(CLOSE * 60)}`;
+      const open = h ? `${hhmm(h[0] * 60)}–${hhmm(h[1] * 60)}` : "";
       $("pickup-hint").textContent =
         mode === "asap" ? `พร้อมรับประมาณ ${hhmm(now.minutes + PREP)} น. / Ready in about ${PREP} min (~${hhmm(now.minutes + PREP)})`
         : asapOk ? ""
-        : now.minutes >= OPEN * 60 && now.minutes < CLOSE * 60
+        : !h ? `วันนี้ร้านปิด เลือกวันอื่นได้ / Closed today, pick another day`
+        : now.minutes >= h[0] * 60 && now.minutes < h[1] * 60
           ? `ใกล้ปิดแล้ว รับเลยไม่ทัน / Too close to closing for ASAP`
-          : `ร้านปิดอยู่ (เปิด ${open}) รับเลยไม่ได้ / Closed now (open ${open}), ASAP not available`;
+          : `ร้านปิดอยู่ (วันนี้เปิด ${open}) รับเลยไม่ได้ / Closed now (open ${open} today), ASAP not available`;
       showMode();
     }
 
@@ -306,6 +313,9 @@
     }
 
     /* ---------- Send ---------- */
+    // "+66 81 234 5678" (phone autofill) and Thai digits both become 0812345678
+    const thaiPhone = v => v.replace(/[๐-๙]/g, d => d.charCodeAt(0) - 0xE50).replace(/\D/g, "").replace(/^(?:00)?660?(?=\d{8,9}$)/, "0");
+
     $("form").addEventListener("submit", async e => {
       e.preventDefault();
       $("error").textContent = "";
@@ -313,7 +323,7 @@
       const order = {
         type: "order",
         name: $("name").value.trim(),
-        phone: $("phone").value.replace(/\D/g, ""),
+        phone: thaiPhone($("phone").value),
         pickup: pickupData(),
         note: $("note").value.trim(),
         website: $("website").value,                        // spam trap, should stay empty
@@ -321,7 +331,7 @@
       };
 
       if (!order.name) return showError("กรุณาใส่ชื่อ / Please enter your name");
-      if (!/^(0|66)([689]\d{8}|[2-7]\d{7})$/.test(order.phone)) return showError("เบอร์โทรไม่ถูกต้อง / Invalid phone number");
+      if (!/^0([689]\d{8}|[2-7]\d{7})$/.test(order.phone)) return showError("เบอร์โทรไม่ถูกต้อง / Invalid phone number");
 
       if (order.pickup.type === "later" && !order.pickup.time) return showError("ไม่มีเวลาว่าง เลือกวันอื่น / No time left, pick another day");
 

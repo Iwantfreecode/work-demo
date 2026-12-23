@@ -46,4 +46,4 @@ Rich menu picture: edit `richmenu-customer-source.html`, screenshot it at exactl
 - The bot matches words, it is not AI. Questions it doesn't know get a polite answer with buttons and "Talk to staff".
 
 ## Tests
-`node order-system/tests/bot.test.js` (25 tests), `node order-system/tests/board.test.js` (53 tests) and `node order-system/tests/guard.test.js` (28 tests).
+`node order-system/tests/bot.test.js` (29 tests), `node order-system/tests/board.test.js` (53 tests) and `node order-system/tests/guard.test.js` (31 tests).

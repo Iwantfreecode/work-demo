@@ -147,7 +147,7 @@ Everything a shop might want to change is at the top of `Code.gs` (section 1) an
 |---|---|---|
 | Menu and prices | both files | `MENU` |
 | Shop name | `Code.gs` | `SHOP_NAME` |
-| Opening hours, last pickup | both | `OPEN_HOUR` / `CLOSE_HOUR` (page: `OPEN` / `CLOSE`) |
+| Opening hours, last pickup and closed days, for each weekday | both (and `BOT.hours` in `Bot.gs` with the chatbot) | `SHOP_HOURS` (Sunday first, `null` = closed) |
 | Prep time for ASAP | both | `PREP_MIN` (page: `PREP`) |
 | Days ahead, slot size | both | `DAYS_AHEAD`, `SLOT_MIN` (page: `SLOT`) |
 | Daily summary time | `Code.gs` | `SUMMARY_HOUR`, then run `setupDailySummary` again |

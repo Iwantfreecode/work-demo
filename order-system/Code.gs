@@ -31,8 +31,8 @@ const SUMMARY_HOUR = 21;          // daily summary at 21:00
 const TZ = 'Asia/Bangkok';
 
 // Pickup rules. The order page has the same numbers at the top of its script: change both together.
-const OPEN_HOUR = 7;              // shop opens 07:00
-const CLOSE_HOUR = 16;            // last pickup 16:00
+// One line per weekday, Sunday first: [opens, last pickup] in hours, null = closed. (Bot.gs has the same list in BOT.hours.)
+const SHOP_HOURS = [null, [7, 16], [7, 16], [7, 16], [7, 16], [7, 16], [8, 14]];   // Sun closed, Mon-Fri 07-16, Sat 08-14
 const PREP_MIN = 15;              // minutes the shop needs to make an order
 const DAYS_AHEAD = 7;             // "order for later" up to 7 days ahead
 const SLOT_MIN = 15;              // later pickups are every 15 minutes
@@ -195,7 +195,8 @@ function handleOrder(order) {
   if (order.website) return { ok: true, id: 0 };
 
   const name = oneLine(order.name).slice(0, 50);
-  const phone = String(order.phone || '').replace(/\D/g, '').replace(/^66(?=\d{8,9}$)/, '0');     // +66 81... → 081...
+  const phone = String(order.phone || '').replace(/[๐-๙]/g, thaiDigit).replace(/\D/g, '')
+    .replace(/^(?:00)?660?(?=\d{8,9}$)/, '0');      // +66 81..., +66 (0) 81... → 081...
   const note = oneLine(order.note).slice(0, 120);
 
   if (!name) return { ok: false, error: 'กรุณาใส่ชื่อ / Please enter your name' };
@@ -457,15 +458,21 @@ function parseDay(text) {
   return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? d : null;
 }
 
+// [opens, last pickup] on that day, in minutes since midnight. A closed day gives [1, 0]: no time fits between them.
+function dayMinutes(day) {
+  const h = SHOP_HOURS[day.getUTCDay()];
+  return h ? [h[0] * 60, h[1] * 60] : [1, 0];
+}
+
 // Pure function (no Google services), so it can be tested outside Apps Script.
 // today = 'yyyy-MM-dd' in Bangkok, nowMin = minutes since midnight in Bangkok.
 // Returns { ok: true, text, at } with the text for LINE and the sheet (at = 'yyyy-MM-dd HH:mm', used to sort the board), or { ok: false, error }.
 function resolvePickup(pickup, today, nowMin) {
-  const open = OPEN_HOUR * 60, close = CLOSE_HOUR * 60;
   const bad = { ok: false, error: 'เวลารับไม่ถูกต้อง รีเฟรชหน้าแล้วลองใหม่ / Invalid pickup time, please refresh and try again' };
   if (!pickup || typeof pickup !== 'object') return bad;
 
   if (pickup.type === 'asap') {
+    const [open, close] = dayMinutes(parseDay(today));
     if (nowMin < open || nowMin + PREP_MIN > close) {
       return { ok: false, error: `ร้านปิดแล้ว เลือก "สั่งล่วงหน้า" / Shop is closed, please choose "Order for later"` };
     }
@@ -477,6 +484,8 @@ function resolvePickup(pickup, today, nowMin) {
     const t = String(pickup.time || '').match(/^(\d{2}):(\d{2})$/);
     if (!day || !t) return bad;
     const mins = +t[1] * 60 + +t[2];
+    const [open, close] = dayMinutes(day);
+    if (open > close) return { ok: false, error: `ร้านปิดวัน${TH_DAYS[day.getUTCDay()]} เลือกวันอื่น / Closed on ${EN_DAYS[day.getUTCDay()]}, please pick another day` };
     if (+t[2] > 59 || mins % SLOT_MIN !== 0 || mins < open || mins > close) {
       return { ok: false, error: `ร้านเปิด ${hhmm(open)}–${hhmm(close)} / Open ${hhmm(open)}–${hhmm(close)}` };
     }
@@ -757,7 +766,9 @@ function setupDailySummary() {
 function sendStartAlerts() {
   if (LEAD_MIN <= 0) return;
   const now = bangkokNow();
-  if (now.minutes < OPEN_HOUR * 60 - LEAD_MIN || now.minutes > CLOSE_HOUR * 60) return;    // nothing can be due outside shop hours
+  // Nothing can be due outside shop hours. (On a closed day it still looks: an old order may be there if the hours were changed.)
+  const [open, close] = dayMinutes(parseDay(now.today));
+  if (open < close && (now.minutes < open - LEAD_MIN || now.minutes > close)) return;
   guardChores();
 
   // Step 1, inside the lock (quick): find the due orders and mark them "sent", so two timer runs can't both send one.
@@ -943,6 +954,11 @@ function sheetText(s) {
 // ("Total: 0"). Also drops the invisible characters that make text run backwards.
 function oneLine(text) {
   return String(text || '').replace(/[\u202A-\u202E\u2066-\u2069]/g, '').replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029\s]+/g, ' ').trim();
+}
+
+// "๘" → "8" (some people type phone numbers with Thai digits)
+function thaiDigit(d) {
+  return String(d.charCodeAt(0) - 0x0E50);
 }
 
 // Every row that can still matter: all orders placed in the last DAYS_AHEAD + 1 days (a later order can be up to

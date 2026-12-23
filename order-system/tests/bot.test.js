@@ -73,6 +73,48 @@ test('hours table groups days: จ.–ศ. 07:00–16:00, ส. 08:00–14:00, �
   eq(w.g('botHoursLines')('th'), [['จ.–ศ.', '07:00–16:00'], ['ส.', '08:00–14:00'], ['อา.', 'ปิด']]);
 });
 
+test('buyer test, 23 Dec: questions that had no answer', () => {
+  const w = makeWorld(dir, { now: MON_10 });
+  const id = q => (w.g('botMatch')(q) || {}).id;
+  const want = {
+    hours: ['ร้านอยู่ที่ไหน', 'อยู่แถวไหนคะ', 'ร้านเปิดกี่โมง', 'where are you?'],
+    pay: ['รับบัตรไหม', 'รับบัตรเครดิตไหม', 'do you take visa', 'ส่งสลิปที่ไหน'],
+    delivery: ['ส่งแถวไหนบ้าง', 'ค่าส่งเท่าไหร่', 'มีค่าส่งมั้ย', 'how much is delivery'],
+    food: ['มีขนมไหม', 'มีเค้กไหม', 'do you have cake?'],
+    promo: ['มีบัตรสะสมแต้มไหม', 'loyalty card'],
+    myorder: ['ออเดอร์อยู่ไหน', 'ลาเต้เย็น 2 แก้วได้หรือยัง'],
+    menu: ['ลาเต้เย็นกี่บาท'],
+  };
+  Object.keys(want).forEach(k => want[k].forEach(q => eq(id(q), k, q)));
+  ok(/ไม่รับบัตร/.test(firstText(say(w, 'รับบัตรไหม'))), 'card question needs a clear no');
+  ok(/ค่าส่ง/.test(firstText(say(w, 'ค่าส่งเท่าไหร่'))));
+});
+test('ordering in the chat → price of that drink + the order card', () => {
+  const w = makeWorld(dir, { now: MON_10 });
+  const m = msgs(say(w, 'เอาลาเต้เย็น 2 แก้ว'));
+  ok(/ลาเต้เย็น แก้วละ 65 บาท/.test(m[0].text), m[0].text);
+  eq(m[1].type, 'flex');
+  ok(JSON.stringify(m[1]).includes(w.g('BOT').orderUrl));
+  ok(/Iced latte ฿65/.test(firstText(say(w, '2 iced lattes please'))));
+  eq(w.rows.length, 0, 'the bot must not create an order');
+});
+test('what is and is not an order', () => {
+  const w = makeWorld(dir, { now: MON_10 });
+  const wants = q => w.g('botWants')(q);
+  eq(wants('ขอโอเลี้ยง ๑ ชาไทย ๒'), ['oliang', 'thaitea']);
+  eq(wants('I want an Americano, less sweet'), ['americano']);
+  ['ลาเต้เย็นกี่บาท', 'ยกเลิกลาเต้เย็น 2 แก้ว', 'ลาเต้เย็น 2 แก้วได้หรือยัง', 'ลาเต้เย็นหวานไหม', 'เอา 2 แก้ว', 'เอาโอเลี้ยง 30 แก้ว', 'how much is 1 iced latte', '0812345678']
+    .forEach(q => eq(wants(q), [], q));
+});
+test('an emoji keeps the language of the chat', () => {
+  const w = makeWorld(dir, { now: MON_10 });
+  ok(/ขอโทษค่ะ/.test(firstText(say(w, '👍'))), 'new chat: Thai');
+  say(w, 'เมนู');
+  ok(/ขอโทษค่ะ/.test(firstText(say(w, '❤️🙂'))), 'Thai chat');
+  say(w, 'menu please');
+  ok(/Sorry/.test(firstText(say(w, '👍'))), 'English chat');
+});
+
 console.log('Rich menu and buttons');
 test('every Rich menu button gives an answer', () => {
   const w = makeWorld(dir, { now: MON_10 });
@@ -127,6 +169,7 @@ console.log('My order (phone lookup)');
 test('typing the phone (any format) shows the order status; name is masked, phone not shown', () => {
   const w = makeWorld(dir, { now: MON_10 });
   w.order({ name: 'Ann Smith', phone: '0812345678' });
+  ['๐๘๑๒๓๔๕๖๗๘', '๐๘๑-๒๓๔-๕๖๗๘', '+66 (0) 81 234 5678'].forEach((q, i) => ok(/#1/.test(firstText(say(w, q, 'U_p' + i))), q));
   const f = flexOf(say(w, '081-234-5678'));
   ok(f, 'no card');
   const s = JSON.stringify(f);
