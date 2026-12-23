@@ -201,7 +201,7 @@ function scripts(demo, SHOP, c, week) {
 }
 
 /* ---------- for the check ---------- */
-const LISTS = ["staff", "seats", "designs", "removal", "areas", "tours", "pickup"];
+const LISTS = ["staff", "seats", "designs", "removal", "areas", "tours", "pickup", "system"];
 /* A finished script without the parts copied from page/, so only what is about the shop (and any hand edit) is checked */
 const withoutPage = (src) => ["price-list.js", "page-lang.js", "page-request.js", "page-tours.js"].reduce((s, f) => s.split(page(f)).join(""), src);
 /* Every word that came from client.json's own lists */

@@ -3,8 +3,8 @@ const fs = require("fs"), os = require("os"), path = require("path");
 const sharp = require("sharp"), B = require("../build.js");
 const ANSWERS = "ร้านทดสอบ Zed Shop\nไลน์ @zedshop\nเปิด 8.30-17.30 เสาร์อาทิตย์ 9.15-18.00 หยุดวันพุธ\nเมนู ซุปเห็ด 45 ขนมปังกระเทียม 1,250 น้ำส้มคั้น 30\nทำ 30 นาที 1 ชม. 30 นาที 90 เด็ก 700 เหมาลำ 4,500 ลายเพิ่ม 150 โทร +66 81 234 5678 เริ่ม 08:30-15:30 จองก่อน 18:00";
 
-async function shop(demo, lang) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kit-")), c = B.worksheet(demo, lang); fs.mkdirSync(path.join(dir, "photos"));
+async function shop(demo, lang, booking) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kit-")), c = B.worksheet(demo, lang, booking); fs.mkdirSync(path.join(dir, "photos"));
   await sharp({ create: { width: 1200, height: 1500, channels: 3, background: "#88aa66" } }).jpeg().withExif({ IFD3: { GPSLatitude: "13/1 48/1 7/1" } }).toFile(path.join(dir, "photos", "a.jpg"));
   let i = 0; const word = () => { let k = ++i, s = ""; do { s += "กขคงจชดต"[k % 8]; k = k >> 3; } while (k); return s; };
   Object.assign(c, { url: "https://zed-shop.pages.dev/", shop: "ร้านทดสอบ", line: "@zedshop", lineman: "-", grab: "-", map: "13.1234,100.4321",
@@ -26,6 +26,15 @@ async function shop(demo, lang) {
 
 /* The lists and rules of the service pages, for the demos that have them */
 function service(c) {
+  if (c.system) {
+    const men = c.demo.startsWith("massage"), gel = ["ซุปเห็ด", "ขนมปังกระเทียม"];
+    Object.assign(c.system, { phone: "081 234 5678", notice: 90, lastStart: "finish", clean: 10, changeBefore: 90, busyDay: 8, foreignPhones: men ? "yes" : "no", people: men ? 2 : 1, closed: [{ date: "2026-12-26", th: "หยุดหนึ่งวัน", en: "Day off" }],
+      staff: [{ th: "ช่างหนึ่ง", en: "Zed One", can: "all", off: [], rest: "12:30-13:30", level: 1 }, { th: "ช่างสอง", en: "Zed Two", can: gel, off: ["thu"], rest: "-", hours: "10:00-16:00", level: 0 }],
+      places: [{ type: "bed", th: "เตียงหนึ่ง", en: "Zed bed" }, { type: "bed", th: "เตียงสอง", en: "Zed bed" }] });
+    if (men) { c.system.askFemale = "yes"; c.system.staff.forEach((s, i) => { s.female = i ? "yes" : "no"; }); }
+    if ("designs" in c.system) Object.assign(c.system, { designs: [{ th: "ลายหนึ่ง", en: "Zed plain", price: 0, minutes: 0, level: 0 }, { th: "ลายสอง", en: "Zed fancy", price: 150, minutes: 30, level: 1 }], designsFor: gel, removal: [{ th: "ของเก่าหนึ่ง", en: "Zed old", price: 150, minutes: 30 }], removalFor: gel });
+    c.menu[0].place = "bed"; Object.assign(c.menu[1], { deposit: 90, tomorrow: "yes", minutes: 90, from: "yes" }); c.menu[0].minutes = 30; c.menu[2].minutes = 60;
+  }
   const has = (k) => k in c, ex = (o) => { for (const [k, v] of Object.entries(o)) if (has(k)) c[k] = v; };
   if (has("booking") || has("lastBooking")) c.menu.forEach((m, i) => Object.assign(m, { minutes: [30, 90, 60][i], from: i === 1 ? "yes" : "", note: i ? "" : "ใส่หมายเหตุ", note2: i ? "" : "With a note" }));
   if (/^tours/.test(c.demo) && c.menu) c.menu.forEach((m) => Object.assign(m, { kid: 700 }));

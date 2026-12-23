@@ -1,7 +1,7 @@
 /* The leftover and launch check. Works on any built site, also one that was edited by hand.
    STOP = must be fixed. ASK = look at it, or ask the client. */
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
-const R = require("./read.js"), S = require("./services.js"), O = require("./order.js");
+const R = require("./read.js"), S = require("./services.js"), O = require("./order.js"), BK = require("./book.js");
 const { squash, UI, THAI } = R;
 const { listFiles } = require("./build.js");
 
@@ -20,7 +20,7 @@ function check(clientDir) {
   if (!fs.existsSync(path.join(site, "index.html"))) return { stop: ["site/index.html is missing. Build first"], ask };
   const said = plain(answers), facts = R.demoFacts(c.demo);
   const files = listFiles(site), read = (f) => fs.readFileSync(path.join(site, f), "utf8");
-  const code = files.filter((f) => /\.(html|js|css|csv)$/.test(f)), raw = code.map((f) => [f, read(f)]);
+  const code = files.filter((f) => /\.(html|js|css|csv)$/.test(f) && !BK.STANDARD.includes(f)), raw = code.map((f) => [f, read(f)]);
   const $ = R.load(read("index.html"));
 
   // what the finished site says: page texts in both languages, attributes, script strings, spreadsheet cells
@@ -28,7 +28,7 @@ function check(clientDir) {
   R.units($).forEach((u) => { say(u.th); say(u.en); });
   $("img").each((_, i) => ["alt", "data-en-alt", "data-th-alt"].forEach((k) => say(i.attribs[k])));
   say($("title").text()); $("meta[content]").each((_, m) => { if (!/^(width=|#|https?:)/.test(m.attribs.content)) say(m.attribs.content); });
-  const js = R.inlineJs($) + "\n" + files.filter((f) => f.endsWith(".js") && !/^(hours|sun)\.js$/.test(f)).map((f) => S.withoutPage(read(f))).join("\n");
+  const js = R.inlineJs($) + "\n" + files.filter((f) => f.endsWith(".js") && !BK.STANDARD.includes(f) && !/^(hours|sun)\.js$/.test(f)).map((f) => S.withoutPage(read(f))).join("\n");
   const jsText = js.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s\/\/ .*$/gm, "");
   [...jsText.matchAll(/"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g)].forEach((m) => { const s = m[1] ?? m[2]; if (THAI.test(s) || /[a-z] [a-z]/i.test(s)) say(s); });
   files.filter((f) => f.endsWith(".csv")).forEach((f) => R.parseCSV(read(f)).slice(1).forEach((r) => r.forEach(say)));
@@ -67,6 +67,7 @@ function check(clientDir) {
 
   ask.push(...S.rules(c));
   O.check(clientDir, c, stop, ask);
+  BK.check(clientDir, c, stop, ask);
 
   // 2. demo links, places, photos, wording
   const BAD = [[/github\.io/, "a GitHub Pages address"], [/iwantfreecode/i, "Worapat's GitHub name"], [/line-demo/, "the sample LINE page"], [/@318qcicc|%40318qcicc/, "the test LINE account"], [/your-shop-id/, "a placeholder LINE id"],

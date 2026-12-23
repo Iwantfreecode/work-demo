@@ -12,7 +12,7 @@ The messages to the client (Thai) are in the project files: `claude/client-kit/m
 ## Steps
 ```
 cd client-kit && npm i && cd ..
-node client-kit/kit.js new cafe-brand ../client-lomchoei     # demo + folder outside this repo. Add th or en for the page's first language, order for an Advanced café
+node client-kit/kit.js new cafe-brand ../client-lomchoei     # demo + folder outside this repo. Add th or en for the page's first language, order for an Advanced café, booking for an Advanced salon, massage shop or nail studio
 #   paste the client's messages, word for word, into answers.txt; put photos and logo in photos/
 #   fill in client.json
 node client-kit/kit.js build ../client-lomchoei               # lists what is still empty, builds only when nothing is
@@ -86,18 +86,41 @@ Still by hand for a café:
 4. The customer chatbot (`Bot.gs`) is not made by the kit: its answers are written per shop.
 5. A price change means build again, paste Code.gs again and deploy a new version. The Google Sheet menu does not change the order page.
 
+**Salon, massage, nails: built, not yet proven on real accounts.** `new nails-brand <folder> th booking` (or `salon-brand`, `massage-brand`) adds `system` to client.json. Build then also makes `site/booking/` (free times, linked from the shop's page in place of the LINE message form) and `system/Code.gs`. Needs `booking-system/` (PR 56).
+
+> **Do not accept a paid Advanced order from these shops until the booking system has passed one full test with a real Google account and a real LINE OA** (`booking-system/SETUP.md`, step 11). The kit repeats this until `UNTESTED` is taken out of `book.js`.
+
+| `system` | Write |
+|---|---|
+| `script`, `turnstile` | as in `order` |
+| `phone` | the number customers may call, or `"-"` |
+| `notice`, `days` | minutes and days ahead |
+| `lastStart` | `"finish"` = done by closing time, or minutes before closing |
+| `step`, `clean` | minutes between start times, minutes to clean up after each customer |
+| `hold` | hours an unanswered booking keeps its time |
+| `changeBefore` | customers can move or cancel until this many minutes before |
+| `people` | most people in one booking |
+| `busyDay`, `summaryHour`, `keepDays` | bookings on a busy day, hour of the evening list, days until names and phones are removed |
+| `foreignPhones`, `askFemale` | `"yes"` or `"no"` |
+| `closed` | `{ "date": "2027-04-13", "th", "en" }` |
+| `staff` | `{ "th", "en", "can", "off", "rest", "hours", "level", "female" }`. `can`: `"all"` or a list of names from the menu. `off`: `["wed"]` or `[]`. `rest`: `"13:00-14:00"` or `"-"`. `hours` only when shorter than the shop's. `level`: hardest design this person does. `female`: massage only |
+| `places` | rooms, beds or chairs that can be full: `{ "type": "basin", "th", "en" }`, and `"pair"` for two beds in one room |
+| `designs`, `removal` | as in Brand, plus `level`; the first design costs 0. `designsFor`, `removalFor`: the services they go with |
+
+Menu rows also take `place` (a type from `places`), `deposit` (baht), `tomorrow: "yes"` (not for today) and `book: "no"`. Every row needs `minutes`.
+
+By hand: the Custom look, `booking-system/SETUP.md` in the shop's own Google account and LINE OA (about 25 minutes; paste `system/Code.gs` from the client's folder, no need to run its `build.js`), one real test, and after every change of price, service or staff the script again. The shop must block phone bookings and walk-ins in LINE, or those times stay open online.
+
 **Everything else: no working system yet.** Do not take a paid Advanced order for these before it is built and tested:
 
 | Shop | What the script is missing |
 |---|---|
 | Bakery | days of notice per item, a daily limit per item, deposits, closed dates, cake details |
 | Lunch box | cut-off time the day before, a daily box limit, delivery place and round, a menu per weekday |
-| Salon, massage | service length, who can do what, taken times, staff days off, cancel and move |
-| Nails | the same, plus time for design and removal, and shared chairs |
 | Riverside café tables | tables and seats per area, how long a table is kept, taken tables |
 | Tours | seats per boat and trip, private boats, adult and child prices, cancelled for weather |
 
-Salon, massage and nails need the same thing: one booking script that knows lengths, people and taken times. Tables and boats are variants of it.
+Tables and boats could be variants of the booking system.
 
 ## The menu in a Google Sheet (Brand and up)
 1. Make a Google Sheet from `site/menu.csv`, first row included.
@@ -123,5 +146,6 @@ Handover: send the message, attach a zip of `site/`, note the date 30 days on fo
 - `node client-kit/tests/kit.test.js`: builds the 16 Starter and Brand demos for a made-up shop and plants each kind of leftover to see it caught.
 - `node client-kit/tests/form.test.js`: uses the booking forms in a browser at fixed dates and times.
 - `node client-kit/tests/order.test.js`: sends an order from the page through the shop's Code.gs to the LINE card, with stand-ins for Google and LINE. Before PR 52 is merged most of it is skipped; `KIT_ORDER=<folder>` points it to another order-system.
+- `node client-kit/tests/book.test.js`: the same for bookings, for a salon, massage shop and nail studio: page, sheet, LINE card, the shop's Confirm, and back to the customer. Needs `booking-system/`, or `KIT_BOOKING=<folder>`.
 
  If a demo changes its menu script, hours or order form, this is what tells you.

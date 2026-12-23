@@ -49,6 +49,22 @@ async function orderPage(page, base, name, shot, stop) {
   await page.screenshot({ path: `${shot}-sent.jpg`, quality: 82, type: "jpeg" });
 }
 
+/* The booking page of an Advanced salon, massage shop or nail studio. In demo mode it also sends a booking; with the shop's script set it never does. */
+async function bookingPage(page, base, name, shot, stop) {
+  await page.goto(`${base}booking/`, { waitUntil: "load" }); await page.waitForSelector(".svc"); await page.waitForTimeout(500);
+  const wide = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (await wide() > 1) stop.push(`${name}: the booking page runs off the side of the screen`);
+  (await page.evaluate(contrast)).forEach((t) => stop.push(`booking page, hard to read, ${t}`));
+  await page.addStyleTag({ content: ".bar{position:static!important} body{padding-bottom:0!important}" });
+  await page.screenshot({ path: `${shot}.jpg`, quality: 82, type: "jpeg", fullPage: true });
+  if (await page.evaluate(() => SCRIPT_URL !== "")) return;
+  if (!await page.locator("#times .chip").count()) return stop.push(`${name}: the booking page shows no free time`);
+  await page.locator("#times .chip").first().click(); await page.fill("#name", "คุณเอ"); await page.fill("#phone", "081 234 5678"); await page.click("#send");
+  await page.waitForSelector(".ticket", { timeout: 5000 }).catch(async () => stop.push(`${name}: the booking page does not finish a booking: ${await page.textContent("#error")}`));
+  if (await wide() > 1) stop.push(`${name}: the page after booking runs off the side of the screen`);
+  await page.screenshot({ path: `${shot}-sent.jpg`, quality: 82, type: "jpeg", fullPage: true });
+}
+
 async function look(clientDir) {
   let chromium;
   try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(execSync("npm root -g").toString().trim(), "playwright"))); }
@@ -102,6 +118,7 @@ async function look(clientDir) {
         else if (name === "phone") fs.writeFileSync(path.join(shots, "line-message.txt"), decodeURIComponent(m[1]) + "\n");
       }
       if (fs.existsSync(path.join(site, "order", "index.html"))) await orderPage(page, base, name, path.join(shots, `order-${name}`), stop);
+      if (fs.existsSync(path.join(site, "booking", "index.html"))) await bookingPage(page, base, name, path.join(shots, `booking-${name}`), stop);
       const own = failed.filter((u) => u.includes("127.0.0.1")); own.forEach((u) => stop.push(`${name}: does not load: ${u.replace(base, "")}`));
       failed.filter((u) => !u.includes("127.0.0.1")).forEach((u) => ask.push(`does not load from here: ${u.slice(0, 90)}`));
       await ctx.close();

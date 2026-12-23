@@ -1,6 +1,6 @@
 /* Worksheet and build. See README.md. */
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
-const R = require("./read.js"), S = require("./services.js"), P = require("./page/price-list.js"), O = require("./order.js");
+const R = require("./read.js"), S = require("./services.js"), P = require("./page/price-list.js"), O = require("./order.js"), BK = require("./book.js");
 const { squash, UI, THAI } = R;
 
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
@@ -20,13 +20,14 @@ const fontNames = (html) => [...new Set([...html.matchAll(/family=([^:&"]+)/g)].
 const links = ($, re) => $("a").filter((_, a) => re.test($(a).attr("href") || ""));
 
 /* ---------- new: an empty worksheet for this demo ---------- */
-function worksheet(demo, lang) {
+function worksheet(demo, lang, booking) {
   const html = R.demoHtml(demo), $ = R.load(html), own = S.is(demo), single = !$("[data-en], [data-th]").length;
   setLang($, demo, lang);
   R.strip($);
+  if (booking) BK.prepare($);
   const brand = R.plan(demo) !== "starter", hasGrid = $(".board-grid .item").length > 0;
   const seen = new Set(), texts = [];
-  for (const u of R.units($, { menu: !hasGrid, skip: own ? S.OWN : "" })) {
+  for (const u of R.units($, { menu: !hasGrid, skip: own ? S.OWN + BK.SKIP : "" })) {
     if (/\bprice\b|hours-row/.test(u.where)) continue;
     const key = squash(u.th || "") + "|" + squash(u.en || "");
     if (seen.has(key)) continue; seen.add(key);
@@ -40,7 +41,8 @@ function worksheet(demo, lang) {
     photos[f] = { shows: $(i).attr("alt") || "", use: "", alt: "", ...(brand ? { alt2: "" } : {}) };
   });
   const dir = R.demoDir(demo);
-  const js = jsSources($, dir, demo);
+  const js = jsSources($, dir, demo), extra = own ? S.fields(demo, $) : {};
+  if (booking) { delete extra.booking; extra.system = BK.empty(demo); }
   return {
     demo, ...(lang ? { lang } : {}), url: "", shop: "", ...(brand ? { shop2: "" } : {}),
     head: { title: "", ...(brand ? { title2: "" } : {}), description: "", shareTitle: "", shareText: "" },
@@ -53,7 +55,7 @@ function worksheet(demo, lang) {
       fonts: Object.fromEntries(fontNames(html).map((f) => [f, "="])),
       menuSheet: "",
     } : {}),
-    ...(own ? S.fields(demo, $) : {}),
+    ...extra,
     ...(hasGrid ? { menu: [] } : {}),
     photos, sharePhoto: "",
     remove: [],
@@ -156,6 +158,7 @@ async function build(clientDir, { force = false } = {}) {
   setLang($, demo, c.lang);
   const lang = $("html").attr("lang") === "en" ? "en" : "th", other = lang === "th" ? "en" : "th";
   R.strip($);
+  if (c.system && BK.TYPES.has(R.type(demo)) && brand) BK.prepare($);
   const js = jsSources($, dir, demo);
 
   // whole sections first, so their texts need no answer
@@ -168,7 +171,7 @@ async function build(clientDir, { force = false } = {}) {
   // texts
   const T = new Map((c.texts || []).map((t) => [squash(t.demo) + "|" + squash(t.demo2 || ""), t]));
   const hasGrid = $(".board-grid .item").length > 0;
-  for (const u of R.units($, { menu: !hasGrid, skip: own ? S.OWN : "" })) {
+  for (const u of R.units($, { menu: !hasGrid, skip: own ? S.OWN + BK.SKIP : "" })) {
     if (/\bprice\b|hours-row/.test(u.where)) continue;
     const t = T.get(squash(u[u.main]) + "|" + squash(u[u.other] || ""));
     if (!t) { bad(`texts: the demo has a text that is not on the worksheet: "${squash(u[u.main]).slice(0, 60)}"`); continue; }
@@ -347,6 +350,8 @@ async function build(clientDir, { force = false } = {}) {
     for (const [a, b] of Object.entries(c.fonts || {})) if (b && b !== "=") html = html.split(`"${a}"`).join(`"${b}"`).split(`family=${a.replace(/ /g, "+")}`).join(`family=${b.replace(/ /g, "+")}`);
     if (Object.values(c.fonts || {}).every((f) => f === "=")) notes.push("fonts are the demo's own. Fine if the shop has none");
   }
+  const booking = c.system ? BK.plan(c, week, html, bad) : null;
+  if (booking) html = html.replace("</style>", () => BK.CSS(O.darkOf(html)) + "</style>");
   if (c.order) html = html.replace("</style>", () => O.CSS(O.darkOf(html)) + "</style>");
   if (fs.existsSync(path.join(dir, "tokens.css"))) tokens = cleanCss(fs.readFileSync(path.join(dir, "tokens.css"), "utf8"));
 
@@ -371,6 +376,7 @@ async function build(clientDir, { force = false } = {}) {
   fs.writeFileSync(path.join(out, "404.html"), `<!DOCTYPE html>\n<html lang="${lang}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${esc(c.shop)}</title></head>\n<body style="font-family:sans-serif;text-align:center;padding:20vh 16px"><h1 style="font-size:1.5rem">${lang === "th" ? "ไม่พบหน้านี้" : "Page not found"}</h1><p><a href="/">${lang === "th" ? "กลับไปหน้าแรก" : "Back to"} ${esc(c.shop)}</a></p></body></html>\n`);
   fs.writeFileSync(path.join(out, "_headers"), "/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n");
   fs.rmSync(site, { recursive: true, force: true }); fs.renameSync(out, site);
+  if (booking) BK.write(clientDir, booking, c);
   fs.writeFileSync(lock, JSON.stringify(Object.fromEntries(listFiles(site).map((f) => [f, hash(path.join(site, f))])), null, 1));
   return { todo, notes, site };
 }
