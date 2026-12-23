@@ -1,6 +1,6 @@
 /* Worksheet and build. See README.md. */
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
-const R = require("./read.js"), S = require("./services.js"), P = require("./page/price-list.js"), O = require("./order.js"), BK = require("./book.js");
+const R = require("./read.js"), S = require("./services.js"), P = require("./page/price-list.js"), O = require("./order.js"), BK = require("./book.js"), PO = require("./preorder.js");
 const { squash, UI, THAI } = R;
 
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
@@ -20,14 +20,15 @@ const fontNames = (html) => [...new Set([...html.matchAll(/family=([^:&"]+)/g)].
 const links = ($, re) => $("a").filter((_, a) => re.test($(a).attr("href") || ""));
 
 /* ---------- new: an empty worksheet for this demo ---------- */
-function worksheet(demo, lang, booking) {
+function worksheet(demo, lang, booking, preorder) {
   const html = R.demoHtml(demo), $ = R.load(html), own = S.is(demo), single = !$("[data-en], [data-th]").length;
   setLang($, demo, lang);
   R.strip($);
   if (booking) BK.prepare($);
+  if (preorder) PO.prepare($);
   const brand = R.plan(demo) !== "starter", hasGrid = $(".board-grid .item").length > 0;
   const seen = new Set(), texts = [];
-  for (const u of R.units($, { menu: !hasGrid, skip: own ? S.OWN + BK.SKIP : "" })) {
+  for (const u of R.units($, { menu: !hasGrid, skip: own ? S.OWN + BK.SKIP : PO.SKIP })) {
     if (/\bprice\b|hours-row/.test(u.where)) continue;
     const key = squash(u.th || "") + "|" + squash(u.en || "");
     if (seen.has(key)) continue; seen.add(key);
@@ -43,6 +44,7 @@ function worksheet(demo, lang, booking) {
   const dir = R.demoDir(demo);
   const js = jsSources($, dir, demo), extra = own ? S.fields(demo, $) : {};
   if (booking) { delete extra.booking; extra.system = BK.empty(demo); }
+  if (preorder) extra.preorder = PO.empty(demo);
   return {
     demo, ...(lang ? { lang } : {}), url: "", shop: "", ...(brand ? { shop2: "" } : {}),
     head: { title: "", ...(brand ? { title2: "" } : {}), description: "", shareTitle: "", shareText: "" },
@@ -76,6 +78,8 @@ function setLang($, demo, lang) {
 function jsSources($, dir, demo) {
   if (S.is(demo)) return { inline: [], files: [], lines: [] };          // these pages get the kit's own scripts
   const inline = $("script:not([src])").toArray().map((el) => ({ el, src: swapMenu($(el).html(), demo) }));
+  // the pre-order page took the place of the LINE form: its script goes too, so its rules are not on the worksheet
+  if ($("#order-now").length) inline.forEach((s) => { if (/\$\("compose"\)/.test(s.src)) s.src = dropCompose(s.src, (m) => { throw new Error(m); }); });
   const files = R.jsFiles(dir).filter((f) => f !== "hours.js").map((f) => ({ f, src: fs.readFileSync(path.join(dir, f), "utf8") }));
   const all = [...inline, ...files];
   return { inline, files, lines: [...new Set(all.flatMap((s) => R.codeLines(s.src.split("/* The menu comes from the shop's spreadsheet")[0])))] };
@@ -159,6 +163,7 @@ async function build(clientDir, { force = false } = {}) {
   const lang = $("html").attr("lang") === "en" ? "en" : "th", other = lang === "th" ? "en" : "th";
   R.strip($);
   if (c.system && BK.TYPES.has(R.type(demo)) && brand) BK.prepare($);
+  if (c.preorder && PO.usable(demo)) PO.prepare($);
   const js = jsSources($, dir, demo);
 
   // whole sections first, so their texts need no answer
@@ -171,7 +176,7 @@ async function build(clientDir, { force = false } = {}) {
   // texts
   const T = new Map((c.texts || []).map((t) => [squash(t.demo) + "|" + squash(t.demo2 || ""), t]));
   const hasGrid = $(".board-grid .item").length > 0;
-  for (const u of R.units($, { menu: !hasGrid, skip: own ? S.OWN + BK.SKIP : "" })) {
+  for (const u of R.units($, { menu: !hasGrid, skip: own ? S.OWN + BK.SKIP : PO.SKIP })) {
     if (/\bprice\b|hours-row/.test(u.where)) continue;
     const t = T.get(squash(u[u.main]) + "|" + squash(u[u.other] || ""));
     if (!t) { bad(`texts: the demo has a text that is not on the worksheet: "${squash(u[u.main]).slice(0, 60)}"`); continue; }
@@ -352,6 +357,8 @@ async function build(clientDir, { force = false } = {}) {
   }
   const booking = c.system ? BK.plan(c, week, html, bad) : null;
   if (booking) html = html.replace("</style>", () => BK.CSS(O.darkOf(html)) + "</style>");
+  const pre = c.preorder ? PO.plan(c, week, html, bad) : null;
+  if (pre) html = html.replace("</style>", () => PO.CSS(O.darkOf(html)) + "</style>");
   if (c.order) html = html.replace("</style>", () => O.CSS(O.darkOf(html)) + "</style>");
   if (fs.existsSync(path.join(dir, "tokens.css"))) tokens = cleanCss(fs.readFileSync(path.join(dir, "tokens.css"), "utf8"));
 
@@ -377,6 +384,7 @@ async function build(clientDir, { force = false } = {}) {
   fs.writeFileSync(path.join(out, "_headers"), "/*\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: DENY\n  Referrer-Policy: strict-origin-when-cross-origin\n");
   fs.rmSync(site, { recursive: true, force: true }); fs.renameSync(out, site);
   if (booking) BK.write(clientDir, booking, c);
+  if (pre) PO.write(clientDir, pre, c);
   fs.writeFileSync(lock, JSON.stringify(Object.fromEntries(listFiles(site).map((f) => [f, hash(path.join(site, f))])), null, 1));
   return { todo, notes, site };
 }
@@ -403,7 +411,7 @@ function csv(menu, name, dir) {
 function dropCompose(src, bad) {
   const a = src.search(/\n\s*(const CUTOFF|let LEAD_DAYS|const \$ = )/), b = src.indexOf('document.querySelectorAll(".lang button").forEach((b) => b.addEventListener', a);
   if (a < 0 || b < 0) { bad('remove: the order form\'s script needs a hand edit after taking out "#order"'); return src; }
-  return (src.slice(0, a) + "\n    " + src.slice(b)).replace(/^\s*build(Options|Message)\(\);\n/gm, "");
+  return (src.slice(0, a) + "\n    " + src.slice(b)).replace(/^\s*(build(Options|Message)|setMinDate)\(\);\n/gm, "");
 }
 
 function cleanCss(css) {

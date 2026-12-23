@@ -65,6 +65,24 @@ async function bookingPage(page, base, name, shot, stop) {
   await page.screenshot({ path: `${shot}-sent.jpg`, quality: 82, type: "jpeg", fullPage: true });
 }
 
+/* The order page of an Advanced bakery or lunch box shop. In demo mode it also sends an order; with the shop's script set it never does. */
+async function preorderPage(page, base, name, shot, stop) {
+  await page.goto(`${base}order/`, { waitUntil: "load" }); await page.waitForSelector('[data-by="1"]'); await page.waitForTimeout(500);
+  const wide = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const fit = async (what) => { if (await wide() > 1) stop.push(`${name}: ${what} runs off the side of the screen`); };
+  const plain = () => page.addStyleTag({ content: ".bar{position:static!important} body{padding-bottom:0!important}" });
+  const main = await page.evaluate(() => SHOP.menu.find((m) => !SHOP.groups.find((g) => g.id === m.group).extra).id);
+  await page.click(`#item-${main} [data-by="1"]`); await fit("the order page"); (await page.evaluate(contrast)).forEach((t) => stop.push(`order page, hard to read, ${t}`));
+  await plain(); await page.screenshot({ path: `${shot}.jpg`, quality: 82, type: "jpeg", fullPage: true });
+  if (await page.evaluate(() => SCRIPT_URL !== "")) return;
+  if (!await page.locator(".day:enabled").count()) return stop.push(`${name}: the order page has no free day`);
+  await page.locator(".day:enabled").first().click(); if (await page.locator("#times .chip").count()) await page.locator("#times .chip").first().click();
+  for (const s of await page.$$('[id^="flavour-"]')) await s.selectOption({ index: 1 });
+  await page.fill("#name", "คุณเอ"); await page.fill("#phone", "081 234 5678"); await page.click("#send");
+  await page.waitForSelector(".ticket", { timeout: 5000 }).catch(async () => stop.push(`${name}: the order page does not finish an order: ${await page.textContent("#error")}`));
+  await fit("the page after ordering"); await page.screenshot({ path: `${shot}-sent.jpg`, quality: 82, type: "jpeg", fullPage: true });
+}
+
 async function look(clientDir) {
   let chromium;
   try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require(path.join(execSync("npm root -g").toString().trim(), "playwright"))); }
@@ -117,7 +135,7 @@ async function look(clientDir) {
         if (!m) stop.push(`${name}: the message button does not open the shop's LINE or WhatsApp with the text`);
         else if (name === "phone") fs.writeFileSync(path.join(shots, "line-message.txt"), decodeURIComponent(m[1]) + "\n");
       }
-      if (fs.existsSync(path.join(site, "order", "index.html"))) await orderPage(page, base, name, path.join(shots, `order-${name}`), stop);
+      if (fs.existsSync(path.join(site, "order", "index.html"))) await (c.preorder ? preorderPage : orderPage)(page, base, name, path.join(shots, `order-${name}`), stop);
       if (fs.existsSync(path.join(site, "booking", "index.html"))) await bookingPage(page, base, name, path.join(shots, `booking-${name}`), stop);
       const own = failed.filter((u) => u.includes("127.0.0.1")); own.forEach((u) => stop.push(`${name}: does not load: ${u.replace(base, "")}`));
       failed.filter((u) => !u.includes("127.0.0.1")).forEach((u) => ask.push(`does not load from here: ${u.slice(0, 90)}`));

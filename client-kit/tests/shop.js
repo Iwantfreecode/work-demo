@@ -3,8 +3,8 @@ const fs = require("fs"), os = require("os"), path = require("path");
 const sharp = require("sharp"), B = require("../build.js");
 const ANSWERS = "ร้านทดสอบ Zed Shop\nไลน์ @zedshop\nเปิด 8.30-17.30 เสาร์อาทิตย์ 9.15-18.00 หยุดวันพุธ\nเมนู ซุปเห็ด 45 ขนมปังกระเทียม 1,250 น้ำส้มคั้น 30\nทำ 30 นาที 1 ชม. 30 นาที 90 เด็ก 700 เหมาลำ 4,500 ลายเพิ่ม 150 โทร +66 81 234 5678 เริ่ม 08:30-15:30 จองก่อน 18:00";
 
-async function shop(demo, lang, booking) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kit-")), c = B.worksheet(demo, lang, booking); fs.mkdirSync(path.join(dir, "photos"));
+async function shop(demo, lang, booking, preorder) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kit-")), c = B.worksheet(demo, lang, booking, preorder); fs.mkdirSync(path.join(dir, "photos"));
   await sharp({ create: { width: 1200, height: 1500, channels: 3, background: "#88aa66" } }).jpeg().withExif({ IFD3: { GPSLatitude: "13/1 48/1 7/1" } }).toFile(path.join(dir, "photos", "a.jpg"));
   let i = 0; const word = () => { let k = ++i, s = ""; do { s += "กขคงจชดต"[k % 8]; k = k >> 3; } while (k); return s; };
   Object.assign(c, { url: "https://zed-shop.pages.dev/", shop: "ร้านทดสอบ", line: "@zedshop", lineman: "-", grab: "-", map: "13.1234,100.4321",
@@ -26,6 +26,13 @@ async function shop(demo, lang, booking) {
 
 /* The lists and rules of the service pages, for the demos that have them */
 function service(c) {
+  if (c.preorder) {
+    const cake = c.demo.startsWith("bakery");
+    Object.assign(c.preorder, { phone: "081 234 5678", notice: 1, count: "open", cutoff: "15:30", big: { limit: "ของทดสอบ", from: 8, days: 2 }, days: 30, times: cake ? 30 : ["08:30", "18:00"], lastPickup: 0, limits: [{ th: "ของทดสอบ", en: "Zed food", unit: "ชิ้น", unit2: "pieces", perDay: 30, perOrder: 30 }, { th: "น้ำทดสอบ", en: "Zed drinks", unit: "ขวด", unit2: "bottles", perDay: 0, perOrder: 30, extra: "yes" }],
+      delivery: { th: "ส่งทดสอบ", en: "Zed delivery", fee: 30, from: 1 }, pay: [{ th: "มัดจำทดสอบ", en: "Zed deposit", before: 90 }, { th: "จ่ายวันรับ", en: "Zed later", before: 0 }], cancelBefore: 24, busyDay: 30, summaryHour: 18, closed: [{ date: "2026-12-26", th: "หยุดหนึ่งวัน", en: "Day off" }] });
+    if (cake) { c.preorder.flavours = [{ th: "รสหนึ่ง", en: "Zed one" }, { th: "รสสอง", en: "Zed two" }]; Object.assign(c.menu[1], { ask: ["flavour", "text", "design"], perDay: 1 }); }
+    c.menu.forEach((m, i) => { m.limit = i === 2 ? "น้ำทดสอบ" : "ของทดสอบ"; }); c.menu[2].available = "yes";
+  }
   if (c.system) {
     const men = c.demo.startsWith("massage"), gel = ["ซุปเห็ด", "ขนมปังกระเทียม"];
     Object.assign(c.system, { phone: "081 234 5678", notice: 90, lastStart: "finish", clean: 10, changeBefore: 90, busyDay: 8, foreignPhones: men ? "yes" : "no", people: men ? 2 : 1, closed: [{ date: "2026-12-26", th: "หยุดหนึ่งวัน", en: "Day off" }],

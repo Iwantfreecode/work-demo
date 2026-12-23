@@ -12,7 +12,7 @@ The messages to the client (Thai) are in the project files: `claude/client-kit/m
 ## Steps
 ```
 cd client-kit && npm i && cd ..
-node client-kit/kit.js new cafe-brand ../client-lomchoei     # demo + folder outside this repo. Add th or en for the page's first language, order for an Advanced café, booking for an Advanced salon, massage shop or nail studio
+node client-kit/kit.js new cafe-brand ../client-lomchoei     # demo + folder outside this repo. Add th or en for the page's first language, order for an Advanced café, booking for an Advanced salon, massage shop or nail studio, preorder for an Advanced bakery or lunch box shop
 #   paste the client's messages, word for word, into answers.txt; put photos and logo in photos/
 #   fill in client.json
 node client-kit/kit.js build ../client-lomchoei               # lists what is still empty, builds only when nothing is
@@ -111,12 +111,34 @@ Menu rows also take `place` (a type from `places`), `deposit` (baht), `tomorrow:
 
 By hand: the Custom look, `booking-system/SETUP.md` in the shop's own Google account and LINE OA (about 30 minutes; paste `system/Code.gs` from the client's folder, no need to run its `build.js`; Google also asks for permission to send email, used only when LINE delivers nothing), one real test, and after every change of price, service or staff the script again. The shop must block phone bookings and walk-ins in LINE, or those times stay open online.
 
+**Bakery, lunch box: built, not yet proven on real accounts.** `new bakery-brand <folder> th preorder` (or `lunch-brand`) adds `preorder` to client.json. Build then also makes `site/order/` (menu, calendar with the days that still work, linked from the shop's page in place of the LINE message form) and `system/Code.gs`, from `preorder-system/`.
+
+> **Do not accept a paid Advanced order from these shops until the pre-order system has passed one full test with a real Google account and a real LINE OA** (`preorder-system/SETUP.md`, step 12). The kit repeats this until `UNTESTED` is taken out of `preorder.js`.
+
+| `preorder` | Write |
+|---|---|
+| `script`, `turnstile`, `phone` | as in `system` |
+| `notice`, `count` | days of notice, and `"open"` (only days the shop is open count) or `"days"` (every day counts). Always 1 or more: no same-day orders |
+| `cutoff` | `"15:00"`: later orders count as the next day. `"-"` = none |
+| `big` | `{ "limit": "ข้าวกล่อง", "from": 10, "days": 2 }` = 10 or more need 2 days, or `"-"` |
+| `days` | how far ahead customers can order |
+| `times`, `lastPickup` | minutes between pickup times and minutes before closing, or rounds: `["11:00", "12:00"]` |
+| `limits` | what the shop can make in a day: `{ "th": "เค้ก", "en": "Cakes", "unit": "ก้อน", "unit2": "cakes", "perDay": 4, "perOrder": 3 }`. `perDay` 0 = no limit. `"extra": "yes"` = only together with a main item, such as drinks |
+| `flavours` | `{ "th", "en" }`, for items that ask for one |
+| `delivery` | `{ "th", "en", "fee", "from" }` (`from` = fewest pieces), or `"-"` for pickup only |
+| `pay`, `payHow` | `{ "th", "en", "before" }`: percent to transfer before the day, 0 = all on the day. `payHow`: the line under it |
+| `cancelBefore`, `hold` | customers can cancel until this many hours before, hours an unanswered order keeps its place |
+| `busyDay`, `summaryHour`, `keepDays`, `foreignPhones`, `closed` | as in `system`. `summaryHour` is when the cook list for the next day arrives, so not before `cutoff` |
+
+Menu rows also take `limit` (a name from `limits`), `days` (its own notice), `ask` (`["flavour", "text", "design"]`, asked for each piece), `perDay` (its own daily limit), `on` (`["wed"]` = only that weekday) and `order: "no"`.
+The check works out examples, such as "Order Fri 15:00 → Tue". Send those to the client: rules in words are easy to misread.
+
+By hand: the Custom look, `preorder-system/SETUP.md` in the shop's own Google account and LINE OA (about 30 minutes; paste `system/Code.gs` from the client's folder), one real test, and after every change of price, limit or day the script again. The shop must hold phone and chat orders in LINE (`กัน 25/12 เค้ก 2`), or those places stay open online.
+
 **Everything else: no working system yet.** Do not take a paid Advanced order for these before it is built and tested:
 
 | Shop | What the script is missing |
 |---|---|
-| Bakery | days of notice per item, a daily limit per item, deposits, closed dates, cake details |
-| Lunch box | cut-off time the day before, a daily box limit, delivery place and round, a menu per weekday |
 | Riverside café tables | tables and seats per area, how long a table is kept, taken tables |
 | Tours | seats per boat and trip, private boats, adult and child prices, cancelled for weather |
 
@@ -147,5 +169,6 @@ Handover: send the message, attach a zip of `site/`, note the date 30 days on fo
 - `node client-kit/tests/form.test.js`: uses the booking forms in a browser at fixed dates and times.
 - `node client-kit/tests/order.test.js`: sends an order from the page through the shop's Code.gs to the LINE card, with stand-ins for Google and LINE. Before PR 52 is merged most of it is skipped; `KIT_ORDER=<folder>` points it to another order-system.
 - `node client-kit/tests/book.test.js`: the same for bookings, for a salon, massage shop and nail studio: page, sheet, LINE card, the shop's Confirm, and back to the customer. Needs `booking-system/`, or `KIT_BOOKING=<folder>`.
+- `node client-kit/tests/preorder.test.js`: the same for a bakery and a lunch box shop, with the calendar, the daily limit and the cook list. Uses `preorder-system/`, or `KIT_PREORDER=<folder>`.
 
  If a demo changes its menu script, hours or order form, this is what tells you.

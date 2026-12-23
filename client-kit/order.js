@@ -36,7 +36,7 @@ const items = (c) => {
 
 function problems(c, bad) {
   const o = c.order;
-  if (!TYPES.has(R.type(c.demo)) || !/^(starter|brand)$/.test(R.plan(c.demo))) return bad(`order: the ready order page is for cafés (start from cafe-brand). ${R.type(c.demo)} orders and bookings need a script that does not exist yet, see README, "Advanced"`);
+  if (!TYPES.has(R.type(c.demo)) || !/^(starter|brand)$/.test(R.plan(c.demo))) return bad(/^(bakery|lunch)$/.test(R.type(c.demo)) ? 'order: that page is for cafés. A bakery or lunch box shop uses preorder: "new bakery-brand <folder> th preorder"' : `order: the ready order page is for cafés (start from cafe-brand). ${R.type(c.demo)} orders and bookings need a script that does not exist yet, see README, "Advanced"`);
   for (const [k, [lo, hi, what]] of Object.entries(RULES)) if (!/^\d+$/.test(String(o[k] ?? "")) || o[k] < lo || o[k] > hi) bad(`order.${k}: ${what}, a number from ${lo} to ${hi} (got "${o[k] ?? ""}")`);
   if (/^\d+$/.test(String(o.slot)) && 60 % o.slot) bad("order.slot: 5, 10, 15, 20, 30 or 60");
   if (o.script && !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,}\/exec$/.test(o.script)) bad('order.script: the Web app URL from Apps Script (it ends in /exec), or "" while it is not set up yet');

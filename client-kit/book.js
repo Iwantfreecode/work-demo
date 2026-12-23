@@ -165,4 +165,4 @@ function check(clientDir, c, stop, ask) {
   ask.push(UNTESTED);
 }
 
-module.exports = { TYPES, SKIP, UNTESTED, STANDARD, empty, prepare, CSS, settings, plan, write, check };
+module.exports = { TYPES, SKIP, UNTESTED, STANDARD, ids, mix, empty, prepare, CSS, settings, plan, write, check };
