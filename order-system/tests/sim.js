@@ -48,8 +48,9 @@ function makeWorld(dir, opts = {}) {
   const range = (r, c, nr = 1, nc = 1) => ({
     getValues: () => { stats.sheetReads++; const out = []; for (let i = 0; i < nr; i++) { const row = []; for (let j = 0; j < nc; j++) row.push(rows[r - 1 + i] && rows[r - 1 + i][c - 1 + j] !== undefined ? rows[r - 1 + i][c - 1 + j] : ''); out.push(row); } return out; },
     getValue: () => (rows[r - 1] && rows[r - 1][c - 1] !== undefined ? rows[r - 1][c - 1] : ''),
-    setValue: v => { rows[r - 1][c - 1] = store(v); return range(r, c, nr, nc); },
+    setValue: v => { for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) rows[r - 1 + i][c - 1 + j] = store(v); return range(r, c, nr, nc); },
     setFontWeight: () => range(r, c, nr, nc),
+    clearContent: () => { for (let i = 0; i < nr; i++) for (let j = 0; j < nc; j++) rows[r - 1 + i][c - 1 + j] = ''; return range(r, c, nr, nc); },
   });
   const sheet = {
     appendRow: a => rows.push(a.map(store)),
@@ -66,7 +67,13 @@ function makeWorld(dir, opts = {}) {
   // LINE calls are recorded
   const line = [];
   const lineFail = { on: false };
-  const UrlFetchApp = { fetch: (url, o) => { line.push({ url, body: o.payload ? JSON.parse(o.payload) : null }); return { getResponseCode: () => (lineFail.on ? 500 : 200), getContentText: () => '{}' }; } };
+  const sheetFail = { on: false };   // on: the next save fails and the row just added is lost
+  const mail = { sent: [], fail: false };
+  const web = { answer: null, calls: [] };   // answer(url, body) → text, or null for the normal LINE answer; may throw
+  const UrlFetchApp = { fetch: (url, o) => {
+    const special = web.answer && web.answer(url, o.payload ? JSON.parse(o.payload) : null);
+    if (special) { web.calls.push(url); return { getResponseCode: () => 200, getContentText: () => special }; }
+    line.push({ url, body: o.payload ? JSON.parse(o.payload) : null }); return { getResponseCode: () => (lineFail.on ? 500 : 200), getContentText: () => '{}' }; } };
 
   // Utilities: formatDate only needs Bangkok (+7, no DST)
   const pad = n => String(n).padStart(2, '0');
@@ -90,10 +97,12 @@ function makeWorld(dir, opts = {}) {
     PropertiesService: { getScriptProperties: () => props },
     CacheService: { getScriptCache: () => cache },
     LockService: { getScriptLock: () => scriptLock },
-    SpreadsheetApp: { getActiveSpreadsheet: () => ss, flush: () => { stats.flushes++; } },
+    SpreadsheetApp: { getActiveSpreadsheet: () => ss, flush: () => { stats.flushes++; if (sheetFail.on) { rows.pop(); throw new Error('sheet not saved'); } } },
     UrlFetchApp, Utilities,
     ContentService: { createTextOutput: t => ({ text: t, setMimeType() { return this; } }), MimeType: { JSON: 'json' } },
     ScriptApp: {},
+    MailApp: { sendEmail: m => { if (mail.fail) throw new Error('no permission'); mail.sent.push(m); } },
+    Session: { getEffectiveUser: () => ({ getEmail: () => 'shop@example.com' }) },
   };
   vm.createContext(ctx);
   const src = (opts.noBoard ? ['Code.gs'] : ['Code.gs', 'Board.gs'].concat(opts.noBot || !fs.existsSync(dir + '/Bot.gs') ? [] : ['Bot.gs'])).map(f => fs.readFileSync(dir + '/' + f, 'utf8')).join('\n');
@@ -105,7 +114,7 @@ function makeWorld(dir, opts = {}) {
   const lineText = (userId, text) => { const before = line.length; post({ events: [{ type: 'message', replyToken: 'r', source: { userId }, message: { type: 'text', text } }] }, { key: 'k' }); return line.slice(before); };
   const order = (extra = {}) => post(Object.assign({ type: 'order', name: 'Ann', phone: '0812345678', items: [{ id: Object.keys(g('MENU'))[0], qty: 1 }], pickup: { type: 'asap' } }, extra));
 
-  return { clock, propStore, cache, cacheStore, cacheFail, lock, rows, line, lineFail, stats, g, post, lineText, order,
+  return { clock, propStore, cache, cacheStore, cacheFail, lock, rows, line, lineFail, sheetFail, web, mail, stats, g, post, lineText, order,
            advance: min => { clock.now += min * 60000; } };
 }
 

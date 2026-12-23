@@ -425,7 +425,7 @@ test('#3 every locked change is flushed before the lock is let go', () => {
   const w = makeWorld(dir);
   const f = w.stats.flushes;
   w.order();
-  eq(w.stats.flushes, f + 1);
+  eq(w.stats.flushes, f + 2);                             // once right after the row (before the order key is remembered), once by the lock
 });
 test('#5 a fake order with 1,080 item lines becomes one line', () => {
   const w = makeWorld(dir);

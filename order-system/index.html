@@ -57,6 +57,9 @@
     .send:disabled { background: #B9B9B9; cursor: default; }
     button:focus-visible { outline: 3px solid #06C755; outline-offset: 2px; }
 
+    .privacy { font-size: .82rem; color: var(--muted); margin-top: 14px; }
+    #turnstile:not(:empty) { margin-top: 14px; }
+
     .error { color: #C0392B; font-size: .9rem; margin-top: 10px; min-height: 1.2em; }
 
     /* Result screen */
@@ -89,7 +92,7 @@
         <label for="name">ชื่อ <span class="en">Name</span></label>
         <input id="name" autocomplete="given-name" maxlength="50" required>
         <label for="phone">เบอร์โทร <span class="en">Phone</span></label>
-        <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="08x-xxx-xxxx" required>
+        <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="24" placeholder="08x-xxx-xxxx" required>
         <label id="pickup-label">เวลารับ <span class="en">Pickup</span></label>
         <div class="seg" role="group" aria-labelledby="pickup-label">
           <button type="button" id="mode-asap" data-mode="asap" aria-pressed="true">รับเลย<span class="en">ASAP</span></button>
@@ -105,6 +108,11 @@
         <label for="note">หมายเหตุ (ถ้ามี) <span class="en">Note (optional)</span></label>
         <textarea id="note" rows="2" maxlength="120" placeholder="เช่น หวานน้อย / e.g. less sweet"></textarea>
         <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="privacy">ร้านใช้ชื่อ เบอร์โทร และออเดอร์ของคุณเพื่อเตรียมออเดอร์นี้เท่านั้น ข้อมูลเก็บใน Google Sheets และส่งให้ร้านทาง LINE หรืออีเมล
+          ร้านลบชื่อ เบอร์ และหมายเหตุออกจากบันทึกออเดอร์หลัง 90 วัน อยากให้ลบก่อน แจ้งที่ร้านได้
+          <span class="en">The shop uses your name, phone and order only to prepare this order. They are kept in Google Sheets and sent to the shop by LINE or email.
+          Your name, phone and note are removed from the order records after 90 days. Ask the shop to remove them sooner.</span></p>
+        <div id="turnstile"></div>
         <div class="error" id="error" role="alert"></div>
       </div>
     </form>
@@ -125,8 +133,12 @@
        Leave it empty and the page runs in DEMO mode: nothing is sent,
        it just shows the LINE message the shop would get. */
     const SCRIPT_URL = "";
+    // Cloudflare Turnstile site key ("are you a person" check, free). Empty = off.
+    // The matching secret goes in the TURNSTILE_SECRET Script property, never here. Steps: SETUP.md
+    const TURNSTILE_SITE_KEY = "";
     // Pickup rules. Code.gs has the same numbers at the top: change both together.
-    const OPEN = 7, CLOSE = 16;       // pickup times offered, in hours
+    // One entry per weekday, Sunday first: [opens, last pickup] in hours, null = closed.
+    const SHOP_HOURS = [null, [7, 16], [7, 16], [7, 16], [7, 16], [7, 16], [8, 14]];   // Sun closed, Mon-Fri 07-16, Sat 08-14
     const PREP = 15;                  // minutes the shop needs to make an order
     const SLOT = 15;                  // later pickups are every 15 minutes
     const DAYS_AHEAD = 7;             // "order for later" up to 7 days ahead
@@ -208,19 +220,26 @@
       return `${TH_DAYS[wd]} ${d} ${TH_MONTHS[m - 1]} / ${EN_DAYS[wd]} ${d} ${EN_MONTHS[m - 1]}`;
     }
 
+    // Extra closed days (the owner types "ปิด 31/12" in LINE). Loaded in the background; the script checks again anyway.
+    let closed = [];
+    const hoursOf = date => closed.includes(date) ? null : SHOP_HOURS[new Date(date + "T00:00:00Z").getUTCDay()];
+
     // Free times on one day. Today starts PREP minutes from now, rounded up to the next slot.
     function slotsFor(date, now) {
-      let from = OPEN * 60;
+      const h = date && hoursOf(date);
+      if (!h) return [];                                    // closed that day
+      let from = h[0] * 60;
       if (date === now.today) from = Math.max(from, Math.ceil((now.minutes + PREP) / SLOT) * SLOT);
       const slots = [];
-      for (let m = from; m <= CLOSE * 60; m += SLOT) slots.push(hhmm(m));
+      for (let m = from; m <= h[1] * 60; m += SLOT) slots.push(hhmm(m));
       return slots;
     }
 
     // Rebuild everything that depends on "now": ASAP on/off, the date list, the time list.
     function refreshPickup() {
       const now = bangkokNow();
-      const asapOk = now.minutes >= OPEN * 60 && now.minutes + PREP <= CLOSE * 60;
+      const h = hoursOf(now.today);
+      const asapOk = Boolean(h) && now.minutes >= h[0] * 60 && now.minutes + PREP <= h[1] * 60;
       $("mode-asap").disabled = !asapOk;
       if (!asapOk) mode = "later";
 
@@ -236,13 +255,14 @@
       if (keepDate && $("pdate").querySelector(`option[value="${keepDate}"]`)) $("pdate").value = keepDate;
       fillTimes(now);
 
-      const open = `${hhmm(OPEN * 60)}–${hhmm(CLOSE * 60)}`;
+      const open = h ? `${hhmm(h[0] * 60)}–${hhmm(h[1] * 60)}` : "";
       $("pickup-hint").textContent =
         mode === "asap" ? `พร้อมรับประมาณ ${hhmm(now.minutes + PREP)} น. / Ready in about ${PREP} min (~${hhmm(now.minutes + PREP)})`
         : asapOk ? ""
-        : now.minutes >= OPEN * 60 && now.minutes < CLOSE * 60
+        : !h ? `วันนี้ร้านปิด เลือกวันอื่นได้ / Closed today, pick another day`
+        : now.minutes >= h[0] * 60 && now.minutes < h[1] * 60
           ? `ใกล้ปิดแล้ว รับเลยไม่ทัน / Too close to closing for ASAP`
-          : `ร้านปิดอยู่ (เปิด ${open}) รับเลยไม่ได้ / Closed now (open ${open}), ASAP not available`;
+          : `ร้านปิดอยู่ (วันนี้เปิด ${open}) รับเลยไม่ได้ / Closed now (open ${open} today), ASAP not available`;
       showMode();
     }
 
@@ -269,6 +289,17 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshPickup(); });
     refreshPickup();
 
+    const post = body => fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) })
+      .then(res => res.json());                             // text/plain avoids an extra browser check that Apps Script can't answer
+    async function loadClosed() {
+      if (!SCRIPT_URL) return;
+      try {
+        const r = await post({ type: "closed" });
+        if (Array.isArray(r.closed)) { closed = r.closed; refreshPickup(); }
+      } catch (err) { console.warn("Closed days not loaded", err); }
+    }
+    loadClosed();
+
     // What we send to the script: no free text, the script checks it again and writes the display text itself.
     function pickupData() {
       return mode === "asap" ? { type: "asap" } : { type: "later", date: $("pdate").value, time: $("ptime").value };
@@ -279,7 +310,44 @@
       return mode === "asap" ? `รับเลย / ASAP ~${hhmm(bangkokNow().minutes + PREP)}` : `${dayText($("pdate").value)} ${$("ptime").value}`;
     }
 
+    /* ---------- "Are you a person" check (only when a site key is set) ---------- */
+    const checkOn = Boolean(SCRIPT_URL && TURNSTILE_SITE_KEY);
+    let checkId = null;                                     // the widget, once Cloudflare's script has loaded
+    let checkWait = "กำลังตรวจสอบความปลอดภัย รอสักครู่แล้วกดส่งอีกครั้ง / Security check still running, wait a moment and press Send again";
+    if (checkOn) {
+      const s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      s.onload = () => {
+        checkId = turnstile.render("#turnstile", { sitekey: TURNSTILE_SITE_KEY, theme: "light", size: "flexible",
+          "error-callback": code => { console.warn("Turnstile error", code); return true; } });   // it retries by itself
+      };
+      s.onerror = () => showError(checkWait = "โหลดตัวตรวจสอบไม่ได้ รีเฟรชหน้าแล้วลองใหม่ / Security check didn't load, please refresh the page");
+      document.head.append(s);
+    }
+
     /* ---------- Send ---------- */
+    // "+66 81 234 5678" (phone autofill) and Thai digits both become 0812345678
+    const thaiPhone = v => v.replace(/[๐-๙]/g, d => d.charCodeAt(0) - 0xE50).replace(/\D/g, "").replace(/^(?:00)?660?(?=\d{8,9}$)/, "0");
+
+    // One random key per order. After a lost answer the customer presses Send again: same order, same key, and the script
+    // gives back the order it already saved. A changed order gets a new key. Kept for this tab, so a reload is safe too.
+    function orderKey(order) {
+      const what = JSON.stringify(order);
+      let last = null;
+      try { last = JSON.parse(sessionStorage.getItem("order-key")); } catch (err) { /* private mode */ }
+      if (!last) last = lastKey;
+      if (!last || last.what !== what) {
+        last = { what, key: Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("") };
+        saveKey(last);
+      }
+      return last.key;
+    }
+    let lastKey = null;
+    function saveKey(k) {
+      lastKey = k;
+      try { k ? sessionStorage.setItem("order-key", JSON.stringify(k)) : sessionStorage.removeItem("order-key"); } catch (err) { /* private mode */ }
+    }
+
     $("form").addEventListener("submit", async e => {
       e.preventDefault();
       $("error").textContent = "";
@@ -287,7 +355,7 @@
       const order = {
         type: "order",
         name: $("name").value.trim(),
-        phone: $("phone").value.replace(/\D/g, ""),
+        phone: thaiPhone($("phone").value),
         pickup: pickupData(),
         note: $("note").value.trim(),
         website: $("website").value,                        // spam trap, should stay empty
@@ -295,25 +363,36 @@
       };
 
       if (!order.name) return showError("กรุณาใส่ชื่อ / Please enter your name");
-      if (order.phone.length < 9 || order.phone.length > 10) return showError("เบอร์โทรไม่ถูกต้อง / Invalid phone number");
+      if (!/^0([689]\d{8}|[2-7]\d{7})$/.test(order.phone)) return showError("เบอร์โทรไม่ถูกต้อง / Invalid phone number");
 
       if (order.pickup.type === "later" && !order.pickup.time) return showError("ไม่มีเวลาว่าง เลือกวันอื่น / No time left, pick another day");
 
       if (!SCRIPT_URL) return showDemo(order);
 
+      order.key = orderKey(order);
+      if (checkOn) {
+        order.turnstile = checkId === null ? "" : turnstile.getResponse(checkId) || "";
+        if (!order.turnstile) return showError(checkWait);
+      }
+
       $("send").disabled = true;
       $("send").textContent = "กำลังส่ง... / Sending...";
+      let data;
       try {
-        // text/plain avoids an extra browser check that Apps Script can't answer
-        const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(order) });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "ส่งไม่สำเร็จ / Could not send");
-        showDone(data.id, data.total, data.pickup || pickupText());
-      } catch (err) {
-        showError(err.message.startsWith("Failed") ? "เน็ตมีปัญหา ลองใหม่อีกครั้ง / Connection problem, please try again" : err.message);
-        $("send").disabled = false;
-        $("send").textContent = "ส่งออเดอร์ / Send order";
+        data = await post(order);
+      } catch (err) {                                       // each browser words this differently, so we use our own text
+        console.warn(err);
+        data = { error: "เน็ตมีปัญหา กดส่งอีกครั้งได้เลย ไม่ซ้ำออเดอร์ / Connection problem. Press Send again, it won't order twice" };
       }
+      if (data.ok) {
+        saveKey(null);
+        return showDone(data.id, data.total, data.pickup || pickupText());
+      }
+      showError(data.error || "ส่งไม่สำเร็จ / Could not send");
+      if (checkId !== null) turnstile.reset(checkId);       // each check works once, so a retry needs a new one
+      $("send").disabled = false;
+      $("send").textContent = "ส่งออเดอร์ / Send order";
+      loadClosed();                                         // refused because of a closed day? then take it off the list
     });
 
     function showError(msg) { $("error").textContent = msg; }

@@ -15,7 +15,7 @@ const CHATBOT = true;                     // false = customers are ignored again
 
 const BOT = {
   name:    { th: 'กาแฟเหมือนเดิม', en: 'Muean Doem Coffee' },
-  // 0 = Sunday ... 6 = Saturday. [open, close] in 24-hour time. null = closed.
+  // 0 = Sunday ... 6 = Saturday. [open, close] in 24-hour time. null = closed. Same as SHOP_HOURS in Code.gs.
   hours:   [null, [7, 16], [7, 16], [7, 16], [7, 16], [7, 16], [8, 14]],
   address: { th: 'ซอยเกษมสันต์ 2 ปทุมวัน เดิน 3 นาทีจาก BTS สนามกีฬาแห่งชาติ ทางออก 1',
              en: 'Soi Kasem San 2, Pathum Wan. 3 minutes on foot from BTS National Stadium, exit 1' },
@@ -44,22 +44,22 @@ const PROMO = {
 // Common questions. A message matches when it contains one of the keys (Thai: anywhere; English: as a word).
 // The first match wins, so more specific questions go first. Answers: { th, en } text, or the name of a card.
 const FAQ = [
-  { id: 'myorder',  keys: ['ออเดอร์ของฉัน', 'ออเดอร์ฉัน', 'ติดตามออเดอร์', 'เช็คออเดอร์', 'เช็กออเดอร์', 'ได้หรือยัง', 'ถึงไหน', 'my order', 'order status', 'track'], card: 'myorder' },
+  { id: 'myorder',  keys: ['ออเดอร์ของฉัน', 'ออเดอร์ฉัน', 'ติดตามออเดอร์', 'เช็คออเดอร์', 'เช็กออเดอร์', 'ออเดอร์อยู่', 'ได้หรือยัง', 'ได้รึยัง', 'ถึงไหน', 'my order', 'order status', 'track'], card: 'myorder' },
   { id: 'staff',    keys: ['พนักงาน', 'คุยกับคน', 'แอดมิน', 'เจ้าของร้าน', 'staff', 'human', 'admin', 'real person', 'talk to'], card: 'staff' },
   { id: 'bulk',     keys: ['สั่งเยอะ', 'จำนวนมาก', 'จัดเลี้ยง', 'งานประชุม', 'ประชุม', 'สัมมนา', 'bulk', 'catering', 'meeting', 'office order'],
     th: 'สั่ง 20 แก้วขึ้นไป รับได้ค่ะ บอกล่วงหน้าอย่างน้อย 1 วัน กด "คุยกับพนักงาน" แล้วบอกจำนวน วัน และเวลารับ',
     en: 'Orders of 20+ drinks are welcome. Tell us at least 1 day ahead: tap "Talk to staff" with the number, day and pickup time.',
     chips: ['staff'] },
-  { id: 'pay',      keys: ['จ่าย', 'โอน', 'พร้อมเพย์', 'สแกน', 'บัตรเครดิต', 'เงินสด', 'pay', 'payment', 'promptpay', 'card', 'cash', 'qr'],
-    th: 'จ่ายได้ทั้งเงินสดและสแกน QR พร้อมเพย์ที่เคาน์เตอร์\nสั่งออนไลน์ จ่ายตอนมารับ',
-    en: 'Cash or PromptPay QR at the counter.\nOnline orders: pay when you pick up.' },
-  { id: 'delivery', keys: ['เดลิเวอรี่', 'เดลิเวอรี', 'ส่งไหม', 'ส่งมั้ย', 'ส่งถึง', 'ไลน์แมน', 'แกร็บ', 'grab', 'line man', 'lineman', 'delivery', 'deliver'],
-    th: 'สั่งส่งได้ทาง LINE MAN และ Grab ค้นชื่อ "เหมือนเดิม"\nหรือสั่งล่วงหน้าแล้วมารับเอง ไม่ต้องรอคิว',
-    en: 'Delivery: LINE MAN and Grab, search "Muean Doem".\nOr order ahead and pick up without the queue.',
+  { id: 'promo',    keys: ['โปร', 'ส่วนลด', 'ลดราคา', 'สะสมแต้ม', 'แต้ม', 'สมาชิก', 'promo', 'promotion', 'discount', 'deal', 'loyalty', 'member'], card: 'promo' },
+  { id: 'pay',      keys: ['จ่าย', 'โอน', 'พร้อมเพย์', 'สแกน', 'รับบัตร', 'รูดบัตร', 'บัตรเครดิต', 'บัตรเดบิต', 'เงินสด', 'สลิป', 'pay', 'payment', 'promptpay', 'card', 'credit', 'visa', 'cash', 'qr'],
+    th: 'จ่ายได้ทั้งเงินสดและสแกน QR พร้อมเพย์ที่เคาน์เตอร์ ยังไม่รับบัตรค่ะ\nสั่งออนไลน์ จ่ายตอนมารับ',
+    en: 'Cash or PromptPay QR at the counter. Sorry, no cards yet.\nOnline orders: pay when you pick up.' },
+  { id: 'delivery', keys: ['เดลิเวอรี่', 'เดลิเวอรี', 'ส่งไหม', 'ส่งมั้ย', 'ส่งถึง', 'ส่งแถว', 'ส่งที่ไหน', 'ส่งฟรี', 'ส่งได้', 'ค่าส่ง', 'จัดส่ง', 'ค่าจัดส่ง', 'ไลน์แมน', 'แกร็บ', 'grab', 'line man', 'lineman', 'delivery', 'deliver'],
+    th: 'สั่งส่งได้ทาง LINE MAN และ Grab ค้นชื่อ "เหมือนเดิม"\nค่าส่งและพื้นที่ส่งขึ้นกับแอป ใส่ที่อยู่แล้วแอปจะบอกเลย\nหรือสั่งล่วงหน้าแล้วมารับเอง ไม่ต้องรอคิว',
+    en: 'Delivery: LINE MAN and Grab, search "Muean Doem".\nThe app sets the fee and the area: enter your address to see both.\nOr order ahead and pick up without the queue.',
     chips: ['order'] },
-  { id: 'order',    keys: ['สั่งล่วงหน้า', 'สั่งออนไลน์', 'สั่งกาแฟ', 'อยากสั่ง', 'จะสั่ง', 'สั่งได้', 'จอง', 'pre-order', 'preorder', 'order online', 'order ahead', 'order'], card: 'order' },
-  { id: 'promo',    keys: ['โปร', 'ส่วนลด', 'ลดราคา', 'สะสมแต้ม', 'แต้ม', 'promo', 'promotion', 'discount', 'deal', 'loyalty'], card: 'promo' },
-  { id: 'hours',    keys: ['เวลาเปิด', 'เปิดกี่โมง', 'ปิดกี่โมง', 'เปิดไหม', 'เปิดมั้ย', 'เปิดรึเปล่า', 'เปิดอยู่', 'วันนี้เปิด', 'หยุดวัน', 'วันหยุด', 'ที่อยู่', 'แผนที่', 'อยู่ไหน', 'อยู่ตรงไหน', 'ไปยังไง', 'ไปร้าน',
+  { id: 'order',    keys: ['สั่งล่วงหน้า', 'สั่งออนไลน์', 'สั่งกาแฟ', 'อยากสั่ง', 'จะสั่ง', 'สั่งได้', 'รับออเดอร์', 'จอง', 'pre-order', 'preorder', 'order online', 'order ahead', 'order'], card: 'order' },
+  { id: 'hours',    keys: ['เวลาเปิด', 'เปิดกี่โมง', 'ปิดกี่โมง', 'เปิดไหม', 'เปิดมั้ย', 'เปิดรึเปล่า', 'เปิดอยู่', 'วันนี้เปิด', 'หยุดวัน', 'วันหยุด', 'ที่อยู่', 'แผนที่', 'อยู่ไหน', 'อยู่ตรงไหน', 'อยู่ที่ไหน', 'อยู่แถวไหน', 'ร้านอยู่', 'พิกัด', 'โลเคชั่น', 'ไปยังไง', 'ไปร้าน',
                        'hours', 'open', 'close', 'closed', 'opening', 'address', 'map', 'location', 'where', 'directions', 'bts'], card: 'hours' },
   { id: 'parking',  keys: ['จอดรถ', 'ที่จอด', 'parking', 'park', 'car'],
     th: 'ร้านไม่มีที่จอดรถ แนะนำนั่ง BTS สนามกีฬาแห่งชาติ ทางออก 1 เดิน 3 นาที',
@@ -67,6 +67,9 @@ const FAQ = [
   { id: 'wifi',     keys: ['wifi', 'wi-fi', 'ไวไฟ', 'เน็ต', 'ปลั๊ก', 'internet', 'plug', 'socket', 'work here'],
     th: 'มี Wi-Fi ฟรี รหัสอยู่ที่เคาน์เตอร์ มีปลั๊กที่โต๊ะริมผนัง 4 โต๊ะ',
     en: 'Free Wi-Fi, the password is at the counter. 4 tables by the wall have plugs.' },
+  { id: 'food',     keys: ['ขนม', 'เค้ก', 'เบเกอรี่', 'ครัวซองต์', 'คุกกี้', 'ของกิน', 'อาหาร', 'cake', 'cakes', 'food', 'snack', 'snacks', 'pastry', 'pastries', 'bakery', 'eat'],
+    th: 'ตอนนี้ร้านมีแต่เครื่องดื่ม ยังไม่มีขนมหรืออาหารค่ะ', en: 'We only sell drinks for now, no cakes or food yet.',
+    chips: ['menu', 'order'] },
   { id: 'milk',     keys: ['นมโอ๊ต', 'นมถั่ว', 'นมอัลมอนด์', 'แพ้นม', 'มังสวิรัติ', 'วีแกน', 'oat', 'soy', 'almond', 'vegan', 'lactose', 'dairy'],
     th: 'เปลี่ยนเป็นนมโอ๊ตได้ +15 บาท (จ่ายเพิ่มที่ร้าน) โอเลี้ยงและอเมริกาโน่ไม่มีนมอยู่แล้ว',
     en: 'Oat milk for +฿15 (paid at the shop). Oliang and Americano have no milk.' },
@@ -126,6 +129,9 @@ function botMessage(ev, text) {
 
   const phone = botPhone(text);
   if (phone) return botSend(ev.replyToken, botLookup(userId, phone, lang));
+
+  const wants = botWants(text);
+  if (wants.length) return botSend(ev.replyToken, botWantsAnswer(wants, lang));
 
   const intent = botMatch(text);
   botSend(ev.replyToken, intent ? botAnswer(intent, lang, userId) : botFallback(lang));
@@ -200,11 +206,33 @@ function botMatch(text) {
     : squeezed.includes(k.replace(/\s+/g, ''))))) || null;                          // Thai: anywhere
 }
 
-// "081-234-5678", "0812345678", "+66 81 234 5678" → "0812345678". Anything else → ''.
+// "081-234-5678", "0812345678", "+66 81 234 5678", "๐๘๑๒๓๔๕๖๗๘" → "0812345678". Anything else → ''.
 function botPhone(text) {
-  let d = String(text).replace(/[\s\-().]/g, '');
-  if (/^\+?66\d{8,9}$/.test(d)) d = '0' + d.replace(/^\+?66/, '');
+  const d = String(text).replace(/[๐-๙]/g, botDigit).replace(/[\s\-().]/g, '').replace(/^(?:\+|00)?660?(?=\d{8,9}$)/, '0');
   return /^0\d{8,9}$/.test(d) ? d : '';
+}
+
+function botDigit(d) { return String(d.charCodeAt(0) - 0x0E50); }     // "๘" → "8"
+
+// "เอาลาเต้เย็น 2 แก้ว", "2 iced lattes please" → ['icedlatte']. The customer is trying to order in the chat.
+// Needs a drink from MENU plus a sign of ordering (a wanting word or a number). Questions about price, a cancel or
+// "is it ready" are not orders, and 20+ drinks go to the "bulk" answer.
+function botWants(text) {
+  const t = ' ' + botNorm(text).replace(/[๐-๙]/g, botDigit) + ' ';
+  const squeezed = t.replace(/\s+/g, '');
+  if (/กี่บาท|ราคา|เท่าไ|ยกเลิก|ได้หรือยัง|ได้รึยัง|ถึงไหน|หมดยัง|หมดหรือยัง/.test(squeezed) || / (how much|price|cancel|ready|don't|dont|no) /.test(t)) return [];
+  if (!/^(เอา|ขอ|สั่ง|รับ)|อยากได้|อยากสั่ง|จะสั่ง|จะเอา|\d/.test(squeezed) && !/ (want|like|get|have|please|order) /.test(t)) return [];
+  if ((squeezed.match(/\d+/g) || []).some(n => Number(n) >= 20)) return [];
+  return Object.keys(MENU).filter(id =>
+    squeezed.includes(MENU[id].th.replace(/\s+/g, '')) || new RegExp('[^a-z]' + MENU[id].en.toLowerCase() + 's?[^a-z]').test(t));
+}
+
+function botWantsAnswer(ids, lang) {
+  const en = lang === 'en';
+  const list = ids.map(id => (en ? `${MENU[id].en} ฿${MENU[id].price}` : `${MENU[id].th} แก้วละ ${MENU[id].price} บาท`)).join(', ');
+  return [botText(en
+    ? `${list}. I can't take orders in the chat, so please order here. It takes about a minute.`
+    : `${list}ค่ะ บอทรับออเดอร์ในแชทไม่ได้ กดสั่งตรงนี้ได้เลย ใช้เวลาไม่ถึงนาที`), botOrderCard(lang)];
 }
 
 function botLang(userId) {
@@ -248,16 +276,18 @@ function botCard(kind, lang, userId, intro) {
 
 // Opening status right now, in Bangkok: { open, text }
 function botOpenNow(lang, at) {
+  const shut = closedDates();                                        // days the owner closed in LINE (Code.gs)
   const t = new Date((at || Date.now()) + 7 * 3600000);              // Bangkok has no daylight saving
   const day = t.getUTCDay(), now = t.getUTCHours() + t.getUTCMinutes() / 60;
-  const h = BOT.hours[day];
+  const dateIn = d => new Date(t.getTime() + d * 86400000).toISOString().slice(0, 10);
+  const h = shut.includes(dateIn(0)) ? null : BOT.hours[day];
   const en = lang === 'en';
   if (h && now >= h[0] && now < h[1]) return { open: true, text: en ? `Open now · closes ${botHh(h[1])}` : `เปิดอยู่ · ปิด ${botHh(h[1])}` };
   if (h && now < h[0]) return { open: false, text: en ? `Closed · opens today ${botHh(h[0])}` : `ยังไม่เปิด · เปิดวันนี้ ${botHh(h[0])}` };
-  for (let d = 1; d <= 7; d++) {
+  for (let d = 1; d <= CLOSE_MAX_DAYS + 7; d++) {
     const n = BOT.hours[(day + d) % 7];
-    if (!n) continue;
-    const when = d === 1 ? (en ? 'tomorrow' : 'พรุ่งนี้') : botDayName((day + d) % 7, lang);
+    if (!n || shut.includes(dateIn(d))) continue;
+    const when = d === 1 ? (en ? 'tomorrow' : 'พรุ่งนี้') : d < 7 ? botDayName((day + d) % 7, lang) : (en ? '' : 'วันที่ ') + shortDay(dateIn(d));
     return { open: false, text: en ? `Closed · opens ${when} ${botHh(n[0])}` : `ปิดอยู่ · เปิด${when} ${botHh(n[0])}` };
   }
   return { open: false, text: en ? 'Closed' : 'ปิด' };
@@ -341,6 +371,7 @@ function botMenuCarousel(lang) {
 function botHoursCard(lang, at) {
   const en = lang === 'en';
   const s = botOpenNow(lang, at);
+  const extra = closedDates().filter(d => d >= bangkokNow().today).slice(0, 10).map(shortDay);
   const rows = botHoursLines(lang).map(r => bbox('horizontal', [bt(r[0], { color: '#5F6B64', flex: 2 }), bt(r[1], { flex: 3, align: 'end' })]));
   return flex(`${en ? BOT.name.en : BOT.name.th}: ${s.text}`, bubble([
     bt(en ? BOT.name.en : BOT.name.th, { weight: 'bold', size: 'lg' }),
@@ -350,9 +381,10 @@ function botHoursCard(lang, at) {
     ], { spacing: 'sm', alignItems: 'center' }),
     { type: 'separator' },
     bbox('vertical', rows, { spacing: 'xs' }),
+  ].concat(extra.length ? [bt((en ? 'Also closed: ' : 'ปิดพิเศษ: ') + extra.join(', '), { color: BOT.accent })] : [], [
     { type: 'separator' },
     bt(en ? BOT.address.en : BOT.address.th, { color: '#5F6B64' }),
-  ], [
+  ]), [
     bbtn(en ? 'Open in Google Maps' : 'เปิดใน Google Maps', bUri(BOT.mapUrl), true),
     bbtn(en ? 'Order ahead' : 'สั่งล่วงหน้า', bUri(BOT.orderUrl)),
   ]));
@@ -450,19 +482,26 @@ function botStaffOn(userId) {
 function botStaff(userId, lang) {
   const en = lang === 'en';
   const cache = CacheService.getScriptCache();
-  const already = botStaffOn(userId);
   try { cache.put('bstaff-' + userId, '1', BOT.staffMin * 60); } catch (e) { /* cache down: the bot keeps answering */ }
-  if (!already) {                                     // one alert per customer per quiet period (push = uses LINE quota)
-    const who = botDisplayName(userId) || (en ? 'A customer' : 'ลูกค้า');
-    getAdmins().forEach(to => lineCall('post', LINE_API + '/message/push', { to: to, messages: [{ type: 'text',
-      text: `💬 ${who} อยากคุยกับพนักงาน / wants to talk to staff\nตอบในแอป LINE OA → แชท / Reply in the LINE OA app → Chats` }] }));
+  // One alert per customer per quiet period, and STAFF_ALERT_MAX_DAY for everyone together (a push uses the LINE quota).
+  // This mark is separate from the quiet one: typing "bot" ends the quiet time, but must not allow a new alert.
+  const toldKey = 'bstaff-told-' + userId;
+  let told = Boolean(cache.get(toldKey));
+  if (!told) {
+    const left = takeDaily('staff', STAFF_ALERT_MAX_DAY);
+    if (left >= 0) {
+      try { cache.put(toldKey, '1', BOT.staffMin * 60); } catch (e) { /* the daily limit still holds */ }
+      const who = botDisplayName(userId) || (en ? 'A customer' : 'ลูกค้า');
+      told = tellOwners(`💬 ${who} อยากคุยกับพนักงาน / wants to talk to staff\nตอบในแอป LINE OA → แชท / Reply in the LINE OA app → Chats` + (left ? '' :
+        '\n\n⚠️ วันนี้จะไม่แจ้งเรื่องนี้อีก เปิดดูแชทเองด้วย / No more of these alerts today, please check the chats yourself.')) > 0;
+    }
   }
   const s = botOpenNow(lang);
   const when = s.open ? (en ? 'A staff member will answer here soon.' : 'พนักงานจะตอบในแชทนี้เร็วๆ นี้')
                       : (en ? `We're closed now (${s.text.replace(/^Closed · /, '')}). We'll answer when we open.` : `ตอนนี้ร้านปิด (${s.text.replace(/^(ปิดอยู่|ยังไม่เปิด) · /, '')}) จะตอบเมื่อร้านเปิด`);
   return [{ type: 'text', text: (en
-    ? `OK, I've told the staff 🙋\n${when}\nThe bot will stay quiet for ${BOT.staffMin} minutes. Type "bot" to come back.`
-    : `แจ้งพนักงานแล้วค่ะ 🙋\n${when}\nบอทจะเงียบ ${BOT.staffMin} นาที พิมพ์ "บอท" เพื่อกลับมาคุยกับบอท`),
+    ? `${told ? "OK, I've told the staff 🙋" : 'OK, please type your question here 🙋'}\n${when}\nThe bot will stay quiet for ${BOT.staffMin} minutes. Type "bot" to come back.`
+    : `${told ? 'แจ้งพนักงานแล้วค่ะ 🙋' : 'พิมพ์คำถามทิ้งไว้ได้เลยค่ะ 🙋'}\n${when}\nบอทจะเงียบ ${BOT.staffMin} นาที พิมพ์ "บอท" เพื่อกลับมาคุยกับบอท`),
     quickReply: { items: [botChip('bot', lang)] } }];
 }
 

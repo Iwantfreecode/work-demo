@@ -40,10 +40,10 @@ Rich menu picture: edit `richmenu-customer-source.html`, screenshot it at exactl
 ## Costs and limits to tell clients
 - Answers to customers are **replies**: free today. From 1 Feb 2027 LINE gives 25,000 free replies a month
   and may ask the shop to register through a LINE partner (see the LINE notice before selling).
-- **Talk to staff** sends 1 push message per owner (counts toward the monthly free messages). Only once per customer per quiet period.
+- **Talk to staff** sends 1 push message per owner (counts toward the monthly free messages). Only once per customer per hour, and at most 20 a day for everyone together (`STAFF_ALERT_MAX_DAY` in `Code.gs`).
 - My order shows the order number, drinks, pickup time, total and the first letter of the name. It never shows the full name or phone.
   5 lookups per customer per 10 minutes.
 - The bot matches words, it is not AI. Questions it doesn't know get a polite answer with buttons and "Talk to staff".
 
 ## Tests
-`node order-system/tests/bot.test.js` (25 tests) and `node order-system/tests/board.test.js` (53 tests).
+`node order-system/tests/bot.test.js` (31 tests), `node order-system/tests/board.test.js` (53 tests) and `node order-system/tests/guard.test.js` (55 tests).
