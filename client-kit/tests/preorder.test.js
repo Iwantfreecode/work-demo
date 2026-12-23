@@ -9,7 +9,7 @@ const make = async (demo, change = () => {}) => { const s = await shop(demo, und
 async function wholeOrder(demo, browser, makeWorld) {
   const s = await make(demo), r = await B.build(s.dir); ok(`${demo} builds with an order page`, !r.todo.length, r.todo);
   const k = check(s.dir), site = path.join(s.dir, "site"), cake = R.type(demo) === "bakery"; ok(`${demo} is clean`, !k.stop.length, k.stop);
-  ok(`${demo} asks about first days, limits, money and the real test`, [/^first day for .*Order Mon 14:30 → Tue; Mon 16:30 → Thu/, /^how much in one day.*ของทดสอบ: 30 a day/, /^money.*"มัดจำทดสอบ": 90% before/, /real Google and LINE/].every((re) => k.ask.some((a) => re.test(a))), k.ask);
+  ok(`${demo} asks about first days, limits, money and the real test`, [/^first day for .*Order Mon 14:30 → Tue; Mon 16:30 → Thu.*Fri 16:30 → Sun.*Sun 16:30 → Tue/, /^how much in one day.*ของทดสอบ: 30 a day/, /^money.*"มัดจำทดสอบ": 90% before/, /real Google and LINE/].every((re) => k.ask.some((a) => re.test(a))), k.ask);
   const h = s.html(); ok(`${demo} links to the order page, and the LINE form is gone`, (h.match(/href="order\/"/g) || []).length === 3 && !/id="compose"|id="f-|\$\("compose"\)/.test(h), h.match(/href="order\/"/g));
   ok(`${demo} keeps the script out of the site`, !fs.existsSync(path.join(site, "Code.gs")) && fs.existsSync(path.join(s.dir, "system", "Code.gs")));
 

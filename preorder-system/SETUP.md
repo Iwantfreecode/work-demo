@@ -74,8 +74,10 @@ In `Orders`, change things through LINE. The grey columns belong to the script. 
 ## Good to know
 - **An order keeps its place from the moment it is sent.** If nobody answers in `holdHours` (24), others can take it. A late Confirm is then refused if the
   day is full, never oversold.
-- **Notice and cut-off.** `count: 'open'` counts only days the shop is open; `'days'` counts every day. An order after the cut-off counts as the next day.
-- **The customer** gets a private link to see the order, and to cancel it until `cancelBefore`. Another day = ask the shop (`ย้าย`).
+- **Notice and cut-off.** `count: 'open'` counts only days the shop is open; `'days'` counts every day. An order after the cut-off counts as sent the next day, also when the
+  shop is closed then. Lunch box shop, closed at weekends: Monday can be ordered until Sunday 15:00, and Sunday after 15:00 is for Tuesday. So Friday's list for
+  Monday says "not final" and until when orders can come in. Sunday's message has the final one.
+- **The customer** gets a private link to see the order, and to cancel it until `cancelBefore`, never after the cut-off of the day before. Another day = ask the shop (`ย้าย`).
 - **Money is not taken online.** The shop sends its PromptPay number and taps the button when the money is there. A deposit is rounded up to 10 baht. The card
   shows what was paid and what is still owed. Paying back is up to the shop.
 - **Pictures of a cake** go in the LINE chat with the order number. The page has a text field only.
@@ -86,6 +88,9 @@ In `Orders`, change things through LINE. The grey columns belong to the script. 
   without customer names or phones. Turn on Gmail notifications there. Typing `รอ` in LINE still works.
 - **LINE replies from 1 Feb 2027:** the account must be registered through a LINE partner to keep using them. See `order-system/SETUP.md`.
 - Not in here: same-day orders, the tablet board, a customer chatbot, delivery areas with their own fee.
+
+- **Notes (allergies)** are at the top of the cook list with the order number, and ⚠️ marks those orders in every list.
+- **Big orders** (`big`) count together per phone number and day, so 9 + 9 boxes need the same notice as 18.
 
 ## Fake orders
 Anyone can find the script's address. `limits` in the settings:

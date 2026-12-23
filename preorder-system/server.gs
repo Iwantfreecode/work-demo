@@ -89,6 +89,11 @@ const DAY_TEXT = {
   menu: 'บางเมนูไม่มีในวันนั้น เลือกวันอื่น / Something in the order is not made on that day, please pick another',
   full: 'วันนั้นเต็มแล้ว เลือกวันอื่น / That day is full, please pick another',
 };
+function bigText() {
+  const b = SHOP.big, unit = SHOP.groups.find(g => g.id === b.group).unit;
+  return `รวมกับออเดอร์อื่นของเบอร์นี้ในวันนั้นแล้วครบ ${b.from} ${unit.th}ขึ้นไป ต้องสั่งล่วงหน้า ${b.days} วัน เลือกวันอื่นหรือติดต่อร้าน / ` +
+    `With this number's other orders for that day it is ${b.from} ${unit.en} or more, which needs ${b.days} days. Pick another day or contact the shop`;
+}
 const NOT_FOUND = 'ไม่พบออเดอร์นี้ / Order not found';
 const TOO_LATE = 'ใกล้วันรับแล้ว ยกเลิกผ่านหน้านี้ไม่ได้ กรุณาติดต่อร้าน / Too close to the day to cancel here, please contact the shop';
 
@@ -128,7 +133,9 @@ function handleOrder(raw) {
       return { code: 'phone-full', error: 'เบอร์นี้มีออเดอร์ที่ยังไม่ได้รับครบจำนวนแล้ว ติดต่อร้านเพื่อสั่งเพิ่ม / This number already has the most open orders allowed, please contact the shop' };
     }
 
-    const problem = dayProblem(SHOP, cart, raw.date, now, takenBy(live, now));
+    const taken = takenBy(live, now), others = live.filter(o => o.phone === phone && o.date === raw.date && holdsPlace(SHOP, o, Date.now()));
+    const problem = dayProblem(SHOP, cart, raw.date, now, taken);
+    if (!problem && dayProblem(SHOP, withOthers(SHOP, cart, others), raw.date, now, taken)) return { code: 'day', error: bigText() };
     if (problem) return { code: 'day', error: DAY_TEXT[problem] };
     if (!timesOn(SHOP, raw.date).includes(raw.start)) return { code: 'day', error: 'เวลานี้เลือกไม่ได้ เลือกเวลาอื่น / That time is not possible, please pick another' };
 
@@ -197,8 +204,10 @@ function handleCancel(raw) {
     if (!o) return { error: NOT_FOUND };
     if (o.status === 'cancelled') return { order: o };             // pressed twice
     if (!canCancel(SHOP, o, now)) return { error: TOO_LATE };
+    const counted = o.status === 'ok';                             // the shop was going to make it
     setStatus(o, 'cancelled');
     const guard = readGuard(), send = takeAlert(guard);
+    if (!send && counted) guard.lost.push(o.id);
     saveGuard(guard);
     return { order: o, send: send };
   });
@@ -471,7 +480,7 @@ function closeDays(replyToken, fromText, toText) {
   });
   if (!hit) return reply(replyToken, BUSY_TEXT);
   forgetTaken();
-  reply(replyToken, `✓ ปิดรับออเดอร์แล้ว / Closed: ${dayText(from, 'th')}${to > from ? ' – ' + dayText(to, 'th') : ''}\nเปิดอีกครั้ง / To open again: เปิด ${shortDate(from)}` +
+  reply(replyToken, `✓ ปิดรับออเดอร์แล้ว / Closed: ${dayText(from, 'th')}${to > from ? ' – ' + dayText(to, 'th') : ''}\nเปิดอีกครั้ง / To open again: เปิด ${shortDate(from)}${to > from ? '-' + shortDate(to) : ''}` +
     (hit.length ? `\n\n⚠️ มีออเดอร์อยู่แล้วในวันนั้น ย้ายหรือยกเลิกเอง\nThese orders are for those days. Move or cancel them:\n` +
       hit.slice(0, 10).map(o => `#${o.id} ${dayText(o.date, 'th')} ${hhmm(o.start)} ${o.name} ${phoneText(o.phone)}`).join('\n') + (hit.length > 10 ? `\n+${hit.length - 10}` : '') : ''));
 }
@@ -479,6 +488,7 @@ function closeDays(replyToken, fromText, toText) {
 function openDays(replyToken, fromText, toText) {
   const now = bangkokNow(), from = readDate(fromText, now), to = toText ? readDate(toText, now) : from;
   if (!from || !to) return reply(replyToken, '❌ อ่านวันที่ไม่ได้ เช่น / I can\'t read the date. Example:\nเปิด 31/12');
+  if (from < now.date || to < from || daysBetween(now.date, to) > FAR_DAYS) return reply(replyToken, `❌ เปิดได้ตั้งแต่วันนี้ ถึง ${FAR_DAYS} วันข้างหน้า / Days can be opened from today up to ${FAR_DAYS} days ahead`);
   const done = withLock(() => {
     props.setProperty('CLOSED_DATES', JSON.stringify(readClosed(now).filter(d => d < from || d > to)));
     return true;
@@ -486,9 +496,10 @@ function openDays(replyToken, fromText, toText) {
   if (!done) return reply(replyToken, BUSY_TEXT);
   forgetTaken();
   // A day off in the settings file, or a weekday the shop is closed, can't be opened from LINE
-  const still = whyClosed(SHOP, [], from);
-  reply(replyToken, still ? `${dayText(from, 'th')} ปิดอยู่ในการตั้งค่าของร้าน เปิดจาก LINE ไม่ได้ ถามคนทำเว็บ\nThat day is closed in the shop's settings, so LINE can't open it. Ask the person who made the page.`
-    : `✓ เปิดรับออเดอร์แล้ว / Open again: ${dayText(from, 'th')}${to > from ? ' – ' + dayText(to, 'th') : ''}`);
+  const open = [], still = [], names = (list, lang) => list.slice(0, 15).map(d => dayText(d, lang)).join(', ') + (list.length > 15 ? ` +${list.length - 15}` : '');
+  for (let d = from; d <= to; d = addDays(d, 1)) (whyClosed(SHOP, [], d) ? still : open).push(d);
+  reply(replyToken, [open.length ? `✓ เปิดรับออเดอร์แล้ว / Open again: ${names(open, 'th')}` : '',
+    still.length ? `⚠️ ยังปิดอยู่ตามการตั้งค่าของร้าน เปิดจาก LINE ไม่ได้ ถามคนทำเว็บ: ${names(still, 'th')}\nStill closed in the shop's settings, so LINE can't open it. Ask the person who made the page: ${names(still, 'en')}` : ''].filter(Boolean).join('\n\n'));
 }
 
 function closedText() {
@@ -576,7 +587,7 @@ function handleLineEvent(ev) {
   if (cook) {
     const live = readLive(now.date), date = cook[1] ? readDate(cook[1], now) : cookDay(live, now);
     if (!date) return reply(ev.replyToken, helpText());
-    return reply(ev.replyToken, cookText(SHOP, date < now.date ? readLive(date) : live, date, readBlocks(now)));
+    return reply(ev.replyToken, cookText(SHOP, date < now.date ? readLive(date) : live, date, readBlocks(now), now, readClosed(now)));
   }
   const days = lower.replace(/\s*(?:[-–]|ถึง)\s*(?=\d)/, '-').match(/^(ปิด|close|เปิด|open) ?(\d[\d/.]*|วันนี้|พรุ่งนี้|today|tomorrow)(?:-(\d[\d/.]*))?$/);
   if (days) return (['ปิด', 'close'].includes(days[1]) ? closeDays : openDays)(ev.replyToken, days[2], days[3]);
@@ -755,8 +766,10 @@ function buildSummary(evening) {
   if (waiting.length) text += `\n⚠️ รอยืนยัน / Waiting for you: ${waiting.length} (พิมพ์ / type "รอ")`;
   if (owed.length) text += `\n⚠️ ค้างจ่าย / Owed: ${owed.length} ออเดอร์ ${baht(owed.reduce((sum, o) => sum + o.total - o.paid, 0))} บาท (พิมพ์ / type "ค้างจ่าย")`;
   if (unclear.length) text += `\n⚠️ อ่านสถานะในชีตไม่ได้ เลือกจากรายการ / Can't read the status in the Sheet, pick from the list: ${unclear.slice(0, 10).map(o => '#' + o.id).join(', ')}`;
+  const lost = readGuard().lost;                                   // cancelled while alerts were held back, and not told yet
+  if (lost.length) text += '\n' + lostText(lost);
   text += quotaLine();
-  if (evening) text += '\n\n' + cookText(SHOP, live, nextWorkDay(live, now), readBlocks(now));
+  if (evening) text += '\n\n' + cookText(SHOP, live, nextWorkDay(live, now), readBlocks(now), now, readClosed(now));
   return text;
 }
 

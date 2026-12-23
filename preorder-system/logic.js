@@ -165,15 +165,32 @@ function whyClosed(shop, closed, date) {
   return closed.includes(date) || !toSpan(shop.hours[weekday(date)]) ? { th: 'ปิด', en: 'Closed' } : null;
 }
 
-// The first day this order can be ready. After the cut-off time, one day more.
+// The first day this order can be ready. After the cut-off time an order counts as sent the next day (also when the shop is closed
+// then: Friday evening counts as Saturday, so Monday is still possible).
 function firstDay(shop, cart, now, closed) {
-  let need = cart.days + (shop.cutoff && now.min >= toMin(shop.cutoff) ? 1 : 0), date = now.date;
+  let need = cart.days, date = shop.cutoff && now.min >= toMin(shop.cutoff) ? addDays(now.date, 1) : now.date;
   if (shop.count !== 'open') return addDays(date, need);
   for (let i = 0; need > 0 && i < 400; i++) {
     date = addDays(date, 1);
     if (!whyClosed(shop, closed, date)) need--;
   }
   return date;
+}
+
+// The last day (until the cut-off) on which this order can still be sent for `date`. null = that moment has passed.
+function lastOrderDay(shop, cart, date, now, closed) {
+  if (firstDay(shop, cart, now, closed) > date) return null;
+  let d = now.date;
+  while (addDays(d, 1) < date && firstDay(shop, cart, { date: addDays(d, 1), min: 0 }, closed) <= date) d = addDays(d, 1);
+  return d;
+}
+
+// Two orders of 9 boxes from one person are 18 boxes for the kitchen: a big order needs its extra notice, also in parts.
+// others = the orders the same phone number already has for that day.
+function withOthers(shop, cart, others) {
+  if (!shop.big || !cart.counts[shop.big.group]) return cart;
+  const n = others.reduce((sum, o) => sum + o.items.filter(i => i.group === shop.big.group).reduce((k, i) => k + i.qty, 0), cart.counts[shop.big.group]);
+  return n >= shop.big.from ? Object.assign({}, cart, { days: Math.max(cart.days, shop.big.days) }) : cart;
 }
 
 // THE decision: can this order be made for this day? '' = yes, otherwise the reason:
@@ -290,8 +307,9 @@ function holdsPlace(shop, o, nowMs) {
   return !['declined', 'cancelled'].includes(o.status);
 }
 
-// Can the customer still cancel online?
+// Can the customer still cancel online? Never after the cut-off of the day before: by then the food is being bought.
 function canCancel(shop, o, now) {
+  if (shop.cutoff && (daysBetween(now.date, o.date) - 1) * 1440 + toMin(shop.cutoff) <= now.min) return false;
   return (o.status === 'new' || o.status === 'ok') && daysBetween(now.date, o.date) * 1440 + o.start - now.min >= shop.cancelBefore;
 }
 
@@ -376,11 +394,24 @@ function customerText(shop, o, what) {
 // ---------- What to make ----------
 // One day's work in one message: how many of each, the cake details, then who gets what and when.
 // Only confirmed orders count. Unanswered ones are named, so nobody forgets them. LINE allows 5,000 letters.
+// The customers' notes come first: an allergy must never be cut off by the length limit. Notes that don't fit are named by number.
+// now, closed = to say when orders for this day can still come in. Without them that line is left out.
 const COOK_MAX = 4000;      // leaves room for the evening summary around it
-function cookText(shop, orders, date, blocks) {
+const NOTES_MAX = 2200;     // of those, for the notes
+function cookText(shop, orders, date, blocks, now, closed) {
   const day = orders.filter(o => o.date === date), sure = day.filter(o => ['ok', 'ready', 'done', 'unclear'].includes(o.status)).sort((a, b) => a.start - b.start);
   const waiting = day.filter(o => o.status === 'new'), hand = (blocks || {})[date] || {};
   const lines = [`👩‍🍳 ${dayText(date, 'th')} / ${dayText(date, 'en')}`];
+  const until = now ? openUntil(shop, date, now, closed || []) : null;
+  if (until) lines.push(`⏳ ยังไม่ใช่ยอดสุดท้าย สั่งเพิ่มได้ถึง ${dayText(until, 'th')} ${shop.cutoff || '24:00'} / Not final, orders can come in until ${dayText(until, 'en')} ${shop.cutoff || '24:00'}`);
+  const noted = sure.filter(o => o.note);
+  if (noted.length) {
+    let room = NOTES_MAX;
+    const fits = o => { room -= o.note.length + 12; return room >= 0; }, more = [];
+    lines.push('\n⚠️ หมายเหตุจากลูกค้า / Notes, such as allergies');
+    noted.forEach(o => (fits(o) ? lines.push(`#${o.id} ${o.note}`) : more.push('#' + o.id)));
+    if (more.length) lines.push(`มีหมายเหตุอีก พิมพ์ "ออเดอร์ ${more[0].slice(1)}" เพื่ออ่าน / More notes, open these orders: ${more.slice(0, 100).join(' ')}${more.length > 100 ? ' +' + (more.length - 100) : ''}`);
+  }
   if (!sure.length) lines.push('ยังไม่มีออเดอร์ที่ยืนยัน / No confirmed orders yet');
   shop.groups.forEach(g => {
     const made = {}, by = Number(hand[g.id]) || 0;
@@ -400,8 +431,16 @@ function cookText(shop, orders, date, blocks) {
   return text + (n < lines.length ? `\n+${lines.length - n} (ดูต่อในชีต / see the Sheet)` : '');
 }
 
+// The last day on which someone can still order something for this day, or null when its list is final.
+function openUntil(shop, date, now, closed) {
+  if (date <= now.date || whyClosed(shop, closed, date)) return null;
+  const days = shop.menu.filter(m => !groupOf(shop, m).extra && (!m.on || m.on.includes(weekday(date)))).map(m => m.days);
+  return days.length ? lastOrderDay(shop, { days: Math.min(...days) }, date, now, closed) : null;
+}
+
+const NOTE_MARK = '⚠️ หมายเหตุ';       // in every list, so nobody makes the order without reading it
 function lineOf(shop, o) {
-  return `${hhmm(o.start)} #${o.id} ${o.name || '-'} · ${countText(shop, o, 'th')}${o.way === 'deliver' ? ` · ส่ง ${o.place || '-'}` : ''}${owedBefore(o) && o.status !== 'done' ? ' · รอโอน' : ''}`;
+  return `${hhmm(o.start)} #${o.id} ${o.name || '-'}${o.note ? ' · ' + NOTE_MARK : ''} · ${countText(shop, o, 'th')}${o.way === 'deliver' ? ` · ส่ง ${o.place || '-'}` : ''}${owedBefore(o) && o.status !== 'done' ? ' · รอโอน' : ''}`;
 }
 
 
@@ -480,7 +519,7 @@ function listCard(shop, title, orders, now, list, page) {
     const left = { type: 'box', layout: 'vertical', flex: 1, spacing: '4px', justifyContent: 'center',
       action: { type: 'postback', label: 'ดู / View', data: `view:${o.id}`, displayText: `✓ ดู #${o.id}` }, contents: [
         flexText(`${far}${hhmm(o.start)}  ${o.name || '-'}`, { weight: 'bold', wrap: false }),
-        flexText(`#${o.id} ${countText(shop, o, 'th')} · ${wayText(o, 'th')}${owedBefore(o) && o.status !== 'done' ? ' · รอโอน ' + baht(owedBefore(o)) : ''}`, { size: 'sm', color: '#707070', wrap: false }) ] };
+        flexText(`#${o.id} ${o.note ? NOTE_MARK + ' · ' : ''}${countText(shop, o, 'th')} · ${wayText(o, 'th')}${owedBefore(o) && o.status !== 'done' ? ' · รอโอน ' + baht(owedBefore(o)) : ''}`, { size: 'sm', color: '#707070', wrap: false }) ] };
     const right = next
       ? { type: 'box', layout: 'vertical', width: '96px', height: '48px', justifyContent: 'center', alignItems: 'center', cornerRadius: '8px', backgroundColor: shop.theme.ink,
           action: tap(next, o, list + '.' + part.page), contents: [

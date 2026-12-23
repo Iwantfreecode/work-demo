@@ -33,11 +33,12 @@ test('bakery: closed weekdays, closed dates, too far, past days', () => {
   ok(/closed/.test(w.order({ date: '2026-12-21', start: 660 }).error)); ok(/not open yet/.test(w.order({ date: '2027-03-06', start: 660 }).error));
   eq(w.orders().length, 0); ok(code('2027-01-28'), '45 days ahead');
 });
-test('lunch: before 15:00 is for tomorrow, from 15:00 one day later, weekends don\'t count', () => {
+test('lunch: before 15:00 is for tomorrow, after that it counts as sent the next day, weekends don\'t count', () => {
   const on = (day, time) => first(lunch({ now: bangkok(day, time) }), box(1));
   eq([on('2026-12-14', '09:00'), on('2026-12-14', '14:59'), on('2026-12-14', '15:00')], ['2026-12-15', '2026-12-15', '2026-12-16']);
-  eq([on('2026-12-18', '14:00'), on('2026-12-18', '16:00'), on('2026-12-19', '10:00'), on('2026-12-19', '18:00')], ['2026-12-21', '2026-12-22', '2026-12-21', '2026-12-22']);
-  eq(on('2026-12-30', '14:00'), '2027-01-04', 'New Year break and the weekend');
+  eq([on('2026-12-18', '14:00'), on('2026-12-18', '16:00'), on('2026-12-19', '10:00'), on('2026-12-20', '14:59'), on('2026-12-20', '15:00')], ['2026-12-21', '2026-12-21', '2026-12-21', '2026-12-21', '2026-12-22']);
+  eq([on('2026-12-30', '14:00'), on('2026-12-30', '16:00'), on('2026-12-31', '09:00'), on('2027-01-03', '15:00')], ['2027-01-04', '2027-01-04', '2027-01-04', '2027-01-05'], 'New Year break and the weekend');
+  let last = ''; for (let i = 0; i < 24 * 25; i++) { const t = new Date(Date.UTC(2026, 11, 14, i)).toISOString(), d = on(t.slice(0, 10), t.slice(11, 16)); ok(d >= last, 'ordering later never gives an earlier day: ' + t); last = d; }
 });
 test('lunch: 10 boxes or more need one day more; a day the owner closed does not count either', () => {
   const w = lunch(); eq([first(w, box(9)), first(w, box(10))], ['2026-12-15', '2026-12-16']);
@@ -208,9 +209,20 @@ test('bakery cook list: each cake with its flavour, text and design', () => {
   const w = bakery(); w.order({ items: [{ id: 'custom1', qty: 2, details: [{ flavour: 'choc', text: 'Mint 5', design: 'bear' }, { flavour: 'thaitea', text: 'Boss' }] }] }); w.press('confirm:1');
   const t = w.said(w.say('ทำ 23/12')); ok(/2 × เค้กวันเกิดตามแบบ 1 ปอนด์/.test(t) && /#1 .*1: ช็อกโกแลต · “Mint 5” · bear/.test(t) && /2: ชาไทย · “Boss”/.test(t), t);
 });
-test('evening message: right after the lunch cut-off it has the final list for the next open day', () => {
-  const w = lunch({ now: bangkok('2026-12-18', '14:30') }); w.order(box(6, { date: '2026-12-21', name: 'Mon' })); w.press('confirm:1'); w.advance(40); eq(w.order(box(1, { date: '2026-12-21' })).code, 'day'); w.g('everyDay')();
-  const t = w.said(w.pushes().slice(-1)); ok(/จ. 21 ธ.ค./.test(t) && /6 × ข้าวมันไก่/.test(t) && /#1 Mon/.test(t), t);
+test('evening message: says until when orders can still come in, and has the final list once they can\'t', () => {
+  const w = lunch({ now: bangkok('2026-12-18', '15:30') }), evening = () => { w.g('everyDay')(); return w.said(w.pushes().slice(-1)); }, mon = { date: '2026-12-21' };
+  w.order(box(6, { ...mon, name: 'Mon' })); w.press('confirm:1'); let t = evening(); ok(/จ. 21 ธ.ค./.test(t) && /6 × ข้าวมันไก่/.test(t) && /#1 Mon/.test(t) && /Not final, orders can come in until Sun 20 Dec 15:00/.test(t), t);
+  w.advance(1440 * 2 - 31); ok(w.order(box(1, mon)).ok, 'Sunday 14:59'); w.press('confirm:2'); w.advance(1); eq(w.order(box(1, mon)).code, 'day'); t = evening(); ok(/7 × ข้าวมันไก่/.test(t) && !/Not final/.test(t), t);
+  const b = bakery(); ok(/until Mon 21 Dec 24:00/.test(b.said(b.say('ทำ 23/12'))), b.said(b.say('ทำ 23/12')));      // cupcakes need 2 days
+});
+test('notes: at the top of the cook list and marked in every list, for both shops; long ones never push a note out unseen', () => {
+  for (const [w, d] of [[lunch(), '15/12'], [bakery(), '23/12']]) {
+    w.order({ note: 'แพ้ถั่ว PEANUT ALLERGY', date: d === '15/12' ? '2026-12-15' : '2026-12-23' }); w.press('confirm:1'); const t = w.said(w.say('ทำ ' + d));
+    ok(/Notes, such as allergies\n#1 แพ้ถั่ว PEANUT ALLERGY/.test(t) && t.indexOf('PEANUT') < t.indexOf('1 × '), t); ok(/#1 [^\n]*⚠️ หมายเหตุ/.test(t.slice(t.indexOf('Handing over'))), t); ok(/#1 ⚠️ หมายเหตุ/.test(w.said(w.say('ออเดอร์ ' + d))));
+  }
+  const e = lunch({ now: bangkok('2026-12-14', '14:00') }); e.order({ note: 'PEANUT', date: '2026-12-15' }); ok(/#1 ⚠️ หมายเหตุ/.test(e.said(e.say('รอ')))); e.press('confirm:1'); e.advance(70); e.g('everyDay')(); ok(/#1 PEANUT/.test(e.said(e.pushes().slice(-1))));
+  const w = lunch({ change: s => many(s).replace('perDay: 60', 'perDay: 0') }); for (let i = 1; i <= 40; i++) { w.order(box(1, { date: '2026-12-15', note: 'น'.repeat(200), name: 'น'.repeat(50) })); if (i % 9 === 8) w.advance(10); w.press('confirm:' + i); }
+  const t = w.said(w.say('ทำ 15/12')); for (let i = 1; i <= 40; i++) ok(new RegExp(`#${i}\\b`).test(t.split('Lunch boxes')[0]), 'order ' + i); ok(/40 × ข้าวมันไก่/.test(t), t); eq([...new Set(badLine)], []);
 });
 test('"ทำ" without a day: today while something is still to be made, then the next day', () => {
   const w = lunch({ now: bangkok('2026-12-14', '09:00') }); w.order(box(1, { date: '2026-12-15' })); w.order(box(2, { date: '2026-12-16' })); w.press('confirm:1'); w.press('confirm:2'); w.advance(1440); ok(/อ. 15 ธ.ค./.test(w.said(w.say('ทำ')))); w.press('done:1'); ok(/พ. 16 ธ.ค./.test(w.said(w.say('cook'))));
@@ -225,6 +237,10 @@ test('"ปิด 23/12": no new orders, warns about the ones already there, and 
   const w = bakery(); w.order({ name: 'Dao' }); ok(/#1.*Dao/.test(w.said(w.say('ปิด 23/12-25/12')))); eq(['23', '24', '25', '26'].map(d => w.order({ date: '2026-12-' + d }).ok), [false, false, false, true]);
   ok(/ร้านปิด/.test(w.said(w.press('confirm:1')))); ok(/24 ธ.ค./.test(w.said(w.say('วันปิด')))); w.say('เปิด 24/12'); eq(['23', '24', '25'].map(d => w.order({ date: '2026-12-' + d }).ok), [false, true, false]);
   ok(/LINE can't open it/.test(w.said(w.say('เปิด 31/12')))); ok(/LINE can't open it/.test(w.said(w.say('เปิด 21/12'))));
+});
+test('"เปิด 30/12-2/1" names the days that stay closed in the settings; a range the wrong way round opens nothing', () => {
+  const w = lunch(); w.say('ปิด 30/12'); const t = w.said(w.say('เปิด 30/12-4/1')); ok(/Open again: พ. 30 ธ.ค., จ. 4 ม.ค.\n/.test(t) && /Still closed[^:]*: Thu 31 Dec, Fri 1 Jan, Sat 2 Jan, Sun 3 Jan/.test(t), t); ok(w.order({ date: '2026-12-30' }).ok);
+  w.say('ปิด 24/12'); ok(/❌/.test(w.said(w.say('เปิด 24/12-23/12')))); ok(!w.order({ date: '2026-12-24' }).ok);
 });
 test('ways people type a closed day; nonsense closes nothing', () => {
   const read = t => { const w = bakery(); w.say(t); return JSON.parse(w.propStore.CLOSED_DATES || '[]').join(); }; const three = '2026-12-25,2026-12-26,2026-12-27';
@@ -251,6 +267,20 @@ console.log('The customer');
 test('the link with the key shows the order, a wrong key does not', () => {
   const w = lunch(), r = w.order({ way: 'deliver', place: 'Tower A', note: 'gate 2' }); w.press('confirm:1'); const v = w.post({ type: 'view', id: 1, key: r.sent.key }); eq([v.ok, v.status, v.items[0].qty], [true, 'ok', 1]); ok(!/Ann|081|Tower|gate/.test(JSON.stringify(v)));
   for (const x of [{ type: 'view', id: 1, key: w.newKey() }, { type: 'cancel', id: 1, key: w.newKey() }, { type: 'view', id: 1 }, { type: 'view', id: [1], key: r.sent.key }, { type: 'cancel', key: r.sent.key }]) eq(w.post(x).ok, false); ok(!JSON.stringify(w.orders()).includes(r.sent.key), 'the sheet keeps only a fingerprint of the key');
+});
+test('lunch: no online cancel after the cut-off of the day before, whatever the pickup time', () => {
+  const w = lunch(), r = w.order(box(2, { date: '2026-12-15', start: at('13:30') })), c = () => w.post({ type: 'cancel', id: r.id, key: r.sent.key }), can = () => w.post({ type: 'view', id: r.id, key: r.sent.key }).canCancel;
+  w.press('confirm:1'); w.advance(359); eq(can(), true); w.advance(1); eq([can(), c().ok, w.statuses()], [false, false, ['ok']]);
+  const m = lunch({ now: bangkok('2026-12-18', '16:00') }), x = m.order(box(2, { date: '2026-12-21', start: at('13:30') })); m.advance(1440); ok(m.post({ type: 'cancel', id: x.id, key: x.sent.key }).ok, 'Saturday for Monday');
+});
+test('one phone\'s orders for a day count together for the big-order notice; another phone, another day and declined ones don\'t', () => {
+  const w = lunch(), o = (n, x) => w.order(box(n, { date: '2026-12-15', phone: '0811111111', ...x })); ok(o(9).ok); const no = o(9); eq(no.code, 'day'); ok(/10 boxes or more, which needs 2 days/.test(no.error), no.error); eq(w.orders().length, 1);
+  ok(o(9, { phone: '0822222222' }).ok); ok(o(9, { date: '2026-12-16' }).ok); w.press('decline:1'); ok(o(9).ok);
+});
+test('a cancelled confirmed order is named in the warning and the summary when its alert was held back', () => {
+  const w = bakery({ change: many }), r = w.order({ date: '2026-12-25' }); w.press('confirm:1'); for (let i = 0; i < 20; i++) w.order({ date: `2027-01-${10 + i % 4 * 7 + 4 > 28 ? 14 : 10 + i % 4 * 7 + 4}`, items: [{ id: 'cookie', qty: 1 }] });
+  const n = w.pushes().length, sum = () => w.g('buildSummary')(); w.post({ type: 'cancel', id: r.id, key: r.sent.key }); eq(w.pushes().length, n, 'held back'); ok(/don't make them: #1/.test(sum()), sum());
+  w.advance(60); w.g('everyHour')(); ok(/don't make them: #1/.test(w.said(w.pushes().slice(n))), w.said(w.pushes().slice(n))); ok(!/don't make/.test(sum()), 'told once');
 });
 test('cancel online: frees the place, tells the owner once, not possible close to the day', () => {
   const w = bakery(), r = w.order(cake(3)), c = x => w.post({ type: 'cancel', id: x.id, key: x.sent.key }); w.press('confirm:1'); w.press('deposit:1'); eq([c(r).status, c(r).status], ['cancelled', 'cancelled']); eq(w.pushes().length, 2); ok(/โอนมาแล้ว 890/.test(w.said(w.pushes().slice(-1)))); ok(w.order(cake(3)).ok);

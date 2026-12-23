@@ -23,7 +23,7 @@ const SHOP = {
   // ---- how early to order ----
   daysAhead: 45,                  // customers can order up to this many days ahead
   count: 'days',                  // what a "day of notice" is: 'days' = every day, 'open' = only days the shop is open
-  cutoff: '',                     // '15:00' = an order after 15:00 needs one more day. '' = no cut-off
+  cutoff: '',                     // '15:00' = an order after 15:00 counts as sent the next day. '' = no cut-off
   big: null,                      // { group: 'box', from: 10, days: 2 } = 10 boxes or more need 2 days
 
   // ---- how much per day ----
@@ -65,7 +65,7 @@ const SHOP = {
 
   // ---- the rest ----
   holdHours: 24,                  // an order nobody answered keeps its place for this long
-  cancelBefore: 2880,             // customers can cancel online until this many minutes before (2880 = 2 days)
+  cancelBefore: 2880,             // customers can cancel online until this many minutes before (2880 = 2 days), and never after the cut-off of the day before
   keepDays: 90,                   // names, phones, addresses and notes are removed this many days after the pickup day. 0 = never
   foreignPhones: false,           // true = numbers from other countries are fine too
   summaryHour: 19,                // the evening message in LINE: what to make for the next open day

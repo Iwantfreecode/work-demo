@@ -49,7 +49,7 @@ const SHOP = {
   cancelBefore: 1200,
   keepDays: 90,
   foreignPhones: false,
-  summaryHour: 15,                // right after the cut-off: the cook list for the next open day is final
+  summaryHour: 15,                // right after the cut-off: the cook list for tomorrow is final. The message says so when a list isn't
   limits: { alerts10min: 15, alertsDay: 60, orders10min: 40, ordersDay: 200, openPerPhone: 3, waiting: 25 },
 
   theme: {

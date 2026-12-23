@@ -120,11 +120,11 @@ function write(clientDir, source, c) {
 
 /* "Order on Fri 14:00: from Mon": what the notice, the cut-off and the closed days really mean, so the client can say yes or no */
 function examples(shop, logic) {
-  const { S, firstDay, dayText, toMin } = new Function(`${shop}\n${logic}\nreturn { S: SHOP, firstDay, dayText, toMin };`)();
+  const { S, firstDay, daysBetween, dayText, toMin } = new Function(`${shop}\n${logic}\nreturn { S: SHOP, firstDay, daysBetween, dayText, toMin };`)();
   const cut = S.cutoff ? toMin(S.cutoff) : 0, kinds = [...new Set(S.menu.map((m) => m.days))].sort((a, b) => a - b);
-  // A week far away from any closed date: Friday 4, Saturday 5 and Monday 7 January 2030
-  const at = [["2030-01-07", cut ? cut - 60 : 600], ...(cut ? [["2030-01-07", cut + 60]] : []), ["2030-01-04", cut ? cut - 60 : 600], ...(cut ? [["2030-01-04", cut + 60]] : []), ["2030-01-05", 600]];
-  const say = (days) => at.map(([date, min]) => { const now = { date, min }, d = firstDay(S, { days }, now, []); return `${dayText(date, "en").slice(0, 3)} ${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")} → ${dayText(d, "en").slice(0, 3)}${d >= "2030-01-14" || (date < "2030-01-07" && d >= "2030-01-11") ? " a week later" : ""}`; }).join("; ");
+  // A week far away from any closed date: Friday 4, Saturday 5, Sunday 6 and Monday 7 January 2030
+  const at = [["2030-01-07", cut ? cut - 60 : 600], ...(cut ? [["2030-01-07", cut + 60]] : []), ["2030-01-04", cut ? cut - 60 : 600], ...(cut ? [["2030-01-04", cut + 60]] : []), ["2030-01-05", 600], ...(cut ? [["2030-01-06", cut + 60]] : [])];
+  const say = (days) => at.map(([date, min]) => { const now = { date, min }, d = firstDay(S, { days }, now, []); return `${dayText(date, "en").slice(0, 3)} ${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")} → ${dayText(d, "en").slice(0, 3)}${daysBetween(date, d) >= 7 ? " a week later" : ""}`; }).join("; ");
   const out = kinds.map((k) => `first day for ${S.menu.filter((m) => m.days === k).map((m) => m.th).slice(0, 4).join(", ")}${S.menu.filter((m) => m.days === k).length > 4 ? " and more" : ""}. Right? Order ${say(k)}`);
   if (S.big && !kinds.includes(S.big.days)) out.push(`first day for ${S.big.from} or more. Right? Order ${say(S.big.days)}`);
   return { S, out };
@@ -144,7 +144,7 @@ function check(clientDir, c, stop, ask) {
   else if (!/const TURNSTILE_SITE_KEY = "0x/.test(page)) stop.push("the \"are you a person\" check is off. A real shop needs it: without it a program can fill the days with fake orders. preorder-system/SETUP.md, step 11, then preorder.turnstile");
   const { S, out } = examples(shop, logic); ask.push(...out);
   ask.push(`how much in one day. Did the client say so? ${S.groups.map((g) => `${g.th}: ${g.perDay || "no limit"} a day, ${g.perOrder} in one order${g.extra ? ", only with a main item" : ""}`).join("; ")}${S.menu.filter((m) => m.perDay).map((m) => `; ${m.th}: ${m.perDay} a day`).join("")}`);
-  ask.push(`money. Did the client say so? ${S.pay.map((p) => `"${p.th}": ${p.before}% before the day`).join("; ")}; delivery ${S.deliver ? `"${S.deliver.th}", ${S.deliver.fee} baht, from ${S.deliver.from} pieces` : "none, pickup only"}; customers can cancel until ${S.cancelBefore / 60} hours before`);
+  ask.push(`money. Did the client say so? ${S.pay.map((p) => `"${p.th}": ${p.before}% before the day`).join("; ")}; delivery ${S.deliver ? `"${S.deliver.th}", ${S.deliver.fee} baht, from ${S.deliver.from} pieces` : "none, pickup only"}; customers can cancel until ${S.cancelBefore / 60} hours before${S.cutoff ? `, never after ${S.cutoff} the day before` : ""}`);
   ask.push(`times customers can pick: ${S.rounds.length ? S.rounds.join(", ") : `every ${S.step} min, the last one ${S.lastPickup} min before closing`}; up to ${S.daysAhead} days ahead. Did the client say so?`);
   const cake = S.menu.filter((m) => m.ask); ask.push(cake.length ? `asked for each piece: ${cake.map((m) => `${m.th} (${m.ask.join(", ")})`).join("; ")}` : "no item asks for a flavour, a text or a design. Right?");
   if (!S.lineId) ask.push('customers get no LINE answer: that needs the shop\'s "@" id in line');

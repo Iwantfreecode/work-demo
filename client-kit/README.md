@@ -119,7 +119,7 @@ By hand: the Custom look, `booking-system/SETUP.md` in the shop's own Google acc
 |---|---|
 | `script`, `turnstile`, `phone` | as in `system` |
 | `notice`, `count` | days of notice, and `"open"` (only days the shop is open count) or `"days"` (every day counts). Always 1 or more: no same-day orders |
-| `cutoff` | `"15:00"`: later orders count as the next day. `"-"` = none |
+| `cutoff` | `"15:00"`: later orders count as sent the next day, also when the shop is closed then. `"-"` = none |
 | `big` | `{ "limit": "ข้าวกล่อง", "from": 10, "days": 2 }` = 10 or more need 2 days, or `"-"` |
 | `days` | how far ahead customers can order |
 | `times`, `lastPickup` | minutes between pickup times and minutes before closing, or rounds: `["11:00", "12:00"]` |
@@ -127,11 +127,11 @@ By hand: the Custom look, `booking-system/SETUP.md` in the shop's own Google acc
 | `flavours` | `{ "th", "en" }`, for items that ask for one |
 | `delivery` | `{ "th", "en", "fee", "from" }` (`from` = fewest pieces), or `"-"` for pickup only |
 | `pay`, `payHow` | `{ "th", "en", "before" }`: percent to transfer before the day, 0 = all on the day. `payHow`: the line under it |
-| `cancelBefore`, `hold` | customers can cancel until this many hours before, hours an unanswered order keeps its place |
+| `cancelBefore`, `hold` | customers can cancel until this many hours before (never after the cut-off of the day before), hours an unanswered order keeps its place |
 | `busyDay`, `summaryHour`, `keepDays`, `foreignPhones`, `closed` | as in `system`. `summaryHour` is when the cook list for the next day arrives, so not before `cutoff` |
 
 Menu rows also take `limit` (a name from `limits`), `days` (its own notice), `ask` (`["flavour", "text", "design"]`, asked for each piece), `perDay` (its own daily limit), `on` (`["wed"]` = only that weekday) and `order: "no"`.
-The check works out examples, such as "Order Fri 15:00 → Tue". Send those to the client: rules in words are easy to misread.
+The check works out examples, such as "Order Mon 16:00 → Wed". Send those to the client: rules in words are easy to misread.
 
 By hand: the Custom look, `preorder-system/SETUP.md` in the shop's own Google account and LINE OA (about 30 minutes; paste `system/Code.gs` from the client's folder), one real test, and after every change of price, limit or day the script again. The shop must hold phone and chat orders in LINE (`กัน 25/12 เค้ก 2`), or those places stay open online.
 

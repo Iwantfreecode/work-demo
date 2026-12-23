@@ -35,26 +35,35 @@ const PAUSE_ALERT = {
     'A program is sending a lot of junk, so customers may not be able to order online for a while. Type "reopen" to try to open again.',
 };
 
-function warnText(count) {
+// Confirmed orders the customer cancelled while alerts were held back: the shop would still make them.
+function lostText(ids) {
+  const list = ids.slice(-30).map(id => '#' + id).join(' ') + (ids.length > 30 ? ` +${ids.length - 30}` : '');
+  return `❌ ลูกค้ายกเลิกออเดอร์ที่ยืนยันแล้ว ไม่ต้องทำ / Confirmed orders the customer cancelled, don't make them: ${list}`;
+}
+
+function warnText(warn) {
+  const count = warn.count;
   return `⚠️ ออเดอร์เข้าเยอะผิดปกติ มี ${count} การแจ้งเตือนที่ไม่ได้ส่งแยก\n` +
     'ออเดอร์บันทึกครบทุกรายการ พิมพ์ "รอ" เพื่อดูและยืนยัน\n' +
     `Unusually many orders: ${count} alert(s) were not sent one by one.\n` +
-    'Every order is saved. Type "waiting" to see and confirm them.';
+    'Every order is saved. Type "waiting" to see and confirm them.' + (warn.lost.length ? '\n\n' + lostText(warn.lost) : '');
 }
 
 // The counters live in one Script property, not the cache: the cache can drop a value at any time and forgets
 // after 6 hours, so a day count there could quietly start again from 0.
 // Only use readGuard ... saveGuard inside withLock, so two orders can't both write the same count.
 // slot = which 10 minutes we are in. muted = alerts held back that no warning has mentioned yet.
+// lost = confirmed orders cancelled among those.
 // told = the pauses the owner has heard about today. unsent = messages LINE didn't deliver and no email has mentioned yet.
 function readGuard() {
   let g = {};
   try { g = JSON.parse(props.getProperty('GUARD')) || {}; } catch (err) { /* broken value: start again */ }
   const day = bangkokNow().date, slot = Math.floor(Date.now() / 600000);
   if (g.day !== day || !g.told) {
-    g = { day: day, orders: 0, alerts: 0, warns: 0, told: {}, mails: 0, muted: g.muted || 0, warnAt: g.warnAt || 0,
+    g = { day: day, orders: 0, alerts: 0, warns: 0, told: {}, mails: 0, muted: g.muted || 0, lost: g.lost, warnAt: g.warnAt || 0,
       unsent: g.unsent || 0, mailAt: g.mailAt || 0 };
   }
+  if (!Array.isArray(g.lost)) g.lost = [];
   if (g.slot !== slot) Object.assign(g, { slot: slot, slotOrders: 0, slotAlerts: 0 });
   return g;
 }
@@ -74,12 +83,12 @@ function takeAlert(g) {
   return true;
 }
 
-// How many held-back alerts to warn about now. 0 = no warning (nothing held back, or warned less than an hour ago).
+// The held-back alerts to warn about now: { count, lost }. null = no warning (nothing held back, or warned less than an hour ago).
 function takeWarning(g) {
-  if (!g.muted || g.warns >= WARN_MAX_DAY || Date.now() - g.warnAt < 3600000) return 0;
-  const count = g.muted;
-  Object.assign(g, { muted: 0, warnAt: Date.now(), warns: g.warns + 1 });
-  return count;
+  if (!g.muted || g.warns >= WARN_MAX_DAY || Date.now() - g.warnAt < 3600000) return null;
+  const warn = { count: g.muted, lost: g.lost };
+  Object.assign(g, { muted: 0, lost: [], warnAt: Date.now(), warns: g.warns + 1 });
+  return warn;
 }
 
 // Over a limit? Returns null, or { full: true, tell } (tell = the text for the owner, '' if they already heard it).
@@ -222,12 +231,12 @@ function turnstileSecret() {
 // Hourly: tell the owner about alerts that were held back after the last warning.
 function reportHeldBack() {
   if (!readGuard().muted) return;                   // a quick look without the lock: usually there is nothing to do
-  const count = withLock(() => {
-    const guard = readGuard(), n = takeWarning(guard);
-    if (n) saveGuard(guard);
-    return n;
+  const warn = withLock(() => {
+    const guard = readGuard(), w = takeWarning(guard);
+    if (w) saveGuard(guard);
+    return w;
   });
-  if (count) tellOwners(warnText(count));
+  if (warn) tellOwners(warnText(warn));
 }
 
 

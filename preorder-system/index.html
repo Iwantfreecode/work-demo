@@ -387,10 +387,11 @@
         if (state.date && why(state.date)) { lost = dayText(state.date, lang); state.date = ''; state.start = null; }
         const all = Array.from({ length: SHOP.daysAhead + 1 }, (_, i) => addDays(n.date, i)).map(date => ({ date, why: why(date) }));
         const first = all.find(d => !d.why);
+        const last = first && SHOP.cutoff && lastOrderDay(SHOP, c, first.date, n, taken.closed);
         hint.textContent = !c ? (picked().length ? T('ของเพิ่มสั่งคู่กับเมนูหลัก เลือกเมนูหลักก่อน', 'Extras come with a main item. Pick one first') : T('เลือกเมนูก่อน แล้วปฏิทินจะบอกวันที่ทำทัน', 'Pick from the menu first, then the calendar shows the days that work'))
           : !first ? T('ช่วงนี้ไม่มีวันว่างสำหรับออเดอร์นี้ ลองลดจำนวน หรือทักร้าน', 'No free day for this order. Try fewer pieces, or contact the shop')
           : (lost ? T(`${lost} ทำออเดอร์นี้ไม่ได้แล้ว `, `${lost} doesn't work for this order any more. `) : '') + T(`เร็วสุด ${dayText(first.date, 'th')}`, `The earliest is ${dayText(first.date, 'en')}`) +
-            (SHOP.cutoff ? (n.min >= toMin(SHOP.cutoff) ? T(` (เลย ${SHOP.cutoff} แล้ว นับเพิ่มหนึ่งวัน)`, ` (after ${SHOP.cutoff}, so one day later)`) : T(` ถ้าสั่งก่อน ${SHOP.cutoff} วันนี้`, ` if you order before ${SHOP.cutoff} today`)) : '') +
+            (last ? T(` ถ้าสั่งก่อน ${SHOP.cutoff} ${last === n.date ? 'วันนี้' : dayText(last, 'th')}`, ` if you order before ${SHOP.cutoff} ${last === n.date ? 'today' : 'on ' + dayText(last, 'en')}`) : '') +
             (SHOP.big && (c.counts[SHOP.big.group] || 0) >= SHOP.big.from ? T(` · ${SHOP.big.from} ${groupUnit(SHOP.big.group)}ขึ้นไปสั่งล่วงหน้า ${SHOP.big.days} วัน`, ` · ${SHOP.big.from} or more need ${SHOP.big.days} days`) : '');
 
         const months = [];
@@ -647,7 +648,8 @@
         if (body.type === 'days') return Object.assign({ ok: true, now: now(), settings: settingsMark(SHOP) }, demoTaken());
         if (body.type === 'view') return view(old);
         if (body.type === 'cancel') { old.status = 'cancelled'; shopChat.push({ text: `❌ ลูกค้ายกเลิกออเดอร์ #${old.id} / Customer cancelled #${old.id}` }); return view(old); }
-        const c = readCart(SHOP, body), problem = dayProblem(SHOP, c, body.date, now(), demoTaken());
+        const c = readCart(SHOP, body), mine = demoOrders.filter(o => o.phone === body.phone && o.date === body.date && holdsPlace(SHOP, o, Date.now()));
+        const problem = dayProblem(SHOP, withOthers(SHOP, c, mine), body.date, now(), demoTaken());
         if (problem) return { ok: false, code: 'day', error: 'วันนั้นไม่ว่างแล้ว เลือกวันอื่น / That day is no longer free, please pick another' };
         const o = Object.assign({}, c, { id: nextId++, key: body.key, orderedAt: Date.now(), name: body.name, phone: body.phone, note: body.note, lang: body.lang, date: body.date, start: body.start, status: 'new', paid: 0, line: '' });
         demoOrders.push(o); shopChat.push({ card: o });
@@ -667,7 +669,7 @@
         draw();
       }
       function demoCook(date) {
-        shopChat.push({ me: `ทำ ${+date.slice(8)}/${+date.slice(5, 7)}` }, { text: cookText(SHOP, demoOrders, date, {}) }); draw();
+        shopChat.push({ me: `ทำ ${+date.slice(8)}/${+date.slice(5, 7)}` }, { text: cookText(SHOP, demoOrders, date, {}, now(), []) }); draw();
       }
       function drawChats() {
         const s = el('section'), grid = el('div', 'chats');
