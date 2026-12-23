@@ -276,16 +276,18 @@ function botCard(kind, lang, userId, intro) {
 
 // Opening status right now, in Bangkok: { open, text }
 function botOpenNow(lang, at) {
+  const shut = closedDates();                                        // days the owner closed in LINE (Code.gs)
   const t = new Date((at || Date.now()) + 7 * 3600000);              // Bangkok has no daylight saving
   const day = t.getUTCDay(), now = t.getUTCHours() + t.getUTCMinutes() / 60;
-  const h = BOT.hours[day];
+  const dateIn = d => new Date(t.getTime() + d * 86400000).toISOString().slice(0, 10);
+  const h = shut.includes(dateIn(0)) ? null : BOT.hours[day];
   const en = lang === 'en';
   if (h && now >= h[0] && now < h[1]) return { open: true, text: en ? `Open now · closes ${botHh(h[1])}` : `เปิดอยู่ · ปิด ${botHh(h[1])}` };
   if (h && now < h[0]) return { open: false, text: en ? `Closed · opens today ${botHh(h[0])}` : `ยังไม่เปิด · เปิดวันนี้ ${botHh(h[0])}` };
-  for (let d = 1; d <= 7; d++) {
+  for (let d = 1; d <= CLOSE_MAX_DAYS + 7; d++) {
     const n = BOT.hours[(day + d) % 7];
-    if (!n) continue;
-    const when = d === 1 ? (en ? 'tomorrow' : 'พรุ่งนี้') : botDayName((day + d) % 7, lang);
+    if (!n || shut.includes(dateIn(d))) continue;
+    const when = d === 1 ? (en ? 'tomorrow' : 'พรุ่งนี้') : d < 7 ? botDayName((day + d) % 7, lang) : (en ? '' : 'วันที่ ') + shortDay(dateIn(d));
     return { open: false, text: en ? `Closed · opens ${when} ${botHh(n[0])}` : `ปิดอยู่ · เปิด${when} ${botHh(n[0])}` };
   }
   return { open: false, text: en ? 'Closed' : 'ปิด' };
@@ -369,6 +371,7 @@ function botMenuCarousel(lang) {
 function botHoursCard(lang, at) {
   const en = lang === 'en';
   const s = botOpenNow(lang, at);
+  const extra = closedDates().filter(d => d >= bangkokNow().today).slice(0, 10).map(shortDay);
   const rows = botHoursLines(lang).map(r => bbox('horizontal', [bt(r[0], { color: '#5F6B64', flex: 2 }), bt(r[1], { flex: 3, align: 'end' })]));
   return flex(`${en ? BOT.name.en : BOT.name.th}: ${s.text}`, bubble([
     bt(en ? BOT.name.en : BOT.name.th, { weight: 'bold', size: 'lg' }),
@@ -378,9 +381,10 @@ function botHoursCard(lang, at) {
     ], { spacing: 'sm', alignItems: 'center' }),
     { type: 'separator' },
     bbox('vertical', rows, { spacing: 'xs' }),
+  ].concat(extra.length ? [bt((en ? 'Also closed: ' : 'ปิดพิเศษ: ') + extra.join(', '), { color: BOT.accent })] : [], [
     { type: 'separator' },
     bt(en ? BOT.address.en : BOT.address.th, { color: '#5F6B64' }),
-  ], [
+  ]), [
     bbtn(en ? 'Open in Google Maps' : 'เปิดใน Google Maps', bUri(BOT.mapUrl), true),
     bbtn(en ? 'Order ahead' : 'สั่งล่วงหน้า', bUri(BOT.orderUrl)),
   ]));
@@ -478,19 +482,26 @@ function botStaffOn(userId) {
 function botStaff(userId, lang) {
   const en = lang === 'en';
   const cache = CacheService.getScriptCache();
-  const already = botStaffOn(userId);
   try { cache.put('bstaff-' + userId, '1', BOT.staffMin * 60); } catch (e) { /* cache down: the bot keeps answering */ }
-  if (!already) {                                     // one alert per customer per quiet period (push = uses LINE quota)
-    const who = botDisplayName(userId) || (en ? 'A customer' : 'ลูกค้า');
-    getAdmins().forEach(to => lineCall('post', LINE_API + '/message/push', { to: to, messages: [{ type: 'text',
-      text: `💬 ${who} อยากคุยกับพนักงาน / wants to talk to staff\nตอบในแอป LINE OA → แชท / Reply in the LINE OA app → Chats` }] }));
+  // One alert per customer per quiet period, and STAFF_ALERT_MAX_DAY for everyone together (a push uses the LINE quota).
+  // This mark is separate from the quiet one: typing "bot" ends the quiet time, but must not allow a new alert.
+  const toldKey = 'bstaff-told-' + userId;
+  let told = Boolean(cache.get(toldKey));
+  if (!told) {
+    const left = takeDaily('staff', STAFF_ALERT_MAX_DAY);
+    if (left >= 0) {
+      try { cache.put(toldKey, '1', BOT.staffMin * 60); } catch (e) { /* the daily limit still holds */ }
+      const who = botDisplayName(userId) || (en ? 'A customer' : 'ลูกค้า');
+      told = tellOwners(`💬 ${who} อยากคุยกับพนักงาน / wants to talk to staff\nตอบในแอป LINE OA → แชท / Reply in the LINE OA app → Chats` + (left ? '' :
+        '\n\n⚠️ วันนี้จะไม่แจ้งเรื่องนี้อีก เปิดดูแชทเองด้วย / No more of these alerts today, please check the chats yourself.')) > 0;
+    }
   }
   const s = botOpenNow(lang);
   const when = s.open ? (en ? 'A staff member will answer here soon.' : 'พนักงานจะตอบในแชทนี้เร็วๆ นี้')
                       : (en ? `We're closed now (${s.text.replace(/^Closed · /, '')}). We'll answer when we open.` : `ตอนนี้ร้านปิด (${s.text.replace(/^(ปิดอยู่|ยังไม่เปิด) · /, '')}) จะตอบเมื่อร้านเปิด`);
   return [{ type: 'text', text: (en
-    ? `OK, I've told the staff 🙋\n${when}\nThe bot will stay quiet for ${BOT.staffMin} minutes. Type "bot" to come back.`
-    : `แจ้งพนักงานแล้วค่ะ 🙋\n${when}\nบอทจะเงียบ ${BOT.staffMin} นาที พิมพ์ "บอท" เพื่อกลับมาคุยกับบอท`),
+    ? `${told ? "OK, I've told the staff 🙋" : 'OK, please type your question here 🙋'}\n${when}\nThe bot will stay quiet for ${BOT.staffMin} minutes. Type "bot" to come back.`
+    : `${told ? 'แจ้งพนักงานแล้วค่ะ 🙋' : 'พิมพ์คำถามทิ้งไว้ได้เลยค่ะ 🙋'}\n${when}\nบอทจะเงียบ ${BOT.staffMin} นาที พิมพ์ "บอท" เพื่อกลับมาคุยกับบอท`),
     quickReply: { items: [botChip('bot', lang)] } }];
 }
 

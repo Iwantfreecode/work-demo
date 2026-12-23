@@ -9,7 +9,8 @@
  *   REGISTER_CODE  a code the shop owner types in LINE once
  *   (run setupCodes once and it makes both codes for you)
  * Optional: TURNSTILE_SECRET turns on the "are you a person" check (SETUP.md).
- * ADMIN_IDS, LAST_ID, GUARD and the other properties are saved by the script itself.
+ * Optional: ALERT_EMAIL = where to email an alert LINE couldn't deliver (default: the Google account that owns the script).
+ * ADMIN_IDS, LAST_ID, GUARD, CLOSED_DATES and the other properties are saved by the script itself.
  * Full steps: SETUP.md
  */
 
@@ -65,7 +66,11 @@ const WARN_MAX_DAY = 10;          // "many orders" warnings in a day
 // Over ORDER_MAX: the page says "please order at the counter". This keeps the sheet and Google's daily limits alive.
 const ORDER_MAX_10MIN = 100;
 const ORDER_MAX_DAY = 1000;
-const TURNSTILE_FAIL_MAX = 100;   // failed "are you a person" checks in 10 minutes before the page says "busy"
+// Failed "are you a person" checks before the page says "busy". Google allows 20,000 web calls a day, LINE alerts included.
+const TURNSTILE_FAIL_10MIN = 1000;
+const TURNSTILE_FAIL_DAY = 8000;
+const STAFF_ALERT_MAX_DAY = 20;   // chatbot "talk to staff" alerts in a day, all customers together
+const EMAIL_MAX_DAY = 20;         // emails in a day when LINE can't deliver (Google allows 100)
 
 const REGISTER_TRIES = 20;        // wrong owner codes from everyone together, then the code is deleted
 const REGISTER_HOURS = 23;        // an unused owner code is deleted by the daily summary once it is this old
@@ -129,6 +134,9 @@ const COMMANDS = {
 // Words that open the order board
 const BOARD_WORDS = ['ออเดอร์', 'orders'];        // ("board" logs in the web board, see Board.gs)
 
+const CLOSED_WORDS = ['วันปิด', 'closed days', 'closed'];
+const REOPEN_WORDS = ['เปิดรับออเดอร์', 'reopen'];
+
 // Messages starting with this are the "echo" of a button tap. We ignore them, the postback does the work.
 const ECHO_MARK = '✓';
 
@@ -142,7 +150,12 @@ const HELP_TEXT =
   'รับแล้ว 12 / picked 12 = ลูกค้ารับแล้ว จ่ายแล้ว / picked up and paid\n' +
   'ยกเลิก 12 / cancel 12 = ยกเลิก / cancel\n' +
   'ออเดอร์ / orders = รายการที่ค้าง / active orders\n' +
-  'สรุป / summary = ยอดวันนี้ / today\'s sales';
+  'สรุป / summary = ยอดวันนี้ / today\'s sales\n' +
+  'ปิด 31/12 / close 31/12 = ปิดรับทั้งวัน / closed that day\n' +
+  'เปิด 31/12 / open 31/12 = กลับมาเปิด / open again\n' +
+  'วันปิด / closed days = ดูวันที่ปิดไว้ / list them\n' +
+  'ยกเลิกทั้งหมด / cancel all = ล้างออเดอร์ปลอม / clear fake orders\n' +
+  'เปิดรับออเดอร์ / reopen = เปิดรับอีกครั้งหลังระบบหยุด / start again after a pause';
 
 // HELP_TEXT plus the board lines when the add-on is on. A function, not a const: Code.gs loads before Board.gs,
 // so a const up here can't read BOARD_ON yet.
@@ -170,13 +183,24 @@ function doPost(e) {
     // LINE sends {"events":[...]}. Apps Script can't read LINE's signature header,
     // so the secret key in the webhook URL is what proves the request came from our LINE setup.
     if (body.events) {
-      if (e.parameter.key !== props.getProperty('WEBHOOK_KEY')) return json({ ok: false });
-      body.events.forEach(handleLineEvent);
+      const key = props.getProperty('WEBHOOK_KEY');
+      if (!key || e.parameter.key !== key) return json({ ok: false });
+      // LINE can send several events at once. One that crashes must not lose the others (someone's Accept tap).
+      body.events.forEach(ev => {
+        try {
+          handleLineEvent(ev);
+        } catch (err) {
+          console.error('LINE event failed', err && err.stack || err);
+        }
+      });
       return json({ ok: true });
     }
 
     // Our order page sends {"type":"order", ...}
     if (body.type === 'order') return json(handleOrder(body));
+
+    // The order page asks which days the owner closed in LINE
+    if (body.type === 'closed') return json({ ok: true, closed: closedDates() });
 
     // The tablet board sends {"type":"board", ...} (Board.gs)
     if (body.type === 'board') return json(boardOn() ? handleBoard(body) : { ok: false, error: 'off' });
@@ -194,6 +218,13 @@ function handleOrder(order) {
   // Bots fill every field, people don't see this one. If it has text, it's spam.
   if (order.website) return { ok: true, id: 0 };
 
+  // The page makes one random key per order. The same key again = the order was saved but the answer got lost
+  // (bad signal): give the same answer, don't save it twice.
+  const cache = CacheService.getScriptCache();
+  const key = /^[0-9a-f]{32}$/.test(order.key) ? String(order.key) : '';
+  const before = savedAnswer(key);
+  if (before) return before;
+
   const name = oneLine(order.name).slice(0, 50);
   const phone = String(order.phone || '').replace(/[๐-๙]/g, thaiDigit).replace(/\D/g, '')
     .replace(/^(?:00)?660?(?=\d{8,9}$)/, '0');      // +66 81..., +66 (0) 81... → 081...
@@ -207,7 +238,7 @@ function handleOrder(order) {
   // We check it against the shop's hours ourselves and write the text ourselves,
   // so nothing the customer's browser sends is shown to the shop as it is.
   const now = bangkokNow();
-  const when = resolvePickup(order.pickup, now.today, now.minutes);
+  const when = resolvePickup(order.pickup, now.today, now.minutes, closedDates());
   if (!when.ok) return when;
   const pickup = when.text;
 
@@ -230,15 +261,16 @@ function handleOrder(order) {
   if (lines.length === 0) return { ok: false, error: 'ยังไม่ได้เลือกเมนู / No drinks selected' };
 
   // Far too many orders (see ORDER_MAX): say no before touching the sheet, the lock or Script properties.
-  const cache = CacheService.getScriptCache();
   if (cache.get('orders-full')) return { ok: false, error: FULL_TEXT };
 
   // One order per phone number every 30 seconds, so double-taps don't create two orders.
-  if (cache.get('recent-' + phone)) return { ok: false, error: 'เพิ่งสั่งไป รอสักครู่ / Just ordered, please wait a moment' };
+  // (The same key is one order sent again while the first try is still running: let it through to the lock.)
+  const recent = cache.get('recent-' + phone);
+  if (recent && !(key && recent === key)) return { ok: false, error: 'เพิ่งสั่งไป รอสักครู่ / Just ordered, please wait a moment' };
 
   const human = checkTurnstile(order.turnstile);
   if (!human.ok) return human;
-  cache.put('recent-' + phone, '1', 30);
+  cache.put('recent-' + phone, key || '1', 30);
 
   // Later orders get two alerts: now (Accept / Cancel) and again LEAD_MIN minutes before pickup.
   // If the start time has already passed (ordering 10 minutes before a later slot), the first alert is the full one.
@@ -250,6 +282,9 @@ function handleOrder(order) {
   let saved;
   try {
     saved = withLock(() => {
+      const again = savedAnswer(key);               // the first try finished while this one waited for the lock
+      if (again) return { again: again };
+
       const guard = readGuard();
       const full = ordersFull(guard);
       if (full) return full;
@@ -258,34 +293,46 @@ function handleOrder(order) {
       // A saved counter, not the row count, so deleting a row never repeats a number.
       const next = Number(props.getProperty('LAST_ID') || 0) + 1;
       props.setProperty('LAST_ID', String(next));
-      // sheetText: a name like "=1+1" must stay text, not become a formula in the shop's sheet.
-      sheet.appendRow([next, new Date(), sheetText(name), "'" + phone, lines.join('\n'), total, pickup, sheetText(note),
-                       STATUS.new, PAY.atPickup, "'" + when.at, alert]);
+      // Counted before the row is written: a crash here must not answer "busy" for an order that was saved.
       guard.orders++;
       guard.slotOrders++;
       const send = takeAlert(guard);
       const warn = takeWarning(guard);
       saveGuard(guard);
+      // sheetText: a name like "=1+1" must stay text, not become a formula in the shop's sheet.
+      sheet.appendRow([next, new Date(), sheetText(name), "'" + phone, lines.join('\n'), total, pickup, sheetText(note),
+                       STATUS.new, PAY.atPickup, "'" + when.at, alert]);
+      if (key) {
+        try {
+          cache.put('order-' + key, JSON.stringify({ ok: true, id: next, total: total, pickup: pickup }), 21600);
+        } catch (err) { /* only the double-send protection is lost, not the order */ }
+      }
       return { id: next, send: send, warn: warn };
     });
   } catch (err) {
     cache.remove('recent-' + phone);                // Sheets crashed: nothing saved, so the retry must not be blocked
     throw err;                                      // doPost answers "busy, try again"
   }
+  if (saved && saved.again) return saved.again;
   if (saved === null || saved.full) {
     cache.remove('recent-' + phone);                // nothing saved, so the retry must not be blocked
-    if (saved && saved.tell) tellOwners(FULL_ALERT);
+    if (saved && saved.tell) tellOwners(saved.tell);
     return { ok: false, error: saved ? FULL_TEXT : BUSY_TEXT };
   }
   const id = saved.id;
   // The order is saved. Even if LINE or the board fails here, the customer must see "Order received", not an error
   // (an error would make them order twice). The order is in the sheet either way.
   bumpBoard();                                      // the tablet board shows it on its next poll
-  try {
-    if (saved.send) pushOrderCard({ id: id, name: name, phone: phone, items: lines, total: total, pickup: pickup, note: note,
-                    status: STATUS.new, payment: PAY.atPickup, at: when.at, alert: alert });
-  } catch (err) {
-    console.error('Order #' + id + ' saved, but the LINE alert failed', err);
+  if (saved.send) {
+    const o = { id: id, name: name, phone: phone, items: lines, total: total, pickup: pickup, note: note,
+                status: STATUS.new, payment: PAY.atPickup, at: when.at, alert: alert };
+    let delivered = 0;
+    try {
+      delivered = pushOrderCard(o);
+    } catch (err) {
+      console.error('Order #' + id + ' saved, but the LINE alert failed', err);
+    }
+    if (!delivered) emailOrder(o);
   }
   if (saved.warn) tellOwners(warnText(saved.warn));
 
@@ -295,8 +342,23 @@ function handleOrder(order) {
 
 // ========== Fake-order protection ==========
 const FULL_TEXT = 'ออเดอร์ออนไลน์เยอะเกินไปตอนนี้ กรุณาสั่งที่ร้าน / Too many online orders right now, please order at the counter';
-const FULL_ALERT = '⚠️ ออเดอร์เข้าเยอะผิดปกติมาก ระบบหยุดรับออเดอร์ออนไลน์ชั่วคราว อาจมีคนส่งออเดอร์ปลอม\n' +
-  'Far too many orders came in, so online ordering is paused for now. Someone may be sending fake orders.';
+const FULL_ALERT = {
+  slot: '⚠️ ออเดอร์เข้าเยอะผิดปกติมาก ระบบหยุดรับออเดอร์ออนไลน์ไม่เกิน 10 นาที อาจมีคนส่งออเดอร์ปลอม\n' +
+    'Far too many orders came in, so online ordering is paused for up to 10 minutes. Someone may be sending fake orders.',
+  day: '⚠️ ออเดอร์วันนี้เยอะผิดปกติมาก ระบบหยุดรับออเดอร์ออนไลน์ถึงเที่ยงคืน\nล้างออเดอร์ปลอม: พิมพ์ "ยกเลิกทั้งหมด" แล้วเปิดรับใหม่: พิมพ์ "เปิดรับออเดอร์"\n' +
+    'Far too many orders today, so online ordering is paused until midnight.\nClear the fakes: type "cancel all". Then type "reopen".',
+};
+const TURNSTILE_ALERT = '⚠️ มีโปรแกรมยิงหน้าสั่งซื้อไม่หยุด ลูกค้าจริงอาจสั่งออนไลน์ไม่ได้ชั่วคราว ติดต่อคนดูแลเว็บ\n' +
+  'A program keeps hitting the order page, so real customers may not be able to order online for a while. Contact whoever looks after your website.';
+
+// The answer already given for this order key, or null.
+function savedAnswer(key) {
+  try {
+    return key ? JSON.parse(CacheService.getScriptCache().get('order-' + key)) : null;
+  } catch (err) {
+    return null;
+  }
+}
 
 function warnText(count) {
   return `⚠️ ออเดอร์เข้าเยอะผิดปกติ มี ${count} การแจ้งเตือนที่ไม่ได้ส่งแยก\n` +
@@ -314,8 +376,9 @@ function readGuard() {
   try { g = JSON.parse(props.getProperty('GUARD')) || {}; } catch (err) { /* broken value: start again */ }
   const day = bangkokNow().today, slot = Math.floor(Date.now() / 600000);
   if (g.day !== day) {
-    g = { day: day, orders: 0, alerts: 0, warns: 0, fullTold: false, muted: g.muted || 0, warnAt: g.warnAt || 0 };
+    g = { day: day, orders: 0, alerts: 0, warns: 0, staff: 0, emails: 0, told: {}, muted: g.muted || 0, warnAt: g.warnAt || 0 };
   }
+  if (!g.told) g.told = {};
   if (g.slot !== slot) Object.assign(g, { slot: slot, slotOrders: 0, slotAlerts: 0 });
   return g;
 }
@@ -343,29 +406,87 @@ function takeWarning(g) {
   return count;
 }
 
-// Over ORDER_MAX? Returns null, or { full: true, tell } (tell = the first time today, so the owner hears it once).
+// Over ORDER_MAX? Returns null, or { full: true, tell }. tell = the message for the owner, or '' if they already got it
+// today. The 10-minute and the all-day pause are told separately: the second one needs the owner to do something.
 // The cache note lets the next requests be refused without the lock.
 function ordersFull(g) {
   const dayFull = g.orders >= ORDER_MAX_DAY;
   if (!dayFull && g.slotOrders < ORDER_MAX_10MIN) return null;
   const left = dayFull ? (1440 - bangkokNow().minutes) * 60 : Math.ceil(((g.slot + 1) * 600000 - Date.now()) / 1000);
   CacheService.getScriptCache().put('orders-full', '1', Math.max(1, Math.min(left, 21600)));
-  const tell = !g.fullTold;
-  if (tell) {
-    g.fullTold = true;
+  const kind = dayFull ? 'day' : 'slot';
+  if (g.told[kind]) return { full: true, tell: '' };
+  g.told[kind] = true;
+  saveGuard(g);
+  return { full: true, tell: FULL_ALERT[kind] };
+}
+
+// One more of something that has a daily limit ('staff' or 'emails'). Returns how many are left after this one,
+// or -1 when the limit is reached (or the script is busy). Not for use inside withLock.
+function takeDaily(counter, max) {
+  const left = withLock(() => {
+    const g = readGuard();
+    if ((g[counter] || 0) >= max) return -1;
+    g[counter] = (g[counter] || 0) + 1;
     saveGuard(g);
-  }
-  return { full: true, tell: tell };
+    return max - g[counter];
+  });
+  return left === null ? -1 : left;
+}
+
+// "reopen": the owner has dealt with a flood. All counters start again.
+function replyReopen(replyToken) {
+  const done = withLock(() => {
+    const g = readGuard();
+    saveGuard(Object.assign(g, { orders: 0, slotOrders: 0, alerts: 0, slotAlerts: 0, warns: 0, muted: 0, told: {} }));
+    const cache = CacheService.getScriptCache();
+    ['orders-full', turnstileKeys().slot, turnstileKeys().day].forEach(k => cache.remove(k));
+    return true;
+  });
+  reply(replyToken, done ? 'เปิดรับออเดอร์ออนไลน์แล้ว ✓ / Online ordering is open ✓' : BUSY_TEXT);
 }
 
 // A warning must never break the order or the timer it came from.
 function tellOwners(text, list) {
   try {
-    return pushTo(list || getAdmins(), text);
+    const to = list || getAdmins();
+    if (!to.length) return 0;
+    let sent = 0;
+    try { sent = pushTo(to, text); } catch (err) { console.error('LINE warning failed', err); }
+    return sent || (emailOwner('แจ้งเตือนจากระบบออเดอร์ / Order system warning', text) ? 1 : 0);
   } catch (err) {
     console.error('Warning to owners failed', err);
     return 0;
   }
+}
+
+// When LINE's messages for the month run out, every alert fails and nobody would know about new orders.
+// Then the alert goes by email: free, and sent from the shop's own Google account. Never throws.
+function emailOwner(subject, text) {
+  try {
+    if (typeof MailApp === 'undefined') return false;             // the demo page has no email
+    const to = props.getProperty('ALERT_EMAIL') || Session.getEffectiveUser().getEmail();
+    if (!to) return false;
+    const left = takeDaily('emails', EMAIL_MAX_DAY);
+    if (left < 0) return false;
+    MailApp.sendEmail({ to: to, name: SHOP_NAME, subject: subject, body: text +
+      '\n\n---\nส่งทางอีเมลเพราะส่งทาง LINE ไม่ได้ ข้อความ LINE เดือนนี้อาจหมด เช็กใน LINE OA Manager\n' +
+      'Sent by email because LINE didn\'t deliver it. This month\'s LINE messages may be used up: check LINE OA Manager.' +
+      (left ? '' : '\n\nนี่คืออีเมลสุดท้ายของวันนี้ ออเดอร์ต่อไปดูในชีต\nThis is the last email today. Look in the Sheet for more orders.') });
+    return true;
+  } catch (err) {
+    console.error('Email to the owner failed. Run testEmail once to give permission.', err);
+    return false;
+  }
+}
+
+function emailOrder(o) {
+  return emailOwner((o.startNow ? `ถึงเวลาเริ่มทำ #${o.id} / Time to start #${o.id}` : `ออเดอร์ใหม่ #${o.id} / New order #${o.id}`), orderText(o));
+}
+
+// Run this once from the editor after setup: Google asks for permission to send email, and you get a test one.
+function testEmail() {
+  console.log(emailOwner('ทดสอบ / Test', 'ทดสอบ ✓ / Test ✓') ? 'Email sent.' : 'Email NOT sent, see the error above.');
 }
 
 // Cloudflare Turnstile (free): checks that a person, not a program, sent the order. Off until the TURNSTILE_SECRET
@@ -381,9 +502,12 @@ function checkTurnstile(token) {
   // Every check is one web call, and Google allows 20,000 a day. LINE alerts use the same allowance,
   // so junk tokens must not eat it up.
   const cache = CacheService.getScriptCache();
-  const failKey = 'turnstile-fail-' + Math.floor(Date.now() / 600000);
-  const fails = Number(cache.get(failKey) || 0);
-  if (fails >= TURNSTILE_FAIL_MAX) return { ok: false, error: FULL_TEXT };
+  const keys = turnstileKeys();
+  const slotFails = Number(cache.get(keys.slot) || 0), dayFails = Number(cache.get(keys.day) || 0);
+  if (slotFails >= TURNSTILE_FAIL_10MIN || dayFails >= TURNSTILE_FAIL_DAY) {
+    tellTurnstile(cache);
+    return { ok: false, error: FULL_TEXT };
+  }
 
   let answer;
   try {
@@ -403,8 +527,27 @@ function checkTurnstile(token) {
     console.error('Turnstile is not working, order let through. Check TURNSTILE_SECRET.', codes);
     return { ok: true };
   }
-  cache.put(failKey, String(fails + 1), 600);
+  cache.put(keys.slot, String(slotFails + 1), 600);
+  cache.put(keys.day, String(dayFails + 1), 21600);
   return failed;
+}
+
+function turnstileKeys() {
+  return { slot: 'turnstile-fail-' + Math.floor(Date.now() / 600000), day: 'turnstile-fail-' + bangkokNow().today };
+}
+
+// The owner hears once a day that junk is blocking real orders. The cache note keeps the flood itself away from the lock.
+function tellTurnstile(cache) {
+  if (cache.get('turnstile-told')) return;
+  cache.put('turnstile-told', '1', 600);
+  const first = withLock(() => {
+    const g = readGuard();
+    if (g.told.turnstile) return false;
+    g.told.turnstile = true;
+    saveGuard(g);
+    return true;
+  });
+  if (first) tellOwners(TURNSTILE_ALERT);
 }
 
 // Remembered for 5 minutes, so junk orders don't use up Google's daily Script property reads.
@@ -464,27 +607,101 @@ function dayMinutes(day) {
   return h ? [h[0] * 60, h[1] * 60] : [1, 0];
 }
 
+// Days the owner closed in LINE ("ปิด 31/12"), as ['2026-12-31', ...]. Cached, because every page view asks.
+function closedDates() {
+  const cache = CacheService.getScriptCache();
+  try {
+    const hit = cache.get('closed-dates');
+    if (hit) return JSON.parse(hit);
+  } catch (err) { /* broken cache entry: read the property */ }
+  let list = [];
+  try { list = JSON.parse(props.getProperty('CLOSED_DATES')) || []; } catch (err) { /* broken value: nothing closed */ }
+  try { cache.put('closed-dates', JSON.stringify(list), 300); } catch (err) { /* only a speed-up */ }
+  return list;
+}
+
+const TODAY_WORDS = { 'วันนี้': 0, 'today': 0, 'พรุ่งนี้': 1, 'tomorrow': 1 };
+const CLOSE_MAX_DAYS = 60;
+
+function addDays(date, n) {
+  return new Date(parseDay(date).getTime() + n * 86400000).toISOString().slice(0, 10);
+}
+
+// "31/12" → the next 31 December from that day on ('2026-12-31'), "วันนี้" → today. null = not a real date.
+function readDay(text, from, today) {
+  if (hasOwn(TODAY_WORDS, text)) return addDays(today, TODAY_WORDS[text]);
+  const m = text.match(/^(\d{1,2})\/(\d{1,2})$/);
+  if (!m) return null;
+  const pad = n => String(n).padStart(2, '0');
+  for (let y = +from.slice(0, 4), end = y + 1; y <= end; y++) {
+    const date = `${y}-${pad(m[2])}-${pad(m[1])}`;
+    if (parseDay(date) && date >= from) return date;
+  }
+  return null;
+}
+
+function shortDay(date) {
+  return `${+date.slice(8)}/${+date.slice(5, 7)}`;
+}
+
+// "ปิด 31/12", "ปิด 31/12-2/1", "ปิด วันนี้", "เปิด 31/12". Returns null when it isn't such a command, otherwise the answer.
+function closeDays(text) {
+  const m = text.match(/^(ปิด|close|เปิด|open)\s*(\d{1,2}\/\d{1,2}|วันนี้|พรุ่งนี้|today|tomorrow)(?:\s*(?:-|–|ถึง|to)\s*(\d{1,2}\/\d{1,2}))?$/);
+  if (!m) return null;
+  const today = bangkokNow().today, shut = m[1] === 'ปิด' || m[1] === 'close';
+  const from = readDay(m[2], today, today), to = from && (m[3] ? readDay(m[3], from, today) : from);
+  const days = to ? Math.round((parseDay(to) - parseDay(from)) / 86400000) + 1 : 0;
+  if (!days || days > CLOSE_MAX_DAYS) return `วันที่ไม่ถูกต้อง เช่น ปิด 31/12 หรือ ปิด 31/12-2/1 (ไม่เกิน ${CLOSE_MAX_DAYS} วัน)\nCheck the date, e.g. close 31/12 or close 31/12-2/1 (up to ${CLOSE_MAX_DAYS} days)`;
+
+  const picked = Array.from({ length: days }, (_, i) => addDays(from, i));
+  const list = withLock(() => {
+    CacheService.getScriptCache().remove('closed-dates');           // read the real value, not a 5-minute-old one
+    const others = closedDates().filter(d => d >= today && !picked.includes(d));      // past days drop off here
+    const next = (shut ? others.concat(picked) : others).sort();
+    props.setProperty('CLOSED_DATES', JSON.stringify(next));
+    CacheService.getScriptCache().remove('closed-dates');
+    return next;
+  });
+  if (!list) return BUSY_TEXT;
+
+  const range = from === to ? shortDay(from) : `${shortDay(from)}-${shortDay(to)}`;
+  if (!shut) return `✓ เปิดรับออเดอร์ ${range} แล้ว / Open again: ${range}`;
+  const there = activeOrders().filter(o => picked.includes(String(o.at).slice(0, 10)));
+  return `✓ ปิดรับออเดอร์ ${range} แล้ว / Closed: ${range}` + (there.length
+    ? `\n⚠️ มีออเดอร์นัดรับช่วงนั้นอยู่แล้ว ติดต่อลูกค้าด้วย / Orders already due then, please contact them:\n` +
+      there.slice(0, 20).map(o => `#${o.id} ${o.name} ${formatPhone(o.phone)} ${shortPickup(o, today)}`).join('\n') + (there.length > 20 ? `\n+${there.length - 20}` : '')
+    : '');
+}
+
+function closedList() {
+  const days = closedDates().filter(d => d >= bangkokNow().today).map(shortDay);
+  return days.length ? 'วันที่ปิดไว้ / Closed days: ' + days.join(', ') : 'ยังไม่ได้ปิดวันไหนเป็นพิเศษ / No extra closed days';
+}
+
 // Pure function (no Google services), so it can be tested outside Apps Script.
-// today = 'yyyy-MM-dd' in Bangkok, nowMin = minutes since midnight in Bangkok.
+// today = 'yyyy-MM-dd' in Bangkok, nowMin = minutes since midnight in Bangkok, closed = extra closed dates (closedDates).
 // Returns { ok: true, text, at } with the text for LINE and the sheet (at = 'yyyy-MM-dd HH:mm', used to sort the board), or { ok: false, error }.
-function resolvePickup(pickup, today, nowMin) {
+function resolvePickup(pickup, today, nowMin, closed) {
   const bad = { ok: false, error: 'เวลารับไม่ถูกต้อง รีเฟรชหน้าแล้วลองใหม่ / Invalid pickup time, please refresh and try again' };
   if (!pickup || typeof pickup !== 'object') return bad;
 
   if (pickup.type === 'asap') {
     const [open, close] = dayMinutes(parseDay(today));
-    if (nowMin < open || nowMin + PREP_MIN > close) {
+    if ((closed || []).includes(today) || nowMin < open || nowMin + PREP_MIN > close) {
       return { ok: false, error: `ร้านปิดแล้ว เลือก "สั่งล่วงหน้า" / Shop is closed, please choose "Order for later"` };
     }
     return { ok: true, kind: 'asap', text: `รับเลย / ASAP ~${hhmm(nowMin + PREP_MIN)}`, at: `${today} ${hhmm(nowMin + PREP_MIN)}` };
   }
 
   if (pickup.type === 'later') {
+    // Text only: a list like ["2026-12-31"] turns into the same text, but would slip past the closed-day check.
+    if (typeof pickup.date !== 'string' || typeof pickup.time !== 'string') return bad;
     const day = parseDay(pickup.date);
     const t = String(pickup.time || '').match(/^(\d{2}):(\d{2})$/);
     if (!day || !t) return bad;
     const mins = +t[1] * 60 + +t[2];
     const [open, close] = dayMinutes(day);
+    if ((closed || []).includes(pickup.date)) return { ok: false, error: `ร้านปิดวันที่ ${shortDay(pickup.date)} เลือกวันอื่น / Closed on ${shortDay(pickup.date)}, please pick another day` };
     if (open > close) return { ok: false, error: `ร้านปิดวัน${TH_DAYS[day.getUTCDay()]} เลือกวันอื่น / Closed on ${EN_DAYS[day.getUTCDay()]}, please pick another day` };
     if (+t[2] > 59 || mins % SLOT_MIN !== 0 || mins < open || mins > close) {
       return { ok: false, error: `ร้านเปิด ${hhmm(open)}–${hhmm(close)} / Open ${hhmm(open)}–${hhmm(close)}` };
@@ -532,6 +749,16 @@ function handleLineEvent(ev) {
   const cmd = text.match(/^(\S+)\s*#?(\d+)$/);
   const action = cmd && hasOwn(COMMANDS, cmd[1].toLowerCase()) && COMMANDS[cmd[1].toLowerCase()];
   if (action) return runAction(ev.replyToken, action, Number(cmd[2]));
+
+  const lower = text.toLowerCase().replace(/\s+/g, ' ');
+  const closing = closeDays(lower);
+  if (closing) return reply(ev.replyToken, closing);
+  if (CLOSED_WORDS.includes(lower)) return reply(ev.replyToken, closedList());
+  if (REOPEN_WORDS.includes(lower)) return replyReopen(ev.replyToken);
+  const all = lower.match(/^(?:ยกเลิกทั้งหมด|cancel all) ?(\d+)?$/);
+  if (all) return reply(ev.replyToken, cancelAll(userId, all[1] ? Number(all[1]) : 0));
+  const page = lower.match(/^(\S+) ?(\d{1,3})$/);                 // "ออเดอร์ 2" = the next page of the board
+  if (page && BOARD_WORDS.includes(page[1])) return replyBoard(ev.replyToken, '', Number(page[2]));
 
   if (BOARD_WORDS.includes(text.toLowerCase())) return replyBoard(ev.replyToken, '');
   if (boardOn() && PAIR_WORDS.includes(text.toLowerCase())) return replyPairCode(ev.replyToken);
@@ -804,6 +1031,12 @@ function sendStartAlerts() {
       console.error('Start alert #' + o.id + ' failed', err);
     }
     if (delivered > 0) return;
+    // Tried again every 5 minutes, but emailed only once.
+    const cache = CacheService.getScriptCache();
+    if (!cache.get('mailed-' + o.id)) {
+      cache.put('mailed-' + o.id, '1', 21600);
+      emailOrder(Object.assign({}, o, { startNow: true }));
+    }
     const found = findOrder(o.id);
     if (found) getSheet().getRange(found.row, COL.alert).setValue(ALERT.later);
     if (o.status === STATUS.new) withLock(refundAlert);
@@ -953,7 +1186,7 @@ function sheetText(s) {
 // Customer text on one line. Without this, a name with a line break could fake a line in the LINE message
 // ("Total: 0"). Also drops the invisible characters that make text run backwards.
 function oneLine(text) {
-  return String(text || '').replace(/[\u202A-\u202E\u2066-\u2069]/g, '').replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029\s]+/g, ' ').trim();
+  return (typeof text === 'string' ? text : '').replace(/[\u202A-\u202E\u2066-\u2069]/g, '').replace(/[\u0000-\u001F\u007F-\u009F\u2028\u2029\s]+/g, ' ').trim();
 }
 
 // "๘" → "8" (some people type phone numbers with Thai digits)
@@ -1075,6 +1308,48 @@ function applyAction(action, id) {
 }
 
 
+// After a flood of fake orders: "ยกเลิกทั้งหมด" answers with how many new orders there are, "ยกเลิกทั้งหมด 100" cancels them.
+// Orders the owner accepted are never touched. The number is remembered with the newest order at that moment, so orders
+// that arrive in between are left alone and a flood that is still going can't change the number.
+function cancelAll(userId, count) {
+  const cache = CacheService.getScriptCache();
+  const askKey = 'cancel-all-' + userId;
+  const waiting = () => openRows().filter(r => r.values[COL.status - 1] === STATUS.new);
+  if (count) {
+    const done = withLock(() => {
+      let asked = null;
+      try { asked = JSON.parse(cache.get(askKey)); } catch (err) { /* ask again below */ }
+      const rows = waiting();
+      if (!(asked && asked.count === count) && rows.length !== count) return -1;
+      const upTo = asked && asked.count === count ? asked.upTo : Infinity;
+      const hit = rows.filter(r => Number(r.values[COL.id - 1]) <= upTo).map(r => r.row);
+      const sheet = getSheet();
+      // Whole blocks of rows at once: one call per row would be too slow after a big flood.
+      for (let i = 0; i < hit.length; i++) {
+        const first = i;
+        while (hit[i + 1] === hit[i] + 1) i++;
+        sheet.getRange(hit[first], COL.status, i - first + 1, 1).setValue(STATUS.cancelled);
+      }
+      cache.remove(askKey);
+      return hit.length;
+    });
+    if (done === null) return BUSY_TEXT;
+    if (done >= 0) {
+      bumpBoard();
+      return `ยกเลิกแล้ว ${done} ออเดอร์ / Cancelled ${done} order(s) ✓` + (cache.get('orders-full')
+        ? '\nระบบยังหยุดรับออเดอร์อยู่ พิมพ์ "เปิดรับออเดอร์" / Online ordering is still paused: type "reopen"' : '');
+    }
+  }
+  const rows = waiting();
+  if (!rows.length) return 'ไม่มีออเดอร์ใหม่ที่รอยืนยัน / No new orders waiting';
+  cache.put(askKey, JSON.stringify({ count: rows.length, upTo: Math.max(...rows.map(r => Number(r.values[COL.id - 1]))) }), 900);
+  return `มีออเดอร์ใหม่ที่ยังไม่ได้กดรับ ${rows.length} รายการ อาจมีออเดอร์จริงปนอยู่\n` +
+    `1. พิมพ์ "ออเดอร์" แล้วกดรับออเดอร์จริงก่อน (หน้าถัดไป: "ออเดอร์ 2")\n2. พิมพ์ "ยกเลิกทั้งหมด ${rows.length}" ภายใน 15 นาที\n\n` +
+    `${rows.length} new order(s) not accepted yet. Real ones may be in there.\n` +
+    `1. Type "orders" and accept the real ones first (next page: "orders 2")\n2. Type "cancel all ${rows.length}" within 15 minutes`;
+}
+
+
 // ========== The order board (all active orders in one list) ==========
 // For a busy shop: one list, soonest pickup first, one tap per order. It refreshes after every tap,
 // so the owner never has to scroll back through old cards.
@@ -1092,7 +1367,7 @@ function shortPickup(o, today) {
   return o.at.slice(0, 10) === today ? o.at.slice(11) : `${+o.at.slice(8, 10)}/${+o.at.slice(5, 7)} ${o.at.slice(11)}`;
 }
 
-function boardMessage(orders) {
+function boardMessage(orders, page) {
   const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
   const now = Utilities.formatDate(new Date(), TZ, 'HH:mm');
   const text = (t, extra) => Object.assign({ type: 'text', text: String(t), size: 'md', color: '#222222' }, extra);
@@ -1132,7 +1407,9 @@ function boardMessage(orders) {
   };
 
   const body = [];
-  const shown = working.concat(later).slice(0, BOARD_MAX);
+  const from = boardFrom(orders, page);
+  const shown = working.concat(later).slice(from, from + BOARD_MAX);
+  const more = orders.length - from - shown.length;
   shown.forEach((o, i) => {
     if (i) body.push({ type: 'separator' });
     if (waiting(o) && (i === 0 || !waiting(shown[i - 1]))) body.push(text('ล่วงหน้า / Later', { size: 'sm', weight: 'bold', color: '#707070' }));
@@ -1140,8 +1417,9 @@ function boardMessage(orders) {
   });
   const rows = shown;
   if (!rows.length) body.push(text('ไม่มีออเดอร์ค้าง / Nothing pending ✓', { weight: 'bold' }));
-  if (orders.length > BOARD_MAX) {
-    body.push(text(`อีก ${orders.length - BOARD_MAX} ออเดอร์ ทำรายการข้างบนก่อน / ${orders.length - BOARD_MAX} more, finish the top ones first`,
+  if (more > 0) {
+    const next = from / BOARD_MAX + 2;
+    body.push(text(`อีก ${more} ออเดอร์ พิมพ์ "ออเดอร์ ${next}" / ${more} more, type "orders ${next}"`,
                    { size: 'sm', color: '#707070', wrap: true }));
   }
 
@@ -1159,12 +1437,19 @@ function boardMessage(orders) {
               contents: [ text(`อัปเดต ${now} / Updated ${now}`, { size: 'sm', color: '#707070' }) ] } } };
 }
 
+// Where a page of the board starts. A page past the end shows the last one.
+function boardFrom(orders, page) {
+  const pages = Math.max(1, Math.ceil(orders.length / BOARD_MAX));
+  return (Math.min(Math.max(page || 1, 1), pages) - 1) * BOARD_MAX;
+}
+
 // Plain text version of the board, if LINE ever refuses the card.
-function boardText(orders) {
+function boardText(orders, page) {
+  const from = boardFrom(orders, page);
   const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
   if (!orders.length) return 'ไม่มีออเดอร์ค้าง / Nothing pending ✓';
   return '📋 ออเดอร์ที่ค้าง / Active orders\n' +
-    orders.slice(0, BOARD_MAX).map(o => `#${o.id} ${o.name} · ${shortPickup(o, today)} · ฿${o.total} · ${o.status}`).join('\n');
+    orders.slice(from, from + BOARD_MAX).map(o => `#${o.id} ${o.name} · ${shortPickup(o, today)} · ฿${o.total} · ${o.status}`).join('\n');
 }
 
 
@@ -1322,12 +1607,12 @@ function reply(replyToken, messages) {
 }
 
 // Answer with the board (and a short text first when something was refused).
-function replyBoard(replyToken, note) {
+function replyBoard(replyToken, note, page) {
   const orders = activeOrders();
   const messages = note ? [{ type: 'text', text: note }] : [];
-  messages.push(boardMessage(orders));
+  messages.push(boardMessage(orders, page));
   if (!lineApi('reply', { replyToken: replyToken, messages: messages })) {
-    reply(replyToken, [note, boardText(orders)].filter(Boolean).join('\n\n'));
+    reply(replyToken, [note, boardText(orders, page)].filter(Boolean).join('\n\n'));
   }
 }
 

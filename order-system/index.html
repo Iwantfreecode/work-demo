@@ -108,9 +108,9 @@
         <label for="note">หมายเหตุ (ถ้ามี) <span class="en">Note (optional)</span></label>
         <textarea id="note" rows="2" maxlength="120" placeholder="เช่น หวานน้อย / e.g. less sweet"></textarea>
         <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <p class="privacy">ร้านใช้ชื่อ เบอร์โทร และออเดอร์ของคุณเพื่อเตรียมออเดอร์นี้เท่านั้น ข้อมูลเก็บใน Google Sheets และส่งให้ร้านทาง LINE
+        <p class="privacy">ร้านใช้ชื่อ เบอร์โทร และออเดอร์ของคุณเพื่อเตรียมออเดอร์นี้เท่านั้น ข้อมูลเก็บใน Google Sheets และส่งให้ร้านทาง LINE หรืออีเมล
           ร้านลบชื่อ เบอร์ และหมายเหตุออกจากบันทึกออเดอร์หลัง 90 วัน อยากให้ลบก่อน แจ้งที่ร้านได้
-          <span class="en">The shop uses your name, phone and order only to prepare this order. They are kept in Google Sheets and sent to the shop on LINE.
+          <span class="en">The shop uses your name, phone and order only to prepare this order. They are kept in Google Sheets and sent to the shop by LINE or email.
           Your name, phone and note are removed from the order records after 90 days. Ask the shop to remove them sooner.</span></p>
         <div id="turnstile"></div>
         <div class="error" id="error" role="alert"></div>
@@ -220,7 +220,9 @@
       return `${TH_DAYS[wd]} ${d} ${TH_MONTHS[m - 1]} / ${EN_DAYS[wd]} ${d} ${EN_MONTHS[m - 1]}`;
     }
 
-    const hoursOf = date => SHOP_HOURS[new Date(date + "T00:00:00Z").getUTCDay()];
+    // Extra closed days (the owner types "ปิด 31/12" in LINE). Loaded in the background; the script checks again anyway.
+    let closed = [];
+    const hoursOf = date => closed.includes(date) ? null : SHOP_HOURS[new Date(date + "T00:00:00Z").getUTCDay()];
 
     // Free times on one day. Today starts PREP minutes from now, rounded up to the next slot.
     function slotsFor(date, now) {
@@ -287,6 +289,17 @@
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshPickup(); });
     refreshPickup();
 
+    const post = body => fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) })
+      .then(res => res.json());                             // text/plain avoids an extra browser check that Apps Script can't answer
+    async function loadClosed() {
+      if (!SCRIPT_URL) return;
+      try {
+        const r = await post({ type: "closed" });
+        if (Array.isArray(r.closed)) { closed = r.closed; refreshPickup(); }
+      } catch (err) { console.warn("Closed days not loaded", err); }
+    }
+    loadClosed();
+
     // What we send to the script: no free text, the script checks it again and writes the display text itself.
     function pickupData() {
       return mode === "asap" ? { type: "asap" } : { type: "later", date: $("pdate").value, time: $("ptime").value };
@@ -316,6 +329,25 @@
     // "+66 81 234 5678" (phone autofill) and Thai digits both become 0812345678
     const thaiPhone = v => v.replace(/[๐-๙]/g, d => d.charCodeAt(0) - 0xE50).replace(/\D/g, "").replace(/^(?:00)?660?(?=\d{8,9}$)/, "0");
 
+    // One random key per order. After a lost answer the customer presses Send again: same order, same key, and the script
+    // gives back the order it already saved. A changed order gets a new key. Kept for this tab, so a reload is safe too.
+    function orderKey(order) {
+      const what = JSON.stringify(order);
+      let last = null;
+      try { last = JSON.parse(sessionStorage.getItem("order-key")); } catch (err) { /* private mode */ }
+      if (!last) last = lastKey;
+      if (!last || last.what !== what) {
+        last = { what, key: Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, "0")).join("") };
+        saveKey(last);
+      }
+      return last.key;
+    }
+    let lastKey = null;
+    function saveKey(k) {
+      lastKey = k;
+      try { k ? sessionStorage.setItem("order-key", JSON.stringify(k)) : sessionStorage.removeItem("order-key"); } catch (err) { /* private mode */ }
+    }
+
     $("form").addEventListener("submit", async e => {
       e.preventDefault();
       $("error").textContent = "";
@@ -337,6 +369,7 @@
 
       if (!SCRIPT_URL) return showDemo(order);
 
+      order.key = orderKey(order);
       if (checkOn) {
         order.turnstile = checkId === null ? "" : turnstile.getResponse(checkId) || "";
         if (!order.turnstile) return showError(checkWait);
@@ -344,18 +377,22 @@
 
       $("send").disabled = true;
       $("send").textContent = "กำลังส่ง... / Sending...";
+      let data;
       try {
-        // text/plain avoids an extra browser check that Apps Script can't answer
-        const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(order) });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || "ส่งไม่สำเร็จ / Could not send");
-        showDone(data.id, data.total, data.pickup || pickupText());
-      } catch (err) {
-        showError(err.message.startsWith("Failed") ? "เน็ตมีปัญหา ลองใหม่อีกครั้ง / Connection problem, please try again" : err.message);
-        if (checkId !== null) turnstile.reset(checkId);     // each check works once, so a retry needs a new one
-        $("send").disabled = false;
-        $("send").textContent = "ส่งออเดอร์ / Send order";
+        data = await post(order);
+      } catch (err) {                                       // each browser words this differently, so we use our own text
+        console.warn(err);
+        data = { error: "เน็ตมีปัญหา กดส่งอีกครั้งได้เลย ไม่ซ้ำออเดอร์ / Connection problem. Press Send again, it won't order twice" };
       }
+      if (data.ok) {
+        saveKey(null);
+        return showDone(data.id, data.total, data.pickup || pickupText());
+      }
+      showError(data.error || "ส่งไม่สำเร็จ / Could not send");
+      if (checkId !== null) turnstile.reset(checkId);       // each check works once, so a retry needs a new one
+      $("send").disabled = false;
+      $("send").textContent = "ส่งออเดอร์ / Send order";
+      loadClosed();                                         // refused because of a closed day? then take it off the list
     });
 
     function showError(msg) { $("error").textContent = msg; }

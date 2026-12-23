@@ -215,6 +215,24 @@ test('when closed, staff message says when the shop opens', () => {
   ok(/ร้านปิด.*พรุ่งนี้ 07:00/.test(firstText(say(w, 'ขอคุยกับพนักงาน'))));
 });
 
+test('"talk to staff" and "bot" in a loop: one alert per customer', () => {
+  const w = makeWorld(dir, { now: MON_10 });
+  let n = 0;
+  for (let i = 0; i < 150; i++) { n += pushes(say(w, 'คุยกับพนักงาน')).length; say(w, 'บอท'); }
+  eq(n, 1);
+});
+test('many LINE accounts: 20 staff alerts a day, the last one says so, customers get an honest answer', () => {
+  const w = makeWorld(dir, { now: MON_10 });
+  const sent = [];
+  let last;
+  for (let i = 0; i < 60; i++) { last = say(w, 'คุยกับพนักงาน', 'U_m' + i); sent.push(...pushes(last)); }
+  eq(sent.length, 20);
+  ok(/No more of these alerts today/.test(sent[19].body.messages[0].text));
+  ok(!/แจ้งพนักงานแล้ว/.test(firstText(last)), 'says the staff was told, but it was not');
+  w.order();
+  ok(w.line.some(c => c.url.endsWith('/push') && c.body.messages[0].type === 'flex'), 'order alerts must not be used up');
+});
+
 console.log('LINE limits and safety');
 test('every card: altText ≤ 400, https links, button labels ≤ 40, valid JSON size', () => {
   const w = makeWorld(dir, { now: MON_10 });

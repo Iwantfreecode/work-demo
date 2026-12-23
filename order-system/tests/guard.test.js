@@ -161,14 +161,206 @@ test('on: Cloudflare down, or a wrong secret, does not lose orders', () => {
   w.web.answer = verdict(false, ['invalid-input-secret']);
   eq(w.order({ turnstile: 'a', phone: phone() }).ok, true);
 });
-test('on: junk tokens can\'t eat Google\'s daily web calls', () => {
+const junk = w => { w.web.answer = verdict(false, ['invalid-input-response']); };
+test('on: 300 junk tokens in 10 minutes do not block a real order', () => {
   const w = makeWorld(dir, SECRET);
-  w.web.answer = verdict(false, ['invalid-input-response']);
-  flood(w, 500, { turnstile: 'junk' });
-  eq(w.web.calls.length, 100);
+  junk(w); flood(w, 300, { turnstile: 'junk' });
   w.web.answer = verdict(true);
-  w.advance(10);
   eq(w.order({ turnstile: 'good' }).ok, true);
+});
+test('on: junk stops at 1,000 per 10 minutes and 8,000 a day, and the owner is told once', () => {
+  const w = makeWorld(dir, SECRET);
+  junk(w); flood(w, 1100, { turnstile: 'junk' });
+  eq(w.web.calls.length, 1000);
+  eq(texts(w).filter(t => /A program keeps hitting/.test(t)).length, 1);
+  for (let i = 0; i < 9; i++) { w.advance(10); flood(w, 1100, { turnstile: 'junk' }); }
+  eq(w.web.calls.length, 8000);
+  eq(texts(w).length, 1);
+  w.web.answer = verdict(true);
+  w.advance(1440);
+  eq(w.order({ turnstile: 'good' }).ok, true);
+});
+
+console.log('Same order sent twice');
+const K = 'a'.repeat(32);
+test('answer lost, sent again (after 5 s, 1 min, 1 h): same number, one row, one alert', () => {
+  const w = makeWorld(dir);
+  const first = w.order({ key: K });
+  [0.1, 1, 60].forEach(min => { w.advance(min); eq(w.order({ key: K }), first); });
+  eq([w.rows.length - 1, cards(w).length], [1, 1]);
+});
+test('sent again while online ordering is paused, or after closing time: still the saved order', () => {
+  const w = makeWorld(dir, { now: Date.UTC(2026, 11, 4, 8, 40) });   // 15:40, last pickup 16:00
+  const first = w.order({ key: K });
+  flood(w, 100);
+  eq(w.order({ key: K }), first);
+  w.advance(60);
+  eq(w.order({ key: K }), first);
+});
+test('second try waits for the lock while the first is saving: no second row', () => {
+  const w = makeWorld(dir);
+  const real = w.cache.get;                               // the first answer appears only after the early check
+  const first = w.order({ key: K });
+  let looked = 0;
+  w.cache.get = k => (k === 'order-' + K && looked++ === 0 ? null : real(k));
+  eq(w.order({ key: K }), first);
+  eq([looked, w.rows.length - 1], [2, 1]);
+});
+test('another key with the same phone is still a double tap; a bad key is ignored; no key works as before', () => {
+  const w = makeWorld(dir);
+  w.order({ key: K });
+  ok(/Just ordered/.test(w.order({ key: 'b'.repeat(32) }).error));
+  ok(/Just ordered/.test(w.order().error));
+  ['x', 5, null, { a: 1 }, 'A'.repeat(32)].forEach(key => eq(w.order({ key, phone: phone() }).ok, true));
+  eq(w.rows.length - 1, 6);
+});
+test('refused orders are not remembered: the same key works after the pause', () => {
+  const w = makeWorld(dir);
+  flood(w, 100);
+  eq(w.order({ key: K }).ok, false);
+  w.advance(10);
+  eq(w.order({ key: K }).ok, true);
+});
+
+console.log('Cleaning up after a flood');
+const say = (w, t) => { const c = w.lineText('U_owner', t).filter(x => x.url.endsWith('/reply')); return JSON.stringify(c.map(x => x.body.messages)); };
+const active = w => w.g('activeOrders')().map(o => o.id);
+test('"ออเดอร์ 2" shows the next page, a page too far shows the last one', () => {
+  const w = makeWorld(dir);
+  for (let i = 1; i <= 25; i++) { w.order({ phone: phone(), name: 'N' + i + 'x' }); w.advance(1); }
+  const p1 = say(w, 'ออเดอร์'), p3 = say(w, 'orders 3');
+  ok(/N1x/.test(p1) && /N10x/.test(p1) && !/N11x/.test(p1) && /15 more, type .+orders 2/.test(p1), p1.slice(-300));
+  ok(/N21x/.test(p3) && /N25x/.test(p3) && !/N20x/.test(p3) && !/ more, type/.test(p3));
+  eq(say(w, 'ออเดอร์ 99'), p3);
+});
+test('cancel all: asks first, spares accepted orders and ones that came in after the question', () => {
+  const w = makeWorld(dir);
+  flood(w, 30);
+  w.lineText('U_owner', 'accept 7');
+  ok(/cancel all 29/.test(say(w, 'cancel all')));
+  w.order({ phone: phone(), name: 'Late' });
+  ok(/Cancelled 29/.test(say(w, 'ยกเลิกทั้งหมด 29')));
+  eq(active(w), [7, 31]);
+  ok(/cancel all 1/.test(say(w, 'cancel all 29')), 'the old number must not work twice');
+  eq(active(w), [7, 31]);
+});
+test('cancel all: accepting the real ones after the question still works', () => {
+  const w = makeWorld(dir);
+  flood(w, 30);
+  say(w, 'ยกเลิกทั้งหมด');
+  w.lineText('U_owner', 'accept 12');
+  ok(/Cancelled 29/.test(say(w, 'ยกเลิกทั้งหมด 30')));
+  eq(active(w), [12]);
+});
+test('cancel all: a wrong number cancels nothing, a customer can not use it', () => {
+  const w = makeWorld(dir);
+  flood(w, 5);
+  say(w, 'cancel all 3');
+  w.lineText('U_stranger', 'cancel all 5');
+  eq(active(w).length, 5);
+  eq(/No new orders/.test(say(makeWorld(dir), 'cancel all')), true);
+});
+test('reopen after the day limit: orders and alerts work again', () => {
+  const w = makeWorld(dir, { now: Date.UTC(2026, 11, 4, 0, 0) });
+  for (let i = 0; i < 11; i++) { flood(w, 100); w.advance(10); }
+  eq(w.order().ok, false);
+  eq(texts(w).filter(t => /for up to 10 minutes/.test(t)).length, 0);
+  eq(texts(w).filter(t => /until midnight/.test(t)).length, 1);
+  const n = cards(w).length;
+  ok(/is open/.test(say(w, 'เปิดรับออเดอร์')));
+  eq(w.order().ok, true);
+  eq(cards(w).length, n + 1);
+});
+test('a 10-minute pause in the morning does not hide the all-day pause', () => {
+  const w = makeWorld(dir, { now: Date.UTC(2026, 11, 4, 0, 0) });
+  for (let i = 0; i < 11; i++) { flood(w, 101); w.advance(10); }
+  eq([/for up to 10 minutes/, /until midnight/].map(x => texts(w).filter(t => x.test(t)).length), [1, 1]);
+});
+
+console.log('Closed days');
+test('"ปิด 31/12-1/1": refused by the script, told to the page, open again with "เปิด 1/1"', () => {
+  const w = makeWorld(dir, { now: Date.UTC(2026, 11, 28, 3, 0) });
+  ok(/Closed: 31\/12-1\/1/.test(say(w, 'ปิด 31/12-1/1')));
+  const at = date => w.order(Object.assign({ phone: phone() }, later(date, '10:00')));
+  ok(/Closed on 1\/1/.test(at('2027-01-01').error));
+  eq([at('2026-12-30').ok, at('2026-12-31').ok, at('2027-01-04').ok], [true, false, true]);
+  eq(at(['2026-12-31']).ok, false, 'a list must not slip past');
+  eq(w.post({ type: 'closed' }), { ok: true, closed: ['2026-12-31', '2027-01-01'] });
+  say(w, 'open 1/1');
+  eq(at('2027-01-01').ok, true);
+  ok(/31\/12/.test(say(w, 'วันปิด')));
+});
+test('"ปิด วันนี้" stops ASAP orders at once and lists orders already due', () => {
+  const w = makeWorld(dir);
+  w.order(later('2026-12-04', '12:00'));
+  ok(/#1 Ann/.test(say(w, 'ปิด วันนี้')));
+  eq(w.order({ phone: phone() }).ok, false);
+});
+test('bad dates and customers change nothing', () => {
+  const w = makeWorld(dir);
+  ['ปิด 32/12', 'close 30/2', 'ปิด 1/1-31/12'].forEach(t => ok(/Check the date/.test(say(w, t)), t));
+  w.lineText('U_stranger', 'ปิด 31/12');
+  eq(w.g('closedDates')(), []);
+});
+test('the chatbot knows the extra closed days', () => {
+  const w = makeWorld(dir);                               // Friday 4 Dec, 10:00
+  say(w, 'ปิด 4/12-13/12');
+  eq(w.g('botOpenNow')('en').text, 'Closed · opens 14/12 07:00');
+  ok(/Also closed: 4\/12/.test(JSON.stringify(w.g('botHoursCard')('en'))));
+});
+
+console.log('LINE can not deliver');
+test('new order: the owner gets it by email, at most 20 a day', () => {
+  const w = makeWorld(dir);
+  w.lineFail.on = true;
+  eq(w.order({ name: 'Somchai' }).ok, true);
+  eq(w.mail.sent.length, 1);
+  eq(w.mail.sent[0].to, 'shop@example.com');
+  ok(/Somchai/.test(w.mail.sent[0].body) && /#1/.test(w.mail.sent[0].subject));
+  for (let i = 0; i < 6; i++) { w.advance(10); flood(w, 10); }
+  eq(w.mail.sent.length, 20);
+  ok(/last email today/.test(w.mail.sent[19].body));
+});
+test('LINE works: no email. No permission for email: the order is still saved', () => {
+  const w = makeWorld(dir);
+  w.order();
+  eq(w.mail.sent.length, 0);
+  w.lineFail.on = true; w.mail.fail = true;
+  eq(w.order({ phone: phone() }).ok, true);
+});
+test('LINE crashes instead of refusing: email too', () => {
+  const w = makeWorld(dir);
+  w.web.answer = url => { if (/push$/.test(url)) throw new Error('DNS'); return null; };
+  eq(w.order().ok, true);
+  eq(w.mail.sent.length, 1);
+});
+test('start alert: emailed once, LINE is still tried again', () => {
+  const w = makeWorld(dir);
+  w.order(later('2026-12-04', '12:00'));
+  w.lineFail.on = true; w.advance(106);
+  w.g('sendStartAlerts')(); w.g('sendStartAlerts')();
+  eq(w.mail.sent.filter(m => /Time to start/.test(m.subject)).length, 1);
+  eq(w.rows[1][11], 'later');
+});
+test('ALERT_EMAIL sends it to another address', () => {
+  const w = makeWorld(dir, { props: { ALERT_EMAIL: 'owner@example.com' } });
+  w.g('testEmail')();
+  eq(w.mail.sent[0].to, 'owner@example.com');
+});
+
+console.log('LINE events');
+test('one broken event does not lose the Accept tap after it', () => {
+  const w = makeWorld(dir);
+  w.order();
+  const good = { type: 'postback', replyToken: 'r', source: { userId: 'U_owner' }, postback: { data: 'accept:1' } };
+  eq(w.post({ events: [null, { type: 'message' }, good] }, { key: 'k' }).ok, true);
+  eq(w.rows[1][8], w.g('STATUS').accepted);
+});
+test('an empty or missing WEBHOOK_KEY lets nobody in', () => {
+  const w = makeWorld(dir);
+  const ev = { events: [{ type: 'message', replyToken: 'r', source: { userId: 'U_owner' }, message: { type: 'text', text: 'orders' } }] };
+  w.propStore.WEBHOOK_KEY = '';
+  eq([w.post(ev, { key: '' }).ok, w.post(ev).ok], [false, false]);
 });
 
 console.log('Phone, name and note');

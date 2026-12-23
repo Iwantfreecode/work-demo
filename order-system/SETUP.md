@@ -44,8 +44,11 @@ daily limits belong to the account, so if several shops share one, a flood of or
 2. Add your Official Account as a friend in LINE (QR code on manager.line.biz).
 3. In the chat, send: `ลงทะเบียน <code>` or `register <code>` (the REGISTER_CODE from the log). Do it the same day: an unused code is deleted after a day or two. It should reply "ลงทะเบียนแล้ว ✓ / Registered ✓".
 4. In Apps Script, pick `testLineMessage` in the function menu and press **Run**. You should get "ทดสอบ ✓" in LINE.
-5. Pick `setupDailySummary` and press **Run** once. Now you get a summary at 21:00 every day. **Don't skip this one:** the same timer removes old customer names and phone numbers and deletes unused owner codes. The summary also shows how many of LINE's free monthly messages are used.
-6. Pick `setupStartAlerts` and press **Run** once. This turns on the second alert for "order for later" (see below). It needs no extra permission.
+5. Pick `testEmail` and press **Run** once, and allow sending email. You should get a test email. If LINE's messages for the month run out,
+   new orders reach the owner this way (at most 20 a day). It goes to the Google account that owns the script. For another address, add
+   a Script property `ALERT_EMAIL`.
+6. Pick `setupDailySummary` and press **Run** once. Now you get a summary at 21:00 every day. **Don't skip this one:** the same timer removes old customer names and phone numbers and deletes unused owner codes. The summary also shows how many of LINE's free monthly messages are used.
+7. Pick `setupStartAlerts` and press **Run** once. This turns on the second alert for "order for later" (see below). It needs no extra permission.
 
 ## Part 4: Turn on the order page
 
@@ -111,6 +114,10 @@ If Run shows "Could not download the menu image", GitHub Pages isn't updated yet
 - `รับแล้ว 12` / `picked 12`: customer picked up and paid
 - `ยกเลิก 12` / `cancel 12`: cancel
 - `ออเดอร์` / `orders`: the order board
+- `ออเดอร์ 2` / `orders 2`: the next page of the board
+- `ปิด 31/12` / `close 31/12`: no orders for that day. Also `ปิด 31/12-2/1`, `ปิด วันนี้`, `ปิด พรุ่งนี้`. Undo: `เปิด 31/12` / `open 31/12`. List: `วันปิด` / `closed days`.
+  The order page and the chatbot follow within a few minutes. Orders already due that day are listed so the shop can call them.
+- `ยกเลิกทั้งหมด` / `cancel all`, `เปิดรับออเดอร์` / `reopen`: after a flood of fake orders (see below)
 - `สรุป` / `summary`: today's sales and orders still pending
 - `ลงทะเบียน <code>` / `register <code>`: become an owner (once)
 
@@ -122,6 +129,14 @@ shop's LINE messages:
 |---|---|---|
 | `ALERT_MAX_10MIN`, `ALERT_MAX_DAY` | 15, 60 | Orders are still saved. Instead of one card per order, the owner gets one "unusually many orders" message an hour, at most `WARN_MAX_DAY` (10) a day |
 | `ORDER_MAX_10MIN`, `ORDER_MAX_DAY` | 100, 1000 | The page says "please order at the counter". The owner is told once that day |
+
+| `STAFF_ALERT_MAX_DAY` (chatbot) | 20 | "Talk to staff" still works, but the owner gets no more messages about it that day. The last one says so |
+| `TURNSTILE_FAIL_10MIN`, `TURNSTILE_FAIL_DAY` | 1000, 8000 | Only with Part 5 on: the page says "please order at the counter" and the owner is told. If it lasts, delete `TURNSTILE_SECRET` for a while |
+
+**Cleaning up after a flood** (the owner types this in LINE):
+1. `ออเดอร์`, then `ออเดอร์ 2`, `ออเดอร์ 3`…: find the real orders and tap **รับ / Accept** on them. Accepted orders are safe.
+2. `ยกเลิกทั้งหมด`: the answer says how many are left, e.g. 97. Then `ยกเลิกทั้งหมด 97`. Orders that arrive after the question are kept.
+3. `เปิดรับออเดอร์`: if online ordering was paused, it starts again now instead of at midnight.
 
 - **Set these for each shop.** `ALERT_MAX_DAY` = about 3 times a busy day. If it is too low, real orders on a very busy day come without their
   own alert (they are still in the sheet, on the order board and in the hourly message).
