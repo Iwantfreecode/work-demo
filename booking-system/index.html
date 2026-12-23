@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>จองคิว / Book a time</title>
+  <meta name="description" content="เลือกบริการ วัน และเวลาที่ว่างจริง ร้านได้รับทาง LINE ทันที">
+  <style>
+    /* Colours and fonts come from the shop's settings (theme), these are only the fallback */
+    :root {
+      --ink: #1C1B1A; --page: #F5F3EF; --accent: #8C2B25; --soft: #F0DEDA; --paper: #FFFFFF;
+      --muted: #59554F; --line: rgb(0 0 0 / .13); --edge: rgb(0 0 0 / .45); --good: #1E6B38; --bad: #A32018;
+      --font: "Noto Sans Thai", sans-serif; --title: var(--font);
+      --r-lg: 22px; --r-sm: 12px; --corner: round; --ease: cubic-bezier(.23, 1, .32, 1);
+    }
+    @supports (corner-shape: squircle) { :root { --corner: squircle; --r-lg: 32px; --r-sm: 16px; } }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    body { font-family: var(--font); font-size: 17px; line-height: 1.55; color: var(--ink); background: var(--page); padding-bottom: 116px; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; touch-action: manipulation; transition: transform 120ms var(--ease); }
+    button:active:not(:disabled) { transform: scale(.98); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .wrap { max-width: 720px; margin: 0 auto; padding-inline: 16px; }
+
+    .demo { background: #fff; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .demo .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding-block: 8px; }
+    .demo nav { display: flex; gap: 4px; margin-left: auto; }
+    .demo nav a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--muted); text-decoration: none; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .demo nav a[aria-current] { color: var(--ink); font-weight: 600; background: var(--page); }
+
+    header { background: var(--ink); color: #fff; }
+    header .wrap { display: flex; align-items: flex-end; gap: 16px; padding-block: 28px 24px; }
+    h1, h2, .big { font-family: var(--title); font-weight: 600; line-height: 1.3; text-wrap: balance; }
+    h1 { font-size: 30px; font-weight: 500; }
+    header a.shop { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; color: inherit; opacity: .85; text-underline-offset: 4px; }
+    .lang { display: flex; margin-left: auto; flex: none; }
+    .lang button { min-width: 48px; min-height: 44px; border: 0; background: none; color: #fff; opacity: .75; border-bottom: 2px solid transparent; font-size: 15px; }
+    .lang button[aria-pressed="true"] { opacity: 1; font-weight: 600; border-color: #fff; }
+
+    section { padding-top: 32px; }
+    h2 { font-size: 22px; margin-bottom: 12px; }
+    h3 { font-size: 15px; font-weight: 600; margin: 20px 0 8px; }
+    .panel { background: var(--paper); border-radius: var(--r-lg); corner-shape: var(--corner); overflow: hidden; box-shadow: 0 0 0 1px rgb(0 0 0 / .04), 0 6px 12px -6px rgb(0 0 0 / .08); }
+
+    /* Services: rows, not cards. The chosen one is tinted and has a filled dot */
+    .svc { display: grid; grid-template-columns: 24px 1fr auto; gap: 0 12px; align-items: center; padding: 12px 16px; min-height: 64px; cursor: pointer; }
+    .svc + .svc { border-top: 1px solid var(--line); }
+    .svc input { width: 22px; height: 22px; accent-color: var(--accent); }
+    .svc small { display: block; font-size: 14px; color: var(--muted); }
+    .svc .price { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .svc .price small { font-weight: 400; }
+    .svc:has(input:checked) { background: var(--soft); }
+    .svc:has(input:checked) small { color: var(--ink); }
+    .svc:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { min-height: 48px; padding: 4px 16px; border: 1.5px solid rgb(0 0 0 / .22); background: var(--paper); border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .chip small { font-size: 13px; color: var(--muted); }
+    .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+    .chip[aria-pressed="true"] small { color: #fff; font-weight: 400; }
+    .chip[aria-disabled="true"] { background: none; color: #6B6761; border-style: dashed; }
+    .hint { font-size: 15px; color: var(--muted); margin-top: 8px; }
+
+    .days { display: grid; grid-auto-flow: column; grid-auto-columns: 68px; gap: 8px; overflow-x: auto; margin-inline: -16px; padding: 4px 16px 12px; scrollbar-width: thin; }
+    .day { display: grid; align-content: center; min-height: 80px; border: 1.5px solid rgb(0 0 0 / .22); background: var(--paper); border-radius: var(--r-sm); corner-shape: var(--corner); font-size: 14px; }
+    .day b { font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .day span:last-child { font-size: 13px; color: var(--muted); }
+    .day[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .day[aria-pressed="true"] span { color: #fff; }
+    .day:disabled { background: none; border-color: transparent; color: #6B6761; cursor: default; }
+    .times { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+    .times .chip { padding: 0; font-variant-numeric: tabular-nums; }
+    .loading { height: 48px; border-radius: var(--r-sm); background: linear-gradient(90deg, rgb(0 0 0 / .05) 25%, rgb(0 0 0 / .1) 50%, rgb(0 0 0 / .05) 75%); background-size: 200% 100%; animation: slide 1.4s linear infinite; }
+    @keyframes slide { to { background-position: -200% 0; } }
+
+    label.f { display: block; font-size: 15px; font-weight: 600; margin: 16px 0 4px; }
+    label.f span { font-weight: 400; color: var(--muted); }
+    input.t, textarea { width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--edge); border-radius: var(--r-sm); corner-shape: var(--corner); background: var(--paper); font-size: 17px; }
+    input.t:focus, textarea:focus { outline: 3px solid var(--accent); outline-offset: 0; }
+    .hp { position: absolute; left: -9999px; }
+    .privacy { font-size: 14px; color: var(--muted); margin-top: 16px; }
+    #turnstile:not(:empty) { margin-top: 16px; }
+    .error { color: var(--bad); font-weight: 600; margin-top: 12px; scroll-margin: 140px; }
+    .note { background: var(--soft); padding: 12px 16px; border-radius: var(--r-sm); corner-shape: var(--corner); margin-top: 24px; }
+    .link { border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; min-height: 44px; }
+
+    .bar { position: fixed; inset: auto 0 0; background: var(--paper); border-top: 1px solid var(--line); padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); }
+    .bar .wrap { display: flex; align-items: center; gap: 16px; }
+    .bar p { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; }
+    .bar p b { display: block; font-size: 17px; }
+    .main { min-height: 52px; padding: 8px 24px; border: 0; background: var(--accent); color: #fff; font-weight: 600; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    .main:disabled { background: #6B6761; cursor: default; }
+    .plain { min-height: 48px; padding: 8px 20px; border: 1.5px solid var(--edge); background: none; border-radius: var(--r-sm); corner-shape: var(--corner); }
+    a.plain, a.main { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; color: inherit; }
+    a.main { color: #0B2B17; background: #06C755; }
+
+    /* After booking: a ticket, not a "success" page */
+    .ticket { padding: 24px; margin-top: 24px; }
+    .state { font-weight: 600; font-size: 17px; }
+    .state::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 10px; background: var(--accent); }
+    .state.ok::before { background: var(--good); } .state.off::before { background: #8A857D; }
+    .ticket .big { font-size: 30px; margin-top: 8px; }
+    .ticket dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .ticket dt { color: var(--muted); font-size: 15px; } .ticket dd { font-weight: 600; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+    /* Demo only: the two LINE chats */
+    .chats { display: grid; gap: 24px; margin-top: 16px; }
+    @media (min-width: 720px) { .chats { grid-template-columns: 1fr 1fr; align-items: start; } }
+    .chat { background: #8CABD9; border-radius: var(--r-lg); corner-shape: var(--corner); padding: 16px 12px; min-height: 160px; }
+    .chat > b { display: block; color: #14304B; font-size: 14px; margin: 0 4px 12px; }
+    .msg { background: #fff; border-radius: 18px; border-top-left-radius: 4px; padding: 10px 14px; font-size: 15px; white-space: pre-line; width: fit-content; max-width: 92%; margin-bottom: 8px; }
+    .msg.me { background: #A6E887; border-radius: 18px; border-top-right-radius: 4px; margin-left: auto; }
+    .flex-card { background: #fff; border-radius: 16px; overflow: hidden; margin-bottom: 8px; max-width: 320px; line-height: 1.4; }
+    .flex-card button { width: 100%; border: 0; background: none; padding: 0; }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    @media (max-width: 480px) { h1 { font-size: 26px; } .bar .wrap { gap: 12px; } .main { padding-inline: 18px; } }
+  </style>
+</head>
+<body>
+  <div class="demo" id="demo" hidden><div class="wrap"><span id="demo-text"></span><nav id="demo-shops" aria-label="ตัวอย่างร้าน / Sample shops"></nav></div></div>
+
+  <header><div class="wrap">
+    <div><a class="shop" id="home" href="../"></a><h1 id="title"></h1></div>
+    <div class="lang" role="group" aria-label="ภาษา / Language">
+      <button type="button" data-lang="th" lang="th">TH</button><button type="button" data-lang="en" lang="en">EN</button>
+    </div>
+  </div></header>
+
+  <main class="wrap">
+    <div class="note" id="moving" hidden></div>
+    <p class="hint" id="mine" hidden></p>
+    <form id="form" novalidate hidden>
+      <section><h2 id="h-svc"></h2><div class="panel" id="services" role="radiogroup" aria-labelledby="h-svc"></div><div id="options"></div></section>
+      <section><h2 id="h-who"></h2><div class="chips" id="who" role="group" aria-labelledby="h-who"></div><p class="hint" id="who-hint" role="status"></p></section>
+      <section><h2 id="h-when"></h2><div class="days" id="days" role="group" aria-labelledby="h-when"></div><div id="times" aria-live="polite"></div></section>
+      <section>
+        <h2 id="h-you"></h2>
+        <label class="f" for="name" id="l-name"></label><input class="t" id="name" autocomplete="name" maxlength="50">
+        <label class="f" for="phone" id="l-phone"></label><input class="t" id="phone" type="tel" autocomplete="tel" maxlength="24">
+        <label class="f" for="note" id="l-note"></label><textarea id="note" rows="2" maxlength="200"></textarea>
+        <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="privacy" id="privacy"></p>
+        <div id="turnstile"></div>
+        <p class="error" id="error" role="alert"></p>
+      </section>
+    </form>
+    <div id="done" hidden></div>
+  </main>
+
+  <div class="bar" id="bar" hidden><div class="wrap"><p id="sum"></p><button class="main" id="send" form="form"></button></div></div>
+  <noscript><p class="wrap">หน้านี้ต้องเปิด JavaScript / This page needs JavaScript</p></noscript>
+
+  <script src="logic.js"></script>
+  <script>
+    /* ---------- Settings (build.js fills these in) ----------
+       SCRIPT_URL        the Apps Script web app address. Empty = DEMO: nothing is sent anywhere.
+       TURNSTILE_SITE_KEY  "are you a person" check, free. Empty = off. The secret goes in Script properties, never here. */
+    const SCRIPT_URL = '';
+    const TURNSTILE_SITE_KEY = '';
+    const DEMO_SHOPS = { salon: ['ร้านผม', 'Salon'], massage: ['นวด', 'Massage'], nails: ['เล็บ', 'Nails'] };
+    function demoShop() { const s = new URLSearchParams(location.search).get('shop'); return own(DEMO_SHOPS, s) ? s : 'salon'; }
+    const SHOP_FILE = 'shops/' + demoShop() + '.js';
+  </script>
+  <script>
+    const settings = document.createElement('script');
+    settings.src = SHOP_FILE;
+    settings.onload = start;
+    settings.onerror = () => { document.querySelector('main').textContent = 'โหลดหน้าไม่สำเร็จ รีเฟรชอีกครั้ง / The page did not load, please refresh'; };
+    document.head.append(settings);
+
+    function start() {
+      const DEMO = !SCRIPT_URL, $ = id => document.getElementById(id);
+      const STORE = 'booking-' + (SCRIPT_URL.slice(-20) || 'demo');
+      let lang = SHOP.lang;
+      const T = (th, en) => (lang === 'en' ? en : th);
+      const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+      const randomKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
+      // Texts from the script are "Thai / English"
+      const pick = s => { const p = String(s || '').split(' / '); return p.length === 2 ? T(p[0], p[1]) : String(s || ''); };
+
+      const root = document.documentElement.style, theme = SHOP.theme;
+      for (const [k, v] of [['--ink', theme.ink], ['--page', theme.page], ['--accent', theme.accent], ['--soft', theme.soft], ['--font', theme.font], ['--title', theme.title]]) root.setProperty(k, v);
+      const fonts = el('link'); fonts.rel = 'stylesheet'; fonts.href = theme.fonts; document.head.append(fonts);
+
+      /* ---------- Time: always Bangkok, corrected when the phone's clock is wrong ---------- */
+      let skew = 0;
+      function now() {
+        const t = new Date(Date.now() + skew + 7 * 3600000);
+        return { date: t.toISOString().slice(0, 10), min: t.getUTCHours() * 60 + t.getUTCMinutes() };
+      }
+
+      /* ---------- What the customer picked ---------- */
+      const state = { service: '', options: {}, people: 1, who: 'any', date: '', start: null, key: randomKey(), replaces: null };
+      let busy = null, failed = false, loadedAt = 0, booking = null;      // booking = the one shown after sending: { id, key, ... }
+      const choice = () => readChoice(SHOP, state);
+      const list = date => (busy && state.service ? freeTimes(SHOP, busy, choice(), date, now()) : []);
+
+      /* ---------- Talking to the script ---------- */
+      async function call(body) {
+        if (DEMO) return demo(body);
+        const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
+        try {
+          // text/plain avoids an extra browser check that Apps Script can't answer
+          const res = await fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(body), signal: stop.signal });
+          return await res.json();
+        } finally { clearTimeout(timer); }
+      }
+
+      async function loadTaken() {
+        try {
+          const r = await call({ type: 'times' });
+          if (!r.ok) throw new Error(r.error);
+          const server = Date.parse(r.now.date + 'T00:00:00Z') + r.now.min * 60000 - 7 * 3600000;
+          skew = Math.abs(server - Date.now()) > 120000 ? server - Date.now() : 0;
+          if (r.settings !== settingsMark(SHOP)) console.warn('The page and the script have different settings. Run build.js again, then update both.');
+          busy = r.busy; failed = false; loadedAt = Date.now();
+          if (state.replaces) busy = withoutOld(busy);
+        } catch (err) { console.warn(err); if (!busy) failed = true; }
+        drawWhen();
+      }
+
+      // While changing the time, the customer's own old booking must not block them.
+      function withoutOld(all) {
+        const o = state.replaces.old, i = all.findIndex(x => x.date === o.date && x.start === o.start && String(x.staff) === String(o.staff));
+        return i < 0 ? all : all.filter((x, n) => n !== i);
+      }
+
+      /* ---------- Drawing ---------- */
+      function draw() {
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+        const shop = SHOP.name[lang];
+        document.title = `${T('จองคิว', 'Book a time')} | ${shop}`;
+        $('home').textContent = '← ' + shop;
+        $('title').textContent = booking ? T('คิวของคุณ', 'Your booking') : T('จองคิว', 'Book a time');
+        $('h-svc').textContent = T('บริการ', 'Service');
+        $('h-who').textContent = SHOP.staffWord[lang];
+        $('h-when').textContent = T('วันและเวลา', 'Day and time');
+        $('h-you').textContent = T('ข้อมูลของคุณ', 'Your details');
+        $('l-name').textContent = T('ชื่อ', 'Name');
+        $('l-phone').textContent = SHOP.foreignPhones ? T('เบอร์โทร (เบอร์ต่างประเทศใส่ + รหัสประเทศ)', 'Phone (from abroad: + and country code)') : T('เบอร์โทร', 'Phone');
+        $('phone').placeholder = SHOP.foreignPhones ? '08x-xxx-xxxx, +44 ...' : '08x-xxx-xxxx';
+        $('l-note').textContent = T('หมายเหตุ', 'Note'); $('l-note').append(' ', el('span', '', T('ถ้ามี', 'optional')));
+        $('privacy').textContent = T(
+          `ร้านใช้ชื่อ เบอร์โทร และข้อมูลการจองเพื่อนัดคิวนี้เท่านั้น เก็บใน Google Sheets และส่งให้ร้านทาง LINE${SHOP.keepDays ? ` ร้านลบชื่อ เบอร์ และหมายเหตุออกจากตารางคิวหลังวันนัด ${SHOP.keepDays} วัน` : ''} อยากให้ลบก่อน แจ้งร้านได้ อย่าใส่ข้อมูลสุขภาพที่ไม่จำเป็นในหมายเหตุ`,
+          `The shop uses your name, phone and booking only for this visit. They are kept in Google Sheets and sent to the shop on LINE.${SHOP.keepDays ? ` Your name, phone and note are removed from the booking sheet ${SHOP.keepDays} days after the visit.` : ''} Ask the shop to remove them sooner. Please don't write health details you don't need to share.`);
+        $('form').hidden = $('bar').hidden = Boolean(booking); $('done').hidden = !booking;
+        $('moving').hidden = !state.replaces || Boolean(booking);
+        if (state.replaces) {
+          $('moving').textContent = T(`เปลี่ยนเวลาคิว #${state.replaces.id} คิวเดิมยังอยู่จนกว่าจะกดส่ง ร้านจะยืนยันเวลาใหม่อีกครั้ง `, `Changing booking #${state.replaces.id}. You keep the old time until you press Send, then the shop confirms the new one. `);
+          const stay = el('button', 'link', T('ใช้เวลาเดิม', 'Keep the old time')); stay.type = 'button';
+          stay.onclick = () => { booking = state.replaces.old; state.replaces = null; loadTaken(); draw(); };
+          $('moving').append(stay);
+        }
+        drawDemo();
+        if (booking) return drawDone();
+        drawMine(); drawServices(); drawWho(); drawWhen();
+      }
+
+      function drawServices() {
+        $('services').replaceChildren(...SHOP.services.map(s => {
+          const row = el('label', 'svc'), radio = el('input'), name = el('span', '', s[lang]), price = el('span', 'price', baht(s.price));
+          radio.type = 'radio'; radio.name = 'service'; radio.value = s.id; radio.checked = s.id === state.service;
+          name.append(el('small', '', lengthText(s.min, lang) + (s.deposit ? T(` · มัดจำ ${baht(s.deposit)}`, ` · ${baht(s.deposit)} deposit`) : '')));
+          price.append(el('small', '', (s.from ? T('บาท ขึ้นไป', 'THB and up') : T('บาท', 'THB'))));
+          row.append(radio, name, price);
+          return row;
+        }));
+        const svc = SHOP.services.find(s => s.id === state.service), box = $('options');
+        box.replaceChildren();
+        if (!svc) return;
+        const group = (title, items) => { const c = el('div', 'chips'); c.setAttribute('role', 'group'); c.setAttribute('aria-label', title); c.append(...items); box.append(el('h3', '', title), c); };
+        optionsFor(SHOP, svc).forEach(o => group(o[lang], o.choices.map((c, i) => {
+          const b = chip(c[lang], (own(state.options, o.id) ? state.options[o.id] : o.choices[0].id) === c.id, () => { state.options[o.id] = c.id; changed(); });
+          if (c.price || c.min) b.append(' ', el('small', '', `+${baht(c.price)} · ${lengthText(c.min, lang)}`));
+          return b;
+        })));
+        if (SHOP.maxPeople > 1) group(T('กี่คน', 'How many people'), Array.from({ length: SHOP.maxPeople }, (_, i) =>
+          chip(i ? T(`${i + 1} คน พร้อมกัน`, `${i + 1}, at the same time`) : T('1 คน', 'Just me'), state.people === i + 1, () => { state.people = i + 1; changed(); })));
+      }
+
+      function chip(text, on, tapFn) {
+        const b = el('button', 'chip', text); b.type = 'button'; b.setAttribute('aria-pressed', Boolean(on)); b.onclick = tapFn; return b;
+      }
+
+      function drawWho() {
+        const c = choice(), items = [{ id: 'any', th: 'ใครก็ได้', en: 'Anyone' }].concat(SHOP.askFemale ? [{ id: 'female', th: 'ขอผู้หญิง', en: 'Female' }] : [], SHOP.staff);
+        $('who').replaceChildren(...items.map(s => {
+          const able = !s.can || !c || canDo(s, c);
+          const b = chip(s[lang], state.who === s.id, () => {
+            if (!able) { $('who-hint').textContent = T(`${s.th} ไม่ได้ทำบริการนี้`, `${s.en} doesn't do this one`); return; }
+            state.who = s.id; changed();
+          });
+          if (!able) b.setAttribute('aria-disabled', 'true');
+          return b;
+        }));
+        $('who-hint').textContent = '';
+      }
+
+      function drawWhen() {
+        if (booking) return;
+        const days = $('days'), box = $('times');
+        if (failed) {
+          days.replaceChildren();
+          const again = el('button', 'plain', T('ลองอีกครั้ง', 'Try again')); again.type = 'button'; again.onclick = () => { failed = false; drawWhen(); loadTaken(); };
+          box.replaceChildren(el('p', 'hint', T('ดูเวลาว่างไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง', "Can't load the free times. Check your connection and try again")), again);
+          return drawSum();
+        }
+        if (!busy) {
+          days.replaceChildren(...Array.from({ length: 6 }, () => { const d = el('div', 'loading'); d.style.height = '80px'; return d; }));
+          box.replaceChildren(el('p', 'hint', T('กำลังดูเวลาว่าง...', 'Looking for free times...')));
+          return drawSum();
+        }
+        const n = now(), all = Array.from({ length: SHOP.daysAhead + 1 }, (_, i) => addDays(n.date, i)).map(date => ({ date, times: list(date) }));
+        if (!all.some(d => d.date === state.date && d.times.length)) state.date = (all.find(d => d.times.length) || { date: '' }).date;
+        const scroll = days.scrollLeft;
+        days.replaceChildren(...all.map(({ date, times }) => {
+          const b = el('button', 'day'), d = dayText(date, lang).split(' ');
+          const why = own(SHOP.closed, date) || !shopHours(SHOP, date) ? T('ปิด', 'Closed') : state.who !== 'any' && state.who !== 'female' && !isWorking(SHOP, SHOP.staff.find(s => s.id === state.who), date) ? T('หยุด', 'Off') : T('เต็ม', 'Full');
+          b.type = 'button'; b.disabled = !times.length; b.setAttribute('aria-pressed', date === state.date);
+          b.append(el('span', '', date === n.date ? T('วันนี้', 'Today') : d[0]), el('b', '', d[1]), el('span', '', times.length ? d[2] : why));
+          b.setAttribute('aria-label', dayText(date, lang) + (times.length ? '' : ', ' + why));
+          b.onclick = () => { state.date = date; state.start = null; drawWhen(); };
+          return b;
+        }));
+        days.scrollLeft = scroll;
+
+        const times = (all.find(d => d.date === state.date) || { times: [] }).times;
+        if (!times.includes(state.start)) state.start = null;
+        box.replaceChildren();
+        if (!times.length) box.append(el('p', 'hint', T('ไม่มีเวลาว่างที่ตรงกับที่เลือก ลอง "ใครก็ได้" หรือเปลี่ยนบริการ', 'Nothing free for this choice. Try "Anyone" or another service')));
+        [[0, 720, T('เช้า', 'Morning')], [720, 1020, T('บ่าย', 'Afternoon')], [1020, 1440, T('เย็น', 'Evening')]].forEach(([a, b, title]) => {
+          const part = times.filter(t => t >= a && t < b);
+          if (!part.length) return;
+          const grid = el('div', 'times'); grid.append(...part.map(t => chip(hhmm(t), t === state.start, () => { state.start = t; showError(''); drawWhen(); })));
+          box.append(el('h3', '', title), grid);
+        });
+        drawSum();
+      }
+
+      function drawSum() {
+        const c = choice(), p = $('sum');
+        p.replaceChildren();
+        if (c) {
+          const when = state.date && state.start !== null ? `${dayText(state.date, lang)} ${hhmm(state.start)}` : T('ยังไม่ได้เลือกเวลา', 'No time picked yet');
+          p.append(el('b', '', when), `${lengthText(c.min, lang)} · ${priceText(c, lang)}`);
+        }
+        $('send').textContent = T('ส่งคำขอจอง', 'Send request');
+        $('send').disabled = !c || state.start === null;
+      }
+
+      function changed() {
+        const c = choice();
+        if (state.who !== 'any' && state.who !== 'female' && c && !canDo(SHOP.staff.find(s => s.id === state.who), c)) state.who = 'any';
+        // Redrawing must not throw a keyboard user back to the top of the page
+        const spot = document.activeElement, box = spot && spot.closest('.chips, .panel'), at = box ? [...box.querySelectorAll('button, input')].indexOf(spot) : -1;
+        const where = box && (box.id ? '#' + box.id : `[aria-label="${box.getAttribute('aria-label')}"]`);
+        drawServices(); drawWho(); drawWhen();
+        if (at >= 0) { const again = document.querySelector(where); if (again) again.querySelectorAll('button, input')[at].focus({ preventScroll: true }); }
+      }
+      $('services').addEventListener('change', e => { state.service = e.target.value; changed(); });
+
+      /* ---------- Send ---------- */
+      const checkOn = Boolean(!DEMO && TURNSTILE_SITE_KEY);
+      let checkId = null;
+      if (checkOn) {
+        const s = el('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        s.onload = () => { checkId = turnstile.render('#turnstile', { sitekey: TURNSTILE_SITE_KEY, theme: 'light', size: 'flexible', 'error-callback': code => { console.warn('Turnstile', code); return true; } }); };
+        document.head.append(s);
+      }
+
+      function showError(text, field) {
+        $('error').textContent = text;
+        ['name', 'phone'].forEach(f => $(f).removeAttribute('aria-invalid'));
+        if (field) { $(field).setAttribute('aria-invalid', 'true'); $(field).focus(); } else if (text) $('error').scrollIntoView({ block: 'center' });
+      }
+
+      $('form').addEventListener('submit', async e => {
+        e.preventDefault();
+        if ($('send').disabled) return;
+        showError('');
+        const body = { type: 'book', service: state.service, options: state.options, people: state.people, who: state.who, date: state.date, start: state.start,
+          name: $('name').value.trim(), phone: readPhone(SHOP, $('phone').value), note: $('note').value.trim(), website: $('website').value, lang, key: state.key };
+        if (!body.name) return showError(T('กรุณาใส่ชื่อ', 'Please enter your name'), 'name');
+        if (!body.phone) return showError(SHOP.foreignPhones ? T('เบอร์โทรไม่ถูกต้อง เบอร์ต่างประเทศใส่ + และรหัสประเทศ', 'Check the phone number. From abroad, start with + and the country code') : T('เบอร์โทรไม่ถูกต้อง', 'Please check the phone number'), 'phone');
+        if (state.replaces) body.replaces = { id: state.replaces.id, key: state.replaces.key };
+        if (checkOn) {
+          body.turnstile = checkId === null ? '' : turnstile.getResponse(checkId) || '';
+          if (!body.turnstile) return showError(T('กำลังตรวจสอบความปลอดภัย รอสักครู่แล้วกดส่งอีกครั้ง', 'The security check is still running. Wait a moment and press Send again'));
+        }
+
+        $('send').disabled = true; $('send').textContent = T('กำลังส่ง...', 'Sending...');
+        let r;
+        try {
+          r = await call(body);
+          if (r.code === 'busy' && !checkOn) r = await call(body);          // safe: the key makes sure it is saved only once
+        } catch (err) {
+          console.warn(err);
+          r = { error: T('อินเทอร์เน็ตมีปัญหา กดส่งอีกครั้งได้เลย จะไม่จองซ้ำ', 'Connection problem. Press Send again, it will not book twice') };
+        }
+        if (checkId !== null) turnstile.reset(checkId);                    // each check works once
+        if (!r.ok) {
+          if (r.code === 'taken') { state.start = null; await loadTaken(); }
+          drawSum();
+          return showError(pick(r.error) || T('ส่งไม่สำเร็จ ลองอีกครั้ง', 'Could not send, please try again'), ['name', 'phone'].includes(r.code) ? r.code : '');
+        }
+        booking = Object.assign(r, { key: state.key });
+        state.replaces = null; state.start = null; state.key = randomKey();
+        remember();
+        draw(); scrollTo(0, 0); $('done').querySelector('.big').focus({ preventScroll: true });
+        watch();
+      });
+
+      /* ---------- The customer's booking ---------- */
+      // Kept on this phone and in the address after #, so the customer can come back to it. The part after # is never sent to a server.
+      function remember() {
+        if (DEMO) return;
+        history.replaceState(null, '', `#b=${booking.id}.${booking.key}`);
+        try { localStorage.setItem(STORE, JSON.stringify({ id: booking.id, key: booking.key, date: booking.date })); } catch (err) { /* private mode: the link still works */ }
+      }
+
+      function drawMine() {
+        let last = null;
+        try { last = DEMO || state.replaces ? null : JSON.parse(localStorage.getItem(STORE)); } catch (err) { /* none */ }
+        const show = last && last.date >= now().date;
+        $('mine').hidden = !show;
+        if (!show) return;
+        const a = el('button', 'link', T(`ดูคิว #${last.id} ที่จองไว้`, `See your booking #${last.id}`)); a.type = 'button'; a.onclick = () => open(last.id, last.key);
+        $('mine').replaceChildren(a);
+      }
+
+      async function open(id, key) {
+        $('form').hidden = $('bar').hidden = $('mine').hidden = true; $('done').hidden = false;
+        $('done').replaceChildren(el('p', 'hint', T('กำลังเปิดคิวของคุณ...', 'Opening your booking...')));
+        let r = {};
+        try { r = await call({ type: 'view', id, key }); } catch (err) { console.warn(err); }
+        if (r.ok) { booking = Object.assign(r, { key }); remember(); draw(); return watch(); }
+        if (r.code === 'gone') { history.replaceState(null, '', location.pathname); try { localStorage.removeItem(STORE); } catch (err) { /* fine */ } }
+        booking = null; draw();
+        showTop(r.error ? pick(r.error) : T('เปิดคิวไม่ได้ ตรวจอินเทอร์เน็ตแล้วรีเฟรช', "Can't open your booking. Check your connection and refresh"));
+      }
+      function showTop(text) { $('mine').hidden = false; $('mine').textContent = text; }
+
+      // While the shop hasn't answered: look every 30 seconds, for 10 minutes at most, and only while the page is in front.
+      let watching = 0;
+      function watch() {
+        clearInterval(watching);
+        if (DEMO) return;
+        let left = 20;
+        watching = setInterval(() => {
+          if (!booking || booking.status !== 'new' || left-- <= 0) return clearInterval(watching);
+          if (!document.hidden) refreshBooking();
+        }, 30000);
+      }
+      async function refreshBooking() {
+        const b = booking; if (!b) return;
+        try { const r = await call({ type: 'view', id: b.id, key: b.key }); if (r.ok && booking === b) { booking = Object.assign(r, { key: b.key }); draw(); } } catch (err) { console.warn(err); }
+      }
+
+      function drawDone() {
+        const b = booking, box = $('done'), t = el('div', 'panel ticket');
+        const words = {
+          new: T('ส่งแล้ว รอร้านยืนยัน', 'Sent. Waiting for the shop to confirm'), ok: T('ร้านยืนยันแล้ว เจอกันตามเวลานัด', 'Confirmed. See you then'), here: T('คุณมาถึงร้านแล้ว', 'You have arrived'),
+          done: T('เสร็จแล้ว ขอบคุณที่มา', 'Done. Thank you for coming'), declined: T('ร้านรับคิวนี้ไม่ได้ เลือกเวลาอื่นได้เลย', "The shop can't take this one. Please pick another time"),
+          cancelled: T('ยกเลิกแล้ว', 'Cancelled'), noshow: T('เลยเวลานัดแล้ว', 'The time has passed'), moved: T('คิวนี้ย้ายไปเวลาใหม่แล้ว', 'This booking was moved to a new time') };
+        const over = !OPEN_STATUS.includes(b.status);
+        const state1 = el('p', 'state' + (over ? ' off' : b.status === 'new' ? '' : ' ok'), words[b.status]); state1.setAttribute('role', 'status');
+        const big = el('p', 'big', `${dayText(b.date, lang)} ${hhmm(b.start)}`); big.tabIndex = -1;
+        t.append(state1, big);
+        if (b.earlier) t.append(el('p', 'note', T('ครั้งก่อนส่งสำเร็จแล้ว นี่คือคิวที่บันทึกไว้ ถ้าต้องการเวลาอื่น กด "เปลี่ยนเวลา"', 'Your first try did go through, and this is the booking we saved. To take another time, press "Change time"')));
+        const dl = el('dl'), row = (k, v) => dl.append(el('dt', '', k), el('dd', '', v));
+        row(T('เลขที่คิว', 'Number'), '#' + b.id); row(T('บริการ', 'Service'), serviceText(SHOP, b, lang)); row(SHOP.staffWord[lang], staffText(SHOP, b, lang));
+        row(T('ใช้เวลา', 'Takes'), lengthText(b.min, lang)); row(T('ราคา', 'Price'), priceText(b, lang) + T(' จ่ายที่ร้าน', ', pay at the shop'));
+        if (b.deposit) row(T('มัดจำ', 'Deposit'), b.depositPaid ? T(`${baht(b.deposit)} บาท ได้รับแล้ว`, `${baht(b.deposit)} THB, received`) : `${baht(b.deposit)} ${T('บาท', 'THB')} · ${SHOP.depositHow[lang]}`);
+        t.append(dl);
+
+        const actions = el('div', 'actions'), button = (cls, text, fn) => { const x = el('button', cls, text); x.type = 'button'; x.onclick = fn; actions.append(x); return x; };
+        if (!over && !b.linked && (SHOP.lineId || DEMO)) {
+          const text = T('แจ้งเตือนฉันทาง LINE', 'Tell me on LINE');
+          if (DEMO) button('main', text, () => demoLink(b)).style.cssText = 'background:#06C755;color:#0B2B17';
+          else { const a = el('a', 'main', text); a.href = `https://line.me/R/oaMessage/${encodeURIComponent(SHOP.lineId)}/?${encodeURIComponent(`จอง ${b.id} ${b.key}`)}`; actions.append(a); }
+        }
+        if (b.canChange) {
+          button('plain', T('เปลี่ยนเวลา', 'Change time'), () => {
+            state.replaces = { id: b.id, key: b.key, old: b };
+            Object.assign(state, { service: b.service, options: Object.assign({}, b.options), people: b.people, who: 'any', date: b.date, start: null });
+            booking = null; busy = null; draw(); loadTaken(); $('h-when').scrollIntoView({ block: 'start' });
+          });
+          const c = button('plain', T('ยกเลิกคิว', 'Cancel booking'), async () => {
+            if (c.dataset.sure !== '1') { c.dataset.sure = '1'; c.textContent = T('แน่ใจ กดอีกครั้งเพื่อยกเลิก', 'Press again to cancel'); return; }
+            c.disabled = true;
+            let r = {}; try { r = await call({ type: 'cancel', id: b.id, key: b.key }); } catch (err) { console.warn(err); }
+            if (r.ok) { booking = Object.assign(r, { key: b.key }); return draw(); }
+            c.disabled = false; msg.textContent = pick(r.error) || T('ยกเลิกไม่สำเร็จ ลองอีกครั้ง', 'Could not cancel, please try again');
+          });
+        } else if (!over && b.status !== 'here') t.append(el('p', 'hint', T('ใกล้เวลานัดแล้ว ถ้าต้องเปลี่ยน ติดต่อร้าน', 'To change it this close to the time, please contact the shop') + (SHOP.phone ? ' ' + SHOP.phone : '')));
+        button('plain', T('จองคิวใหม่', 'Book another'), () => { booking = null; busy = null; if (!DEMO) history.replaceState(null, '', location.pathname); draw(); loadTaken(); scrollTo(0, 0); });
+        const msg = el('p', 'error'); msg.setAttribute('role', 'alert');
+        t.append(actions, msg);
+        if (!DEMO && !over) t.append(el('p', 'hint', T('เก็บหน้านี้ไว้ (บุ๊กมาร์กหรือคัดลอกลิงก์) เพื่อดู เปลี่ยน หรือยกเลิกคิว อย่าส่งลิงก์ให้คนอื่น', 'Keep this page (bookmark it or copy the link) to see, change or cancel your booking. Don\'t share the link')));
+        box.replaceChildren(t);
+        if (DEMO) box.append(drawChats());
+      }
+
+      /* ---------- Demo: no internet, same rules and same LINE card as the real script ---------- */
+      const shopChat = [], customerChat = [];               // [{ text }, { me }, { card: booking }]
+      let demoBookings = null, nextId = 57;
+      function demoTaken() {
+        // Made-up bookings, the same for everyone on the same day, placed by the real rules
+        const out = [], n = now(), early = { date: addDays(n.date, -1), min: 0 };
+        for (let i = 0; i <= SHOP.daysAhead; i++) {
+          const date = addDays(n.date, i); let seed = (daysBetween('2026-01-01', date) * 7919 + 13) % 2147483647;
+          const rnd = max => (seed = (seed * 48271) % 2147483647) % max;
+          const tries = SHOP.staff.length * ([0, 6].includes(weekday(date)) ? 6 : 3);
+          for (let k = 0; k < tries; k++) {
+            const c = readChoice(SHOP, { service: SHOP.services[rnd(SHOP.services.length)].id }), start = 600 + 30 * rnd(24), f = fit(SHOP, out, c, date, start, early);
+            if (f) out.push({ date, start, end: start + c.min + SHOP.clean, staff: f.staff, places: f.places });
+          }
+        }
+        return out;
+      }
+      const demoBusy = except => demoTaken().concat(demoBookings.filter(b => b !== except && holdsTime(SHOP, b, Date.now())).map(b => toBusy(SHOP, b)));
+      async function demo(body) {
+        demoBookings = demoBookings || [];
+        await new Promise(done => setTimeout(done, body.type === 'times' ? 150 : 500));
+        const view = b => Object.assign({}, b, { ok: true, canChange: canChange(SHOP, b, now()), linked: Boolean(b.line) });
+        const old = demoBookings.find(b => b.key === (body.replaces || body).key);
+        if (body.type === 'times') return { ok: true, now: now(), busy: demoBusy(), settings: settingsMark(SHOP) };
+        if (body.type === 'view') return view(old);
+        if (body.type === 'cancel') { old.status = 'cancelled'; shopChat.push({ text: `❌ ลูกค้ายกเลิกคิว #${old.id} / Customer cancelled #${old.id}` }); return view(old); }
+        const c = readChoice(SHOP, body), f = fit(SHOP, demoBusy(old), c, body.date, body.start, now());
+        if (!f) return { ok: false, code: 'taken', error: 'เวลานี้ไม่ว่างแล้ว เลือกเวลาอื่น / That time is no longer free, please pick another' };
+        const b = Object.assign({}, c, f, { id: nextId++, key: body.key, bookedAt: Date.now(), name: body.name, phone: body.phone, note: body.note, lang: body.lang, date: body.date, start: body.start,
+          status: 'new', depositPaid: Boolean(old && old.depositPaid && c.deposit), movedFrom: old ? old.id : 0, line: old ? old.line : '' });
+        if (old) old.status = 'moved';
+        demoBookings.push(b); shopChat.push({ card: b });
+        return view(b);
+      }
+      function demoLink(b) {
+        const real = demoBookings.find(x => x.id === b.id); real.line = 'demo'; b.linked = true;
+        customerChat.push({ me: `จอง ${b.id} …` }, { text: customerText(SHOP, real, 'link') }); draw();
+      }
+      function demoTap(data, echo) {
+        const [action, id] = data.split(':'), b = demoBookings.find(x => x.id === Number(id));
+        if (!b || !canAct(b, action, now())) return;
+        if (action === 'deposit') b.depositPaid = true; else b.status = ACTIONS[action].to;
+        shopChat.push({ me: echo }, { card: b });
+        if (b.line && ['confirm', 'decline', 'cancel'].includes(action)) customerChat.push({ text: customerText(SHOP, b, action) });
+        if (booking && booking.id === b.id) Object.assign(booking, b, { canChange: canChange(SHOP, b, now()) });
+        draw();
+      }
+      function drawChats() {
+        const s = el('section'), grid = el('div', 'chats');
+        s.append(el('h2', '', T('ลองกดปุ่มแทนร้าน', 'Now play the shop')), el('p', 'hint', T('นี่คือการ์ดที่ร้านได้รับใน LINE จริง กดแล้วดูหน้าลูกค้าด้านบนเปลี่ยน', 'This is the card the shop gets in LINE. Tap a button and watch the customer\'s page above change')));
+        const chat = (title, items) => {
+          const c = el('div', 'chat'); c.append(el('b', '', title));
+          items.forEach((m, i) => {
+            if (!m.card) return c.append(el('div', 'msg' + (m.me ? ' me' : ''), m.me || m.text));
+            // Only the newest card of a booking keeps working buttons, so the chat stays short
+            if (items.slice(i + 1).some(x => x.card === m.card)) return;
+            const card = el('div', 'flex-card'), f = bookingCard(SHOP, m.card, now()).contents;
+            card.append(flex(f.header), flex(f.body)); if (f.footer) card.append(flex(f.footer));
+            c.append(card);
+          });
+          return c;
+        };
+        grid.append(chat(T('LINE ของร้าน', "The shop's LINE"), shopChat));
+        if (customerChat.length) grid.append(chat(T('LINE ของลูกค้า', "The customer's LINE"), customerChat));
+        s.append(grid);
+        return s;
+      }
+      // Draws the parts of LINE's card format that bookingCard uses
+      function flex(x, across) {
+        if (x.type === 'separator') { const h = el('div'); h.style.cssText = 'height:1px;background:#E3E3E3'; return h; }
+        const tapData = x.action && x.action.type === 'postback', n = el(tapData ? 'button' : 'div'), s = n.style;
+        if (tapData) { n.type = 'button'; n.onclick = () => demoTap(x.action.data, x.action.displayText); }
+        if (across) s.flex = x.flex === 0 ? 'none' : '1';
+        if (x.type === 'text') {
+          n.textContent = x.text; s.fontSize = { xs: '12px', sm: '14px', md: '15px', lg: '17px' }[x.size]; s.color = x.color; s.fontWeight = x.weight === 'bold' ? 600 : 400;
+          if (x.align) s.textAlign = x.align;
+          if (x.wrap === false) s.cssText += 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%'; else s.overflowWrap = 'anywhere';
+          return n;
+        }
+        s.display = 'flex'; s.flexDirection = x.layout === 'vertical' ? 'column' : 'row'; s.gap = x.spacing || 0; s.padding = x.paddingAll || 0; s.minWidth = 0;
+        for (const k of ['height', 'width', 'justifyContent', 'alignItems', 'backgroundColor']) if (x[k]) s[k] = x[k];
+        if (x.cornerRadius) s.borderRadius = x.cornerRadius;
+        if (x.borderWidth) s.border = `${x.borderWidth} solid ${x.borderColor}`;
+        n.append(...x.contents.map(c => flex(c, x.layout === 'horizontal')));
+        return n;
+      }
+      function drawDemo() {
+        $('demo').hidden = !DEMO;
+        if (!DEMO) return;
+        $('home').href = `../${SHOP.type}-advanced/`;
+        $('demo-text').textContent = T('ตัวอย่างระบบจอง ลองจองได้ ไม่มีอะไรถูกส่งจริง', 'Sample booking system. Try it, nothing is really sent');
+        $('demo-shops').replaceChildren(...Object.keys(DEMO_SHOPS).map(k => {
+          const a = el('a', '', DEMO_SHOPS[k][lang === 'en' ? 1 : 0]); a.href = '?shop=' + k; if (k === SHOP.type) a.setAttribute('aria-current', 'page'); return a;
+        }));
+      }
+
+      /* ---------- Start ---------- */
+      document.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => { lang = b.dataset.lang; try { localStorage.setItem('booking-lang', lang); } catch (err) { /* fine */ } showError(''); draw(); }; });
+      try { const saved = localStorage.getItem('booking-lang'); if (!DEMO && ['th', 'en'].includes(saved)) lang = saved; } catch (err) { /* fine */ }
+      const asked = new URLSearchParams(location.search).get('service');               // a link such as ?service=perm from the shop's price list
+      state.service = SHOP.services.some(s => s.id === asked) ? asked : SHOP.services[0].id;
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) return;
+        if (booking) { if (!DEMO && OPEN_STATUS.includes(booking.status)) refreshBooking(); } else if (Date.now() - loadedAt > 60000) loadTaken();
+      });
+      draw();
+      loadTaken();
+      const link = location.hash.match(/^#b=(\d+)\.([a-f0-9]{32})$/);
+      if (link && !DEMO) open(Number(link[1]), link[2]);
+    }
+  </script>
+</body>
+</html>
