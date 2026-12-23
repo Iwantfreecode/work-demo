@@ -14,14 +14,15 @@ function serve(dir, port = 0) {
   return new Promise((r) => s.listen(port, "127.0.0.1", () => r(s)));
 }
 
-/* Runs in the page: texts whose colour is too close to what is behind them. Text over photos is skipped. */
+/* Runs in the page: texts whose colour is too close to what is behind them. Text over photos is skipped: look at the picture. */
 function contrast() {
   const rgba = (s) => { const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true }); c.fillStyle = s; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data]; };
   const lum = (c) => c.slice(0, 3).map((v) => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
   const mix = (t, b) => { const a = t[3] / 255; return t.slice(0, 3).map((v, i) => v * a + b[i] * (1 - a)); };
-  const bad = new Map();
+  const bad = new Map(), behind = [...document.querySelectorAll(".hero-photo")].map((p) => p.getBoundingClientRect());
+  const onPhoto = (e) => { const b = e.getBoundingClientRect(); return !e.closest(".bar") && behind.some((p) => b.top < p.bottom && b.bottom > p.top && b.left < p.right && b.right > p.left); };
   for (const e of document.querySelectorAll("body *")) {
-    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || !e.getClientRects().length || /SCRIPT|STYLE|OPTION/.test(e.tagName) || e.closest('[aria-disabled="true"], .item.out')) continue;
+    if (![...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || !e.getClientRects().length || /SCRIPT|STYLE|OPTION/.test(e.tagName) || e.closest('[aria-disabled="true"], .item.out, .tour.out') || onPhoto(e)) continue;
     const st = getComputedStyle(e); let bg = null, op = 1;
     for (let p = e; p; p = p.parentElement) { const s = getComputedStyle(p); op *= +s.opacity; if (!bg && s.backgroundImage !== "none") { bg = "skip"; break; } const b = rgba(s.backgroundColor); if (!bg && b[3] > 250) bg = b; }
     if (bg === "skip") continue; bg = bg || [255, 255, 255, 255];
@@ -57,10 +58,10 @@ async function look(clientDir) {
         const r = await page.evaluate(() => ({
           over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
           cut: [...document.querySelectorAll("h1,h2,h3,p,a,span,button,figcaption")].filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.right > innerWidth + 1 || b.left < -1); }).map((e) => e.textContent.trim().slice(0, 40)).slice(0, 3),
-          pics: [...document.images].filter((i) => !i.naturalWidth).map((i) => i.getAttribute("src")),
+          pics: [...document.images].filter((i) => !i.naturalWidth && i.getClientRects().length).map((i) => i.getAttribute("src")),
           small: [...document.querySelectorAll("a.btn, .dock a, button")].filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.height < 40; }).map((e) => e.textContent.trim()),
-          items: [...document.querySelectorAll(".board-grid .item")].map((e) => [e.querySelector(".name").textContent.trim(), e.querySelector(".price").textContent.replace(/\D/g, "")]),
-          thai: [...document.querySelectorAll("body *")].filter((e) => e.getClientRects().length && !/SCRIPT|STYLE/.test(e.tagName) && !e.closest('[lang="th"]:not(html)') && [...e.childNodes].some((n) => n.nodeType === 3 && /[\u0E01-\u0E2E]/.test(n.data))).map((e) => e.textContent.trim().slice(0, 40)),
+          items: [...document.querySelectorAll(".board-grid .item")].map((e) => [e.querySelector(".name").textContent.trim(), [...e.querySelector(".price").childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join("").replace(/\D/g, "")]),
+          thai: [...document.querySelectorAll("body *")].filter((e) => e.getClientRects().length && !/SCRIPT|STYLE/.test(e.tagName) && !e.closest('[lang="th"]:not(html), .lang, #f-pre') && [...e.childNodes].some((n) => n.nodeType === 3 && /[\u0E01-\u0E2E]/.test(n.data))).map((e) => e.textContent.trim().slice(0, 40)),
           now: [...document.querySelectorAll("[data-now]")].map((e) => e.textContent),
         }));
         if (r.over > 1 || r.cut.length) stop.push(`${tag}: runs off the side of the screen: ${r.cut.join(" / ") || r.over + "px"}`);
@@ -79,11 +80,10 @@ async function look(clientDir) {
           await page.screenshot({ path: path.join(shots, `${tag}-full.jpg`), quality: 78, type: "jpeg", fullPage: true }); await s.evaluate((n) => n.remove());
         });
       }
-      const form = await page.$("#f-send");
-      if (form) {
-        const href = await form.getAttribute("href");
-        if (!/^https:\/\/line\.me\/R\/oaMessage\/%40[^/]+\/\?./.test(href)) stop.push(`${name}: the message button does not open the shop's LINE with the text`);
-        else if (name === "phone") fs.writeFileSync(path.join(shots, "line-message.txt"), decodeURIComponent(href.split("/?")[1]) + "\n");
+      for (const form of await page.$$("#f-send, #f-line, #f-wa")) {
+        const href = await form.getAttribute("href"), m = href.match(/^https:\/\/(?:line\.me\/R\/oaMessage\/%40[^/]+\/\?|wa\.me\/\d+\?text=)(.+)/);
+        if (!m) stop.push(`${name}: the message button does not open the shop's LINE or WhatsApp with the text`);
+        else if (name === "phone") fs.writeFileSync(path.join(shots, "line-message.txt"), decodeURIComponent(m[1]) + "\n");
       }
       const own = failed.filter((u) => u.includes("127.0.0.1")); own.forEach((u) => stop.push(`${name}: does not load: ${u.replace(base, "")}`));
       failed.filter((u) => !u.includes("127.0.0.1")).forEach((u) => ask.push(`does not load from here: ${u.slice(0, 90)}`));

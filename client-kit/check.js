@@ -1,7 +1,7 @@
 /* The leftover and launch check. Works on any built site, also one that was edited by hand.
    STOP = must be fixed. ASK = look at it, or ask the client. */
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
-const R = require("./read.js");
+const R = require("./read.js"), S = require("./services.js");
 const { squash, UI, THAI } = R;
 const { listFiles } = require("./build.js");
 
@@ -24,11 +24,11 @@ function check(clientDir) {
   const $ = R.load(read("index.html"));
 
   // what the finished site says: page texts in both languages, attributes, script strings, spreadsheet cells
-  const said2 = new Set(), say = (s) => { const t = squash(s || ""); if (t && R.hasWords(t)) said2.add(t); };
+  const said2 = new Set(), say = (s) => { const t = squash(s || ""); if (t && R.hasWords(t) && !/^t\d+$/.test(t)) said2.add(t); };
   R.units($).forEach((u) => { say(u.th); say(u.en); });
   $("img").each((_, i) => ["alt", "data-en-alt", "data-th-alt"].forEach((k) => say(i.attribs[k])));
   say($("title").text()); $("meta[content]").each((_, m) => { if (!/^(width=|#|https?:)/.test(m.attribs.content)) say(m.attribs.content); });
-  const js = R.inlineJs($) + "\n" + files.filter((f) => f.endsWith(".js") && f !== "hours.js").map(read).join("\n");
+  const js = R.inlineJs($) + "\n" + files.filter((f) => f.endsWith(".js") && !/^(hours|sun)\.js$/.test(f)).map((f) => S.withoutPage(read(f))).join("\n");
   const jsText = js.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s\/\/ .*$/gm, "");
   [...jsText.matchAll(/"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\]|\\.)*)`/g)].forEach((m) => { const s = m[1] ?? m[2]; if (THAI.test(s) || /[a-z] [a-z]/i.test(s)) say(s); });
   files.filter((f) => f.endsWith(".csv")).forEach((f) => R.parseCSV(read(f)).slice(1).forEach((r) => r.forEach(say)));
@@ -36,12 +36,12 @@ function check(clientDir) {
 
   // 1. demo words, whole or in part, unless the client said them too
   // (the menu starts empty on every worksheet, so its rows are the client's even when a name is also in the demo)
-  const menuOk = new Set((c.menu || []).flatMap((m) => [m.th, m.en, m.note, m.note2]).filter(Boolean).map(plain));
+  const menuOk = new Set((c.menu || []).flatMap((m) => [m.th, m.en, m.note, m.note2]).concat(S.words(c)).filter(Boolean).map(plain));
   const kept = new Set((c.texts || []).filter((t) => t.th === "=" || t.en === "=").flatMap((t) => [t.demo, t.demo2]).filter(Boolean).map(plain));
   const left = new Set(), own = new Set(texts.map(plain));
   for (const s of facts.says) {
     const p = plain(s);
-    if (UI.has(s) || said.includes(p) || menuOk.has(p)) continue;
+    if (UI.has(s) || /^(\d+ (hr|min|ชม\.|ชั่วโมง|นาที)\s?)+$/.test(s) || said.includes(p) || menuOk.has(p)) continue;
     if (!(p.length >= 12 ? all.includes(p) : own.has(p))) continue;
     if (kept.has(p)) ask.push(`kept from the demo on purpose: "${s.slice(0, 70)}". True for this shop?`);
     else left.add(s);
@@ -62,6 +62,8 @@ function check(clientDir) {
   const now = new Set(R.codeLines(jsText));
   demoRules(c.demo).filter((l) => now.has(l)).forEach((l) => ask.push(`rule from the demo's order form. True for this shop? ${l.slice(0, 110)}`));
 
+  ask.push(...S.rules(c));
+
   // 2. demo links, places, photos, wording
   const BAD = [[/github\.io/, "a GitHub Pages address"], [/iwantfreecode/i, "Worapat's GitHub name"], [/line-demo/, "the sample LINE page"], [/@318qcicc|%40318qcicc/, "the test LINE account"], [/your-shop-id/, "a placeholder LINE id"],
     [/href="\.\.\//, "a link to another demo"], [/creativecommons\.org|wordpress\.org\/photos/, "demo photo credits"], [/lorem ipsum|TODO|FIXME|xxxx/i, "filler text"]];
@@ -73,6 +75,7 @@ function check(clientDir) {
   for (const [k, v] of Object.entries(c.colours || {})) if (!/paper|line-/.test(k) && v.use !== "=" && v.use.toLowerCase() !== v.demo.toLowerCase() && raw.some(([, b]) => b.toLowerCase().includes(v.demo.toLowerCase()) ) && !Object.values(c.colours).some((o) => (o.use || "").toLowerCase() === v.demo.toLowerCase())) stop.push(`demo colour ${v.demo} (${k}) is still used`);
 
   // 3. facts the client never gave: every number on the page should be in their messages
+  S.numbers(c).forEach(([n, what]) => { if (!nums(answers).includes(String(n)) && !nums(answers).includes(String(n).replace(/:00$/, ""))) ask.push(`"${n}" is not in the client's messages: ${what}`); });
   const known = new Set(nums(answers)); [...known].forEach((n) => { if (/^\d{4}$/.test(n)) { known.add(String(+n + 543)); known.add(String(+n - 543)); } });
   Object.values(c.hours || {}).forEach((h) => nums(h).forEach((n) => known.add(n)));
   const unknown = new Map();
@@ -95,7 +98,7 @@ function check(clientDir) {
     if (v.startsWith("#")) { if (v === "#" || !$(`[id="${v.slice(1)}"]`).length) stop.push(`a link goes nowhere: "${squash($(e).text()) || v}"`); return; }
     if (!files.includes(path.normalize(v.split(/[?#]/)[0]))) stop.push(`file not found: ${v}`);
   });
-  if (!links($, /line\.me|lin\.ee/).length) stop.push("no LINE button");
+  if (!links($, /line\.me|lin\.ee|wa\.me/).length) stop.push("no LINE or WhatsApp button");
   links($, /^https:\/\/(lineman\.line\.me|food\.grab\.com\/th\/th)\/?$/).each((_, a) => ask.push(`"${squash($(a).text())}" opens the app's front page, not this shop`));
   files.forEach((f) => { const kb = fs.statSync(path.join(site, f)).size / 1024; if (kb > 450) ask.push(`${f} is ${Math.round(kb)} KB, slow on mobile data`); });
   files.filter((f) => f.startsWith("img") && !raw.some(([, b]) => b.includes(path.basename(f)))).forEach((f) => ask.push(`${f} is not used`));

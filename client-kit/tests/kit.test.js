@@ -1,39 +1,22 @@
 /* node tests/kit.test.js   Fills every Starter and Brand demo with a made-up shop, builds it, and checks the check itself. */
-const fs = require("fs"), os = require("os"), path = require("path"), assert = require("assert");
+const fs = require("fs"), path = require("path"), assert = require("assert");
 const sharp = require("sharp"), B = require("../build.js"), { check, live } = require("../check.js"), { serve } = require("../look.js"), R = require("../read.js");
 let n = 0; const ok = (name, v, info) => { assert.ok(v, name + (info ? ": " + JSON.stringify(info).slice(0, 700) : "")); n++; };
-const FULL = ["cafe-starter", "bakery-starter", "lunch-starter", "salon-starter", "massage-starter", "nails-starter", "cafe-brand", "bakery-brand", "lunch-brand"];
-const ANSWERS = "ร้านทดสอบ Zed Shop\nไลน์ @zedshop\nเปิด 8.30-17.30 เสาร์อาทิตย์ 9.15-18.00 หยุดวันพุธ\nเมนู ซุปเห็ด 45 ขนมปังกระเทียม 1,250 น้ำส้มคั้น 30";
-
-async function shop(demo) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "kit-")), c = B.worksheet(demo); fs.mkdirSync(path.join(dir, "photos"));
-  await sharp({ create: { width: 1200, height: 1500, channels: 3, background: "#88aa66" } }).jpeg().withExif({ IFD3: { GPSLatitude: "13/1 48/1 7/1" } }).toFile(path.join(dir, "photos", "a.jpg"));
-  let i = 0; const word = () => { let k = ++i, s = ""; do { s += "กขคงจชดต"[k % 8]; k = k >> 3; } while (k); return s; };
-  Object.assign(c, { url: "https://zed-shop.pages.dev/", shop: "ร้านทดสอบ", line: "@zedshop", lineman: "-", grab: "-", map: "13.1234,100.4321",
-    hours: { mon: "08:30-17:30", tue: "8.30 - 17.30", wed: "closed", thu: "08:30-17:30", fri: "08:30-17:30", sat: "09:15-18:00", sun: "09:15-18:00" },
-    head: { title: "ร้านทดสอบ", title2: "Zed Shop", description: "ร้านทดสอบ อร่อย", shareTitle: "ร้านทดสอบ", shareText: "มากินกัน" },
-    menu: [["ของคาว", "ซุปเห็ด", "Mushroom soup", 45, "best"], ["ของคาว", "ขนมปังกระเทียม", "Garlic bread", 1250, ""], ["น้ำ", "น้ำส้มคั้น", "Fresh orange juice", 30, "", "no"]].map(([group, th, en, price, tag, available]) => ({ group, group2: group === "น้ำ" ? "Drinks" : "Food", th, en, price, tag, available })) });
-  if (c.shop2 != null) { c.shop2 = "Zed Shop"; c.logo = "-"; }
-  c.texts.forEach((t) => { for (const k of ["th", "en"]) if (t[k] === "") t[k] = k === "th" ? `ข้อความ${word()}` : `Zed ${word().replace(/./g, (x) => "abcdefgh"["กขคงจชดต".indexOf(x)])} words`; });
-  Object.values(c.photos).forEach((p) => Object.assign(p, { use: "a.jpg", alt: "รูปอาหารทดสอบ", alt2: "Test food" }));
-  let k = 0; Object.values(c.colours || {}).forEach((v) => { if (!v.use) v.use = "#" + (0x305010 + 0x0101 * ++k).toString(16); });
-  (c.code || []).forEach((l) => l.use = l.use || "=");
-  const save = () => fs.writeFileSync(path.join(dir, "client.json"), JSON.stringify(c)); save();
-  fs.writeFileSync(path.join(dir, "answers.txt"), ANSWERS);
-  return { dir, c, save, html: () => fs.readFileSync(path.join(dir, "site", "index.html"), "utf8"), edit: (f, fn) => { const p = path.join(dir, "site", f); fs.writeFileSync(p, fn(fs.readFileSync(p, "utf8"))); } };
-}
+const FULL = ["cafe-starter", "bakery-starter", "lunch-starter", "salon-starter", "massage-starter", "nails-starter", "cafe-brand", "bakery-brand", "lunch-brand",
+  "rivercafe-starter", "tours-starter", "salon-brand", "massage-brand", "nails-brand", "rivercafe-brand", "tours-brand"];
+const { shop } = require("./shop.js");
 
 (async () => {
   for (const demo of FULL) {
     const s = await shop(demo), r = await B.build(s.dir);
     ok(`${demo} builds`, !r.todo.length, r.todo);
-    const form = /-brand/.test(demo) && s.c.code;                              // order forms: their sentences were kept on purpose above
+    const form = s.c.code || s.c.booking || s.c.tours;                              // order forms: their sentences were kept on purpose above
     const k = check(s.dir), stop = k.stop;
-    if (form) ok(`${demo} form rules are pointed out`, k.ask.some((x) => /^rule from/.test(x)), k); ok(`${demo} is clean`, !stop.length, stop);
+    if (form) ok(`${demo} form rules are pointed out`, k.ask.some((x) => /^(rule from|booking form rules|tour ")/.test(x)), k); ok(`${demo} is clean`, !stop.length, stop);
     const h = s.html();
     ok(`${demo} has no demo parts`, !/demo-strip|class="package|credit|<!--|line-demo|github\.io/.test(h), h.match(/demo-strip|class="package|credit|<!--|line-demo|github\.io/));
     ok(`${demo} opens the client's LINE`, h.includes("https://line.me/R/ti/p/%40zedshop"));
-    ok(`${demo} shows 1,250`, h.includes(">1,250<"));
+    ok(`${demo} shows 1,250`, />1,250( ?)</.test(h));
     const hours = fs.readFileSync(path.join(s.dir, "site", "hours.js"), "utf8");
     ok(`${demo} hours`, hours.includes("const HOURS = [[9.25,18],[8.5,17.5],[8.5,17.5],null,[8.5,17.5],[8.5,17.5],[9.25,18]];"));
     ok(`${demo} 9:15 is written 09:15`, new Function(hours.match(/^const pad.*$/m)[0] + "return pad(9.25)")() === "09:15");
@@ -67,6 +50,21 @@ async function shop(demo) {
   { const x = await shop("lunch-brand"); x.c.line = "https://lin.ee/abc"; x.save(); ok("form needs a LINE OA id", (await B.build(x.dir)).todo.some((t) => /message form/.test(t))); }
 
   for (const d of ["bakery-brand", "lunch-brand"]) { const x = await shop(d); await B.build(x.dir); ok(`${d} form follows the shop's closed days`, /!HOURS\[d\.getUTCDay\(\)\]/.test(x.html()) && !/เสาร์–อาทิตย์ร้านปิด/.test(x.html())); }
+
+  // the other language first
+  for (const [d, l] of [["massage-starter", "th"], ["massage-brand", "th"], ["tours-brand", "th"], ["salon-starter", "en"], ["nails-brand", "en"]]) {
+    const x = await shop(d, l), r = await B.build(x.dir); ok(`${d} in ${l} builds`, !r.todo.length, r.todo); const h = x.html(), k = check(x.dir);
+    ok(`${d} in ${l} is clean`, !k.stop.length, k.stop); ok(`${d} opens in ${l}`, h.includes(`<html lang="${l}"`) && h.includes(l === "th" ? 'content="th_TH"' : 'content="en_GB"'));
+    if (/brand/.test(d)) ok(`${d} remembers which is first`, fs.readFileSync(path.join(x.dir, "site/brand.js"), "utf8").includes(`"first": "${l}"`) && !h.includes(`data-${l}=`));
+  }
+  assert.throws(() => B.worksheet("cafe-brand", "en"), /can only be changed for/); n++;
+
+  // wrong answers on the service pages
+  const svc = [["salon-brand", "a missing last start", (c) => c.booking.lastStart = "", /lastStart/], ["salon-brand", "a service without minutes", (c) => c.menu[0].minutes = "", /minutes is empty/], ["salon-brand", "a service longer than the day", (c) => c.menu[0].minutes = 900, /longer than/], ["nails-brand", "a design without a price", (c) => c.designs[1].price = "", /designs/],
+    ["tours-brand", "a tour without a time", (c) => c.tours[0].time = "", /tours 1 time/], ["tours-brand", "wrong weekdays", (c) => c.tours[1].runs = ["Saturday"], /runs is a list/], ["rivercafe-brand", "no WhatsApp answer", (c) => c.whatsapp = "", /whatsapp/], ["rivercafe-brand", "sunset without a place", (c) => c.map = "ร้านทดสอบ ริมน้ำ", /sunset/], ["massage-brand", "an unknown tag", (c) => c.menu[0].tag = "hot", /tag "hot"/], ["tours-starter", "no pickup times", (c) => c.pickup = [], /pickup/], ["salon-brand", "a lin.ee link for the form", (c) => c.line = "https://lin.ee/abc", /message form/]];
+  for (const [d, name, change, re] of svc) { const x = await shop(d); change(x.c); x.save(); const r = await B.build(x.dir); ok(`${d} refuses ${name}`, r.todo.some((t) => re.test(t)), r.todo); }
+  { const x = await shop("salon-brand"); await B.build(x.dir); x.edit("brand.js", (t) => t + '\nconst extra = "ร้านบ้านกรรไกร";'); ok("a demo name added to the script is caught", check(x.dir).stop.some((t) => /demo name/.test(t))); }
+  { const x = await shop("tours-brand"); x.c.texts.forEach((t) => { if (/^(What if it rains|The captain decides)/.test(t.demo)) t.en = "-"; }); x.save(); await B.build(x.dir); ok("a question taken out leaves no empty row", x.html().match(/<details/g).length === 5, x.html().match(/<details/g).length); ok("icons stay when the shop has no logo", x.html().includes('id="i-sun"') && !x.html().includes('id="mark"')); }
 
   // the online check
   const srv = await serve(path.join(s.dir, "site")), url = `http://127.0.0.1:${srv.address().port}/`;

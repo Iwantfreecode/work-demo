@@ -42,7 +42,7 @@ const simpleInline = ($, el) => {
 };
 
 /* Every text on the page: { where, th, en, get/set/remove }. The menu, hours, photos and links have their own fields. */
-function units($, { menu = true } = {}) {
+function units($, { menu = true, skip = "" } = {}) {
   const main = $("html").attr("lang") === "en" ? "en" : "th", other = main === "th" ? "en" : "th";
   const out = [];
   const where = (el) => {
@@ -58,10 +58,10 @@ function units($, { menu = true } = {}) {
     if (["script", "style", "svg", "noscript", "iframe"].includes(el.name)) return;
     const $el = $(el), at = el.attribs || {};
     if (at.id === "hours" || at["data-now"] != null || (at.class || "").split(" ").includes("lang")) return;
-    if (!menu && $el.is(".board-grid")) return;
+    if (!menu && $el.is(".board-grid") || skip && $el.is(skip)) return;
     // labels a screen reader or an empty field shows
     if (el.name !== "img") for (const k of ["aria-label", "title", "placeholder"]) if (at[k]) {
-      const twin = k === "aria-label" ? `data-${other}-label` : null;
+      const twin = { "aria-label": `data-${other}-label`, placeholder: `data-${other}-ph` }[k];
       add(el, at[k], twin ? at[twin] : null, (a, b) => { $el.attr(k, a); if (twin && b != null && at[twin] != null) $el.attr(twin, b); }, () => $el.removeAttr(k));
     }
     const twin = at[`data-${other}`];

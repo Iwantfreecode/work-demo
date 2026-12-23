@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* new <demo> <folder> | build <folder> [--force] | check <folder> | live <folder> <url>   (see README.md) */
+/* new <demo> <folder> [th|en] | build <folder> [--force] | check <folder> | live <folder> <url>   (see README.md) */
 const fs = require("fs"), path = require("path"), { execSync } = require("child_process");
 const [cmd, a, b] = process.argv.slice(2), R = require("./read.js");
 const show = (t, l) => { if (l.length) console.log(`\n${t} (${l.length})\n` + l.map((x) => "  - " + x).join("\n")); };
@@ -12,7 +12,7 @@ const done = ({ stop, ask }) => { show("STOP: fix these", stop); show("ASK: look
     if (!rel.startsWith("..")) throw new Error("this repo is public. Put the client's folder outside it, in the client's own private repo");
     if (fs.existsSync(path.join(dir, "client.json"))) throw new Error(`${b}/client.json is already there`);
     fs.mkdirSync(path.join(dir, "photos"), { recursive: true });
-    fs.writeFileSync(path.join(dir, "client.json"), JSON.stringify(require("./build.js").worksheet(a), null, 2) + "\n");
+    fs.writeFileSync(path.join(dir, "client.json"), JSON.stringify(require("./build.js").worksheet(a, process.argv[5]), null, 2) + "\n");
     if (!fs.existsSync(path.join(dir, "answers.txt"))) fs.writeFileSync(path.join(dir, "answers.txt"), "");
     console.log(`${b}/ is ready:\n  answers.txt  paste the client's messages, word for word\n  photos/      the client's photos and logo\n  client.json  fill in every "" (from answers.txt only)\nThen: node client-kit/kit.js build ${b}`);
   } else if (cmd === "build" && a) {

@@ -1,7 +1,7 @@
 /* Worksheet and build. See README.md. */
 const fs = require("fs"), path = require("path"), crypto = require("crypto");
-const R = require("./read.js");
-const { squash, UI } = R;
+const R = require("./read.js"), S = require("./services.js"), P = require("./page/price-list.js");
+const { squash, UI, THAI } = R;
 
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const DAY_TH = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์", "อาทิตย์"];
@@ -20,27 +20,29 @@ const fontNames = (html) => [...new Set([...html.matchAll(/family=([^:&"]+)/g)].
 const links = ($, re) => $("a").filter((_, a) => re.test($(a).attr("href") || ""));
 
 /* ---------- new: an empty worksheet for this demo ---------- */
-function worksheet(demo) {
-  const html = R.demoHtml(demo), $ = R.load(html);
+function worksheet(demo, lang) {
+  const html = R.demoHtml(demo), $ = R.load(html), own = S.is(demo), single = !$("[data-en], [data-th]").length;
+  setLang($, demo, lang);
   R.strip($);
   const brand = R.plan(demo) !== "starter", hasGrid = $(".board-grid .item").length > 0;
   const seen = new Set(), texts = [];
-  for (const u of R.units($, { menu: !hasGrid })) {
+  for (const u of R.units($, { menu: !hasGrid, skip: own ? S.OWN : "" })) {
     if (/\bprice\b|hours-row/.test(u.where)) continue;
     const key = squash(u.th || "") + "|" + squash(u.en || "");
     if (seen.has(key)) continue; seen.add(key);
-    const ui = [u.th, u.en].filter(Boolean).every((t) => UI.has(squash(t)));
-    texts.push({ where: u.where, demo: u[u.main], ...(u[u.other] ? { demo2: u[u.other] } : {}), ...(ui ? { [u.main]: "=" } : { [u.main]: "", ...(u[u.other] ? { [u.other]: "" } : {}) }) });
+    const ui = [u.th, u.en].filter(Boolean).every((t) => UI.has(squash(t)) && (!single || THAI.test(t) === ($("html").attr("lang") !== "en")));
+    const note = own && S.DEMO_NOTE.test(u[u.main] + " " + (u[u.other] || ""));
+    texts.push({ where: u.where, demo: u[u.main], ...(u[u.other] ? { demo2: u[u.other] } : {}), ...(note ? { [u.main]: "-" } : ui ? { [u.main]: "=" } : { [u.main]: "", ...(u[u.other] ? { [u.other]: "" } : {}) }) });
   }
   const photos = {};
-  $("img[src^='img/']").each((_, i) => {
+  $("img[src^='img/']").not(".tours img").each((_, i) => {
     const f = path.basename($(i).attr("src"));
     photos[f] = { shows: $(i).attr("alt") || "", use: "", alt: "", ...(brand ? { alt2: "" } : {}) };
   });
   const dir = R.demoDir(demo);
   const js = jsSources($, dir, demo);
   return {
-    demo, url: "", shop: "", ...(brand ? { shop2: "" } : {}),
+    demo, ...(lang ? { lang } : {}), url: "", shop: "", ...(brand ? { shop2: "" } : {}),
     head: { title: "", ...(brand ? { title2: "" } : {}), description: "", shareTitle: "", shareText: "" },
     line: "", lineman: links($, /lineman/).length ? "" : "-", grab: links($, /grab\.com/).length ? "" : "-",
     map: $("iframe[src*='maps.google']").length ? "" : "-",
@@ -51,7 +53,8 @@ function worksheet(demo) {
       fonts: Object.fromEntries(fontNames(html).map((f) => [f, "="])),
       menuSheet: "",
     } : {}),
-    menu: [],
+    ...(own ? S.fields(demo, $) : {}),
+    ...(hasGrid ? { menu: [] } : {}),
     photos, sharePhoto: "",
     remove: [],
     texts,
@@ -59,8 +62,17 @@ function worksheet(demo) {
   };
 }
 
+/* The page's main language, when the shop wants the other one first */
+function setLang($, demo, lang) {
+  if (!lang || lang === ($("html").attr("lang") === "en" ? "en" : "th")) return;
+  if (!/^(th|en)$/.test(lang)) throw new Error(`language: th or en (got "${lang}")`);
+  if (!S.is(demo)) throw new Error(`${demo}: the main language can only be changed for salon, massage, nails, riverside café and tours`);
+  S.toLang($, lang);
+}
+
 /* The demo's scripts, with the menu part swapped for the kit's own before the lines are listed */
 function jsSources($, dir, demo) {
+  if (S.is(demo)) return { inline: [], files: [], lines: [] };          // these pages get the kit's own scripts
   const inline = $("script:not([src])").toArray().map((el) => ({ el, src: swapMenu($(el).html(), demo) }));
   const files = R.jsFiles(dir).filter((f) => f !== "hours.js").map((f) => ({ f, src: fs.readFileSync(path.join(dir, f), "utf8") }));
   const all = [...inline, ...files];
@@ -102,7 +114,16 @@ function hourGroups(week) {
 const days = (g, N) => g.from === g.to ? N[g.from] : g.from === 0 && g.to === 6 ? (N === DAY_EN ? "Every day" : "ทุกวัน") : `${N[g.from]}–${N[g.to]}`;
 
 /* ---------- links ---------- */
-function lineLinks(line, bad) {
+function lineLinks(c, bad) {
+  const w = String(c.whatsapp || "-").replace(/[\s+()-]/g, "").replace(/^0(?=[689]\d{8}$)/, "66");
+  let wa;
+  if (c.whatsapp === "") bad('whatsapp: the shop\'s number, like "+66 81 234 5678", or "-"');
+  else if (w && !/^[1-9]\d{8,14}$/.test(w)) bad(`whatsapp: "${c.whatsapp}" is not a phone number`);
+  else if (w) wa = `https://wa.me/${w}`;
+  if (c.line === "-" && wa) return { add: wa, wa };
+  return { ...oneLine(c.line, bad), line: true, wa };
+}
+function oneLine(line, bad) {
   const l = String(line).trim();
   if (/^@[\w.-]+$/.test(l)) return { add: `https://line.me/R/ti/p/${encodeURIComponent(l)}`, msg: `https://line.me/R/oaMessage/${encodeURIComponent(l)}/?` };
   if (/^https:\/\/(lin\.ee|line\.me|page\.line\.me)\/\S+$/.test(l)) return { add: l };
@@ -131,7 +152,9 @@ async function build(clientDir, { force = false } = {}) {
   }
   const demo = c.demo, brand = R.plan(demo) !== "starter", dir = R.demoDir(demo);
   let html = R.demoHtml(demo);
-  const $ = R.load(html), lang = $("html").attr("lang") === "en" ? "en" : "th", other = lang === "th" ? "en" : "th";
+  const $ = R.load(html), own = S.is(demo);
+  setLang($, demo, c.lang);
+  const lang = $("html").attr("lang") === "en" ? "en" : "th", other = lang === "th" ? "en" : "th";
   R.strip($);
   const js = jsSources($, dir, demo);
 
@@ -139,25 +162,31 @@ async function build(clientDir, { force = false } = {}) {
   (c.remove || []).forEach((sel) => { if (!$(sel).length) bad(`remove: "${sel}" is not on this page`); $(sel).remove(); });
   R.deadLinks($);
 
+  // LINE, or WhatsApp for a shop without LINE
+  const L = lineLinks(c, bad), noLine = (t) => t.replace(/LINE(?! MAN)|ไลน์/g, "WhatsApp");
+
   // texts
   const T = new Map((c.texts || []).map((t) => [squash(t.demo) + "|" + squash(t.demo2 || ""), t]));
   const hasGrid = $(".board-grid .item").length > 0;
-  for (const u of R.units($, { menu: !hasGrid })) {
+  for (const u of R.units($, { menu: !hasGrid, skip: own ? S.OWN : "" })) {
     if (/\bprice\b|hours-row/.test(u.where)) continue;
     const t = T.get(squash(u[u.main]) + "|" + squash(u[u.other] || ""));
     if (!t) { bad(`texts: the demo has a text that is not on the worksheet: "${squash(u[u.main]).slice(0, 60)}"`); continue; }
     const a = t[u.main];
-    if (a === "=") continue;
+    if (a === "=") { if (!L.line) u.set(noLine(u[u.main]), u[u.other] != null ? noLine(u[u.other]) : null); continue; }
     if (a === "-") { u.remove(); continue; }
     if (!a) { bad(`texts: "${squash(t.demo).slice(0, 60)}" (${t.where}) has no answer yet`); continue; }
     if (u[u.other] != null && !t[u.other]) { bad(`texts: "${squash(t.demo).slice(0, 60)}" needs its "${u.other}" text too`); continue; }
     u.set(safe(a), t[u.other] != null ? safe(t[u.other]) : null);
   }
-  $("figure, li, .quotes, .promo > div").each((_, e) => { if (!$(e).find("img, iframe").length && !squash($(e).text())) $(e).remove(); });
+  $("figure.review").each((_, e) => { if (!squash($(e).find("blockquote").text())) $(e).remove(); });
+  $("figure, li, details, .quotes, .reviews, .promo > div").each((_, e) => { if (!$(e).find("img, iframe").length && !squash($(e).text())) $(e).remove(); });
 
   // links
-  const L = lineLinks(c.line, bad);
+  if (!L.line && $("#f-wa").length) { $("#f-line").remove(); if ($('a[href^="https://wa.me"]').length) links($, /line-demo/).remove(); }
+  if (!L.wa) $('#f-wa, a[href^="https://wa.me"]').remove(); else $('a[href^="https://wa.me"]').attr("href", L.wa);
   links($, /line-demo/).attr("href", L.add);
+  $("#f-line").attr("href", L.add); $("#f-wa").attr("href", L.wa);
   for (const [k, re, host] of [["lineman", /lineman/, /^https:\/\/([\w-]+\.)*(line\.me|wongnai\.com|lmwn\.com)\//], ["grab", /grab\.com/, /^https:\/\/([\w-]+\.)*(grab\.com|grab\.onelink\.me)\//]]) {
     const a = links($, re); if (!a.length) continue;
     if (c[k] === "-") a.remove();
@@ -189,6 +218,9 @@ async function build(clientDir, { force = false } = {}) {
   $("#hours").html(groups.map((g) => `<div class="hours-row"><span>${days(g, lang === "th" ? DAY_TH : DAY_EN)}</span><span>${span(g.h, lang === "en")}</span></div>`).join("\n            "));
   $("[data-now]").text(groups.filter((g) => g.h).map((g) => `${days(g, lang === "th" ? DAY_TH : DAY_EN)} ${span(g.h)}`).join(" "));
 
+  // lists and rules of the service pages
+  const SHOP = own ? S.apply($, c, { demo, lang, twin, bad, notes, week }) : null;
+
   // menu
   const menu = c.menu || [], csvName = fs.readdirSync(dir).find((f) => f.endsWith(".csv"));
   if (!menu.length && hasGrid) bad("menu: empty");
@@ -197,7 +229,13 @@ async function build(clientDir, { force = false } = {}) {
     if (brand && m.th && !m.en && twin) bad(`menu row ${i + 1} "${m.th}": no English name`);
     if (!/^\d+$/.test(String(m.price))) bad(`menu row ${i + 1} "${m.th || m.en}": price must be one whole number (got "${m.price}"). Hot 45 / iced 55 = two rows`);
   });
-  if (hasGrid) drawMenu($, menu, { brand, lang, other, twin });
+  const shape = { ...S.listShape($, html, { first: lang, twin, type: R.type(demo), plan: R.plan(demo) }) };
+  if (!own) Object.assign(shape, { words: { best: ["ขายดี", "Best seller"], out: ["หมด", "Sold out"] }, ...(R.plan(demo) === "brand" ? { shape: "flat" } : {}) });
+  if (hasGrid) {
+    const flat = (m) => String(m.price) === "" || !/^\d+$/.test(String(m.price)) ? { ...m, price: 0 } : m;
+    menu.forEach((m, i) => String(m.tag || "").toLowerCase().split(/[\s,]+/).filter(Boolean).forEach((t) => { if (!P.TAG_WORDS[t] || t === "out") bad(`menu row ${i + 1}: tag "${t}" is not one of ${Object.keys(P.TAG_WORDS).filter((x) => x !== "out").join(", ")}`); }));
+    $(".board-grid").first().html(P.listHtml(menu.map(flat).map(S.item), shape));
+  }
   const sheet = c.menuSheet || "";
   let source = csvName;
   if (sheet) {
@@ -216,7 +254,8 @@ async function build(clientDir, { force = false } = {}) {
   };
   const findPhoto = (f) => { const p = path.resolve(clientDir, "photos", f); return p.startsWith(path.resolve(clientDir, "photos") + path.sep) && fs.existsSync(p) ? p : null; };
   let first = null, shot = 0;
-  for (const img of $("img[src^='img/']").toArray()) {
+  if (own && $(".tours").length && (c.tours || []).length) await S.tourCards($, c, SHOP, { lang, twin, bad, find: findPhoto, pic: (from, name) => { first = first || from; return pic(from, path.join(out, "img", name)); } }).catch((e) => bad(`tours: ${e.message}`));
+  for (const img of $("img[src^='img/']").not(".tours img").toArray()) {
     const f = path.basename($(img).attr("src")), p = (c.photos || {})[f];
     if (!p || !p.use) { bad(`photos: "${f}" (${(p && p.shows) || ""}) has no photo yet. Use a file name from photos/, or "-" to take the spot out`); continue; }
     if (p.use === "-") { if ($(img).closest(".hero-photo").length) bad(`photos: the big top photo (${f}) cannot be "-"`); const fig = $(img).closest("figure"); (fig.length ? fig : $(img)).remove(); continue; }
@@ -249,6 +288,12 @@ async function build(clientDir, { force = false } = {}) {
   for (const [k, v] of Object.entries(og)) $(`meta[property="og:${k}"]`).attr("content", v || "");
   $("head").append(`  <link rel="canonical" href="${url}">\n`);
 
+  if (own && brand) {
+    if (!h.title2) bad("head.title2: the title in the other language is empty");
+    Object.assign(SHOP, { title: { [lang]: h.title, [other]: h.title2 || h.title }, line: L.msg || "", whatsapp: L.wa ? `${L.wa}?text=` : "", sheet: sheet ? source : "", csv: csvName, list: shape });
+    if ($("#compose").length && L.line && !L.msg) bad(`line: the message form needs the shop's LINE OA id ("@shop"). A lin.ee link cannot carry a ready-made text`);
+  }
+
   // logo
   const favicon = $('link[rel="icon"]');
   if (brand && !c.logo) bad(`logo: a file in photos/, or "-" if the shop has none (its name is used)`);
@@ -259,7 +304,7 @@ async function build(clientDir, { force = false } = {}) {
       const svg = $(u).closest("svg");
       if (logo) svg.replaceWith(`<img src="img/logo.png" alt="" width="96" height="96" style="width:48px;height:48px;object-fit:contain;background:none;flex:none;margin-inline:${svg.closest("footer").length ? "auto" : "0"}">`); else svg.remove();
     });
-    $("symbol#mark").closest("svg").remove();
+    const sprite = $("symbol#mark").closest("svg"); $("symbol#mark").remove(); if (!sprite.find("symbol").length) sprite.remove();
     if (logo) {
       await sharp(logo).rotate().resize(192, 192, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(path.join(out, "img", "logo.png")).catch((e) => bad(`logo: ${e.message}`));
       favicon.attr("href", "img/logo.png");
@@ -289,7 +334,8 @@ async function build(clientDir, { force = false } = {}) {
   if (!$("#compose").length && js.inline.some((s) => /\$\("compose"\)/.test(s.src))) $("script:not([src])").each((_, s) => $(s).text(dropCompose($(s).html(), bad)));
 
   // styles: comments and demo-only rules out, colours and fonts in
-  $("style").each((_, s) => $(s).text(cleanCss($(s).html()) + EXTRA_CSS + (menu.some((m) => m.group) ? GROUP_CSS : "")));
+  $("style").each((_, s) => $(s).text(cleanCss($(s).html()) + EXTRA_CSS + (menu.some((m) => m.group) && !shape.plainGroup ? GROUP_CSS : "").replace(/$/, own ? OWN_CSS : "")));
+  if (own && !twin && lang === "th") $("style").each((_, s) => $(s).text($(s).html().replace(/content: " THB"/g, 'content: " ฿"')));
   html = $.html();
   let tokens = null;
   if (brand) {
@@ -305,9 +351,10 @@ async function build(clientDir, { force = false } = {}) {
   fs.writeFileSync(path.join(out, "index.html"), html.replace(/\n(\s*\n){2,}/g, "\n\n"));
   if (tokens) fs.writeFileSync(path.join(out, "tokens.css"), tokens);
   js.files.forEach(({ f, src }) => fs.writeFileSync(path.join(out, f), fixJs(src)));
-  if (csvName) fs.writeFileSync(path.join(out, csvName), csv(menu, csvName, dir));
+  if (csvName) fs.writeFileSync(path.join(out, csvName), own ? S.csv(c, demo) : csv(menu, csvName, dir));
   const hoursJs = path.join(dir, "hours.js");
-  if (fs.existsSync(hoursJs)) {
+  if (own) for (const [f, body] of Object.entries(S.scripts(demo, SHOP, c, week))) fs.writeFileSync(path.join(out, f), body);
+  else if (fs.existsSync(hoursJs)) {
     const sunFirst = [week[6], ...week.slice(0, 6)];
     let s = fs.readFileSync(hoursJs, "utf8");
     s = s.replace(/^const HOURS = .*$/m, `const HOURS = ${JSON.stringify(sunFirst)};`)
@@ -324,34 +371,13 @@ async function build(clientDir, { force = false } = {}) {
 }
 
 const EXTRA_CSS = "\n    main { padding-bottom: 48px; }\n    .sign-sub { opacity: 1; }\n    .now .is-open { color: var(--line-ink); }\n  ";      // the demo's plan box used to hold this space
+const OWN_CSS = "\n    .item .price { white-space: nowrap; }\n    .item .name { min-width: 0; }\n    @media (max-width: 759px) { .board-grid > div + div > h3:first-child { margin-top: 24px; } }\n  ";
 const GROUP_CSS = `
     .board h2 + .board-grid { margin-top: 16px; }
     .board .group { font-size: 1.2rem; font-weight: 600; padding: 28px 0 4px; }
     .board-grid > div:first-child > .group:first-child { padding-top: 0; }
     @media (min-width: 760px) { .board-grid > div > .group:first-child { padding-top: 0; } }
   `;
-
-function drawMenu($, menu, { brand, lang, other, twin }) {
-  const grid = $(".board-grid").first(), sample = grid.find(".item").first();
-  const wrapped = sample.find(".name > span:not([class])").length > 0;      // <span class="name"><span>Name</span> badge</span>
-  const inside = wrapped || !brand;                                         // badge and note inside .name
-  const tagWords = { best: { th: "ขายดี", en: "Best seller" }, new: { th: "ใหม่", en: "New" }, out: { th: "หมด", en: "Sold out" } };
-  const two = (o) => ({ text: esc(o[lang] || o[other]), attr: twin ? ` data-${other}="${esc(o[other] || o[lang]).replace(/"/g, "&quot;")}"` : "" });
-  const row = (m) => {
-    const n = two(m), out = m.available === "no", tag = out ? "out" : m.tag;
-    const w = tag && tagWords[tag] ? two(tagWords[tag]) : null;
-    const badge = w ? `<span class="hot${out ? " out" : ""}"${w.attr}>${w.text}</span>` : "";
-    const nt = m.note ? two({ th: m.note, en: m.note2 }) : null, note = nt ? `<span class="dur"${nt.attr}>${nt.text}</span>` : "";
-    const name = wrapped ? `<span class="name"><span${n.attr}>${n.text}</span> ${badge}${note}</span>` : inside ? `<span class="name">${n.text}${badge}${note}</span>` : `<span class="name"${n.attr}>${n.text}</span>${badge}`;
-    return `<div class="item${out ? " out" : ""}">${name}<span class="price">${Number(m.price).toLocaleString("en-US")}</span></div>`;
-  };
-  const mid = menu.length / 2, starts = menu.map((_, i) => i).filter((i) => i && menu[i].group !== menu[i - 1].group).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid));
-  const cut = starts.length && Math.abs(starts[0] - mid) <= menu.length / 4 ? starts[0] : Math.ceil(mid);
-  grid.html([menu.slice(0, cut), menu.slice(cut)].map((list) => {
-    let g = "";
-    return "<div>\n" + list.map((m) => { let s = ""; if (m.group && m.group !== g) { g = m.group; const t = two({ th: m.group, en: m.group2 }); s = `<h3 class="group"${t.attr}>${t.text}</h3>\n`; } return s + row(m); }).join("\n") + "\n</div>";
-  }).join("\n"));
-}
 
 function csv(menu, name, dir) {
   const q = (s) => /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
