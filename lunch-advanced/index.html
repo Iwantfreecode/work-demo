@@ -282,7 +282,7 @@
     .lineside ol { padding-left: 20px; margin-top: 8px; }
     .lineside li + li { margin-top: 8px; }
     .phone { background: #8CABD9; border: 8px solid var(--ink); border-radius: 28px; padding: 12px; min-height: 360px; }
-    .phone .who { color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 8px; text-shadow: 0 1px 0 rgb(0 0 0 / .25); }
+    .phone .who { color: #17324D; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
     .phone .card { background: #fff; border-radius: 12px; overflow: hidden; margin-bottom: 8px; font-size: 15px; box-shadow: 0 1px 2px rgb(0 0 0 / .15); }
     .phone .card .hd { background: #123B2B; color: #fff; padding: 12px 16px; }
     .phone .card .hd b { display: block; font-size: 17px; }
@@ -297,7 +297,7 @@
     .phone .card .ft button:disabled { opacity: .5; cursor: default; }
     .echo { background: #fff; width: fit-content; max-width: 90%; margin: 0 0 8px auto; padding: 4px 12px; border-radius: 16px; font-size: 14px; background: #d9f2c4; }
     .sysnote { font-size: 13px; color: #fff; text-align: center; margin: 8px 0; text-shadow: 0 1px 0 rgb(0 0 0 / .25); }
-    .phone .empty { color: #fff; font-size: 15px; padding: 24px 8px; text-align: center; text-shadow: 0 1px 0 rgb(0 0 0 / .25); }
+    .phone .empty { color: #17324D; font-size: 15px; padding: 24px 8px; text-align: center; }
 
 
     /* ---------- bakery additions ---------- */
@@ -344,6 +344,17 @@
     @media (max-width: 759px) { .dock { grid-template-columns: 1fr 1fr 1.3fr; } }
     #p-order { margin-top: 16px; }
     a.cta[href="#order"] { background: var(--leaf); border-color: var(--leaf); color: #fff; }
+
+    /* Plan links on phones: one row of four equal buttons, name over price */
+    @media (max-width: 599px) {
+      .demo-strip .mode { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+      .demo-strip .mode a { justify-content: center; text-align: center; padding: 4px 2px; line-height: 1.3; word-spacing: 100vw; }
+    }
+
+    /* Header: labels stay on one line and the language buttons never shrink */
+    .chips a { white-space: nowrap; }
+    .top .lang { flex-shrink: 0; }
+    @media (max-width: 1279px) { .chips { gap: 0; } .chips a { padding-inline: 10px; } .chips a[href="#order"] { display: none; } }
 </style>
 </head>
 <body>
@@ -372,7 +383,7 @@
     <div class="wrap">
       <a class="brand" href="#top" aria-label="Krua Mali"><svg aria-hidden="true"><use href="#mark"/></svg><b>Krua Mali</b></a>
       <nav class="chips" aria-label="ส่วนของหน้า" data-en-label="Page sections">
-        <a href="#week" data-en="This week">สัปดาห์นี้</a><a href="#always" data-en="Every day">ทุกวัน</a><a href="#order" data-en="Pre-order">สั่งล่วงหน้า</a><a href="#line" data-en="Shop side">ฝั่งร้าน</a><a href="#process" data-en="Team plan">แผนสำหรับทีม</a><a href="#days" data-en="Boxes left">กล่องที่เหลือ</a><a href="#visit" data-en="Pickup">รับของ</a>
+        <a href="#week" data-en="This week">สัปดาห์นี้</a><a href="#always" data-en="Every day">ทุกวัน</a><a href="#order" data-en="Pre-order">สั่งล่วงหน้า</a><a href="#line" data-en="Shop side">ฝั่งร้าน</a><a href="#process" data-en="Team plan">แผนสำหรับทีม</a><a href="#visit" data-en="Pickup">รับของ</a>
       </nav>
       <div class="lang" role="group" aria-label="ภาษา / Language">
         <button type="button" data-lang="th" aria-pressed="true" lang="th">TH</button>
@@ -493,7 +504,7 @@
             <label for="name" data-en="Name">ชื่อ</label>
             <input id="name" autocomplete="given-name" maxlength="50" required>
             <label for="phone" data-en="Phone">เบอร์โทร</label>
-            <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="08x-xxx-xxxx" required>
+            <input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08x-xxx-xxxx" required>
             <label for="note" data-en="Note (optional)">หมายเหตุ (ถ้ามี)</label>
             <textarea id="note" rows="2" maxlength="120" data-en-ph="e.g. no pork for 2 boxes, no chilli in the rest" placeholder="เช่น 2 กล่องไม่ใส่หมู ที่เหลือไม่เผ็ด"></textarea>
             <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">

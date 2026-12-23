@@ -94,6 +94,7 @@ function buildMessage() {
   const max = new Date(e.d); max.setUTCDate(max.getUTCDate() + 60);
   f.min = iso(e.d); f.max = iso(max);
   if (!f.value || f.value < f.min || f.dataset.auto === "1") { f.value = f.min; f.dataset.auto = "1"; }
+  if (f.value > f.max) f.value = f.max;                      // a typed date can pass the picker's limit
   const times = buildTimes(f.value, e, s.minutes);
   const dmy = (v) => v.split("-").reverse().join("/");
   const last = hhmm(CLOSE - s.minutes);

@@ -98,7 +98,7 @@
     }
     .now span { display: inline-flex; align-items: center; gap: 8px; }
     .now span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
-    .now.is-open { color: var(--line-ink); }
+    .now .is-open { color: var(--line-ink); }
     .now a { color: var(--muted); font-weight: 400; display: inline-flex; align-items: center; min-height: 44px; }
 
     /* Signboard hangs over the bottom of the photo, like a shop front */
@@ -281,6 +281,12 @@
     footer { border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
     .hero-photo img, .tone img, .tone::after { border-radius: inherit; }
     @media (max-width: 759px) { footer { margin-bottom: -1px; } }
+
+    /* Plan links on phones: one row of four equal buttons, name over price */
+    @media (max-width: 599px) {
+      .demo-strip .picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+      .demo-strip .picker a { justify-content: center; text-align: center; padding: 4px 2px; line-height: 1.3; word-spacing: 100vw; }
+    }
 </style>
 </head>
 <body>
@@ -378,12 +384,12 @@
     <!-- PROMOTION (Brand plan). Sample offer: replace with the shop's own. -->
     <section id="promo" class="promo" aria-labelledby="promo-h">
       <div>
-        <p class="tag" data-en="New Year set · sample offer">ชุดปีใหม่ · ตัวอย่างโปรโมชัน</p>
+        <p class="tag" data-en="Gift set · sample offer">ชุดของขวัญ · ตัวอย่างโปรโมชัน</p>
         <h2 id="promo-h" data-en="Cookies (12) + brownies (9) gift set, 550 baht">ชุดของขวัญ คุกกี้ 12 ชิ้น + บราวนี่ 9 ชิ้น 550 บาท</h2>
       </div>
       <div>
-        <p class="when" data-en="Order by 27 Dec 2026, pickup 30–31 Dec">สั่งภายใน 27 ธ.ค. 2569 รับ 30–31 ธ.ค.</p>
-        <p class="how" data-en="Normally 600 baht. Say “New Year set” in your LINE message.">ปกติ 600 บาท พิมพ์ว่า “ชุดปีใหม่” ในข้อความไลน์</p>
+        <p class="when" data-en="Until the end of this month. Order 3 days ahead.">ถึงสิ้นเดือนนี้ สั่งล่วงหน้า 3 วัน</p>
+        <p class="how" data-en="Normally 600 baht. Say “Gift set” in your LINE message.">ปกติ 600 บาท พิมพ์ว่า “ชุดของขวัญ” ในข้อความไลน์</p>
       </div>
     </section>
 
@@ -426,7 +432,7 @@
         </div>
         <div class="preview"><span data-en="Your message:">ข้อความของคุณ:</span><pre id="f-pre"></pre></div>
         <a class="btn line" id="f-send" href="../line-demo/" data-en="Open LINE with this message">เปิดไลน์พร้อมข้อความนี้</a>
-        <p class="demo-note" data-en="Demo: this opens a test LINE account. In a real job it opens the shop's own.">ตัวอย่าง: ปุ่มนี้เปิดบัญชีไลน์ทดสอบ งานจริงจะเปิดไลน์ของร้าน</p>
+        <p class="demo-note" data-en="Demo: this opens a sample page. In a real job it opens the shop's own.">ตัวอย่าง: ปุ่มนี้เปิดหน้าตัวอย่าง งานจริงจะเปิดไลน์ของร้าน</p>
       </form>
     </section>
 
@@ -612,12 +618,13 @@
       const max = new Date(bangkokToday()); max.setUTCDate(max.getUTCDate() + 60);
       const f = $("f-date"); f.min = iso(d); f.max = iso(max);
       if (!f.value || f.value < f.min || f.dataset.auto === "1") { f.value = f.min; f.dataset.auto = "1"; }
+      if (f.value > f.max) f.value = f.max;                      // a typed date can pass the picker's limit
     }
     function buildMessage() {
       setMinDate();
       const f = $("f-date"), item = $("f-item").value, qty = Math.max(1, Math.min(20, parseInt($("f-qty").value, 10) || 1));
       $("f-date-hint").textContent = T(`เร็วที่สุดที่รับได้: ${f.min.split("-").reverse().join("/")} (สั่งล่วงหน้า ${LEAD_DAYS} วัน)`, `Earliest pickup: ${f.min.split("-").reverse().join("/")} (${LEAD_DAYS} days ahead)`);
-      const lines = [T("สั่งขนมค่ะ", "I would like to order"), `${T("เมนู", "Item")}: ${item} x ${qty}`,
+      const lines = [T("ขอสั่งขนม", "I would like to order"), `${T("เมนู", "Item")}: ${item} x ${qty}`,
         `${T("วันรับ", "Pickup day")}: ${f.value ? f.value.split("-").reverse().join("/") : "-"}`];
       if ($("f-text").value.trim()) lines.push(`${T("ข้อความบนเค้ก", "Text on cake")}: ${$("f-text").value.trim()}`);
       if ($("f-name").value.trim()) lines.push(`${T("ชื่อ", "Name")}: ${$("f-name").value.trim()}`);

@@ -321,6 +321,7 @@
     .send:disabled { background: #6E7A79; cursor: default; }
     .error { color: #9B2C1F; font-weight: 600; min-height: 1.6em; margin-top: 8px; }
     .done { text-align: center; padding: 8px 0; display: grid; justify-items: center; gap: 8px; }
+    .done[hidden] { display: none; }
     .done .big { font-family: "Fahkwang", serif; font-size: 3rem; color: var(--river); line-height: 1.2; }
     .done .deposit { max-width: 34em; padding: 12px 16px; background: var(--wall); border-radius: var(--r-sm); corner-shape: var(--corner); }
     .done .btn { padding-inline: 24px; background: var(--paper); cursor: pointer; font: inherit; font-weight: 600; }
@@ -332,7 +333,7 @@
     .lineside li + li { margin-top: 8px; }
     .lineside .small { margin-top: 12px; }
     .phone { background: #8CABD9; border: 8px solid var(--ink); padding: 12px; min-height: 360px; max-height: 640px; overflow-y: auto; border-radius: var(--r-lg); corner-shape: var(--corner); }
-    .phone .who { color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 8px; text-shadow: 0 1px 0 rgb(0 0 0 / .25); }
+    .phone .who { color: #17324D; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
     .phone .card { background: #fff; overflow: hidden; margin-bottom: 8px; font-size: 15px; box-shadow: 0 1px 2px rgb(0 0 0 / .15); border-radius: var(--r-md); corner-shape: var(--corner); }
     .phone .card .hd { background: var(--river); color: #fff; padding: 12px 16px; }
     .phone .card .hd b { display: block; font-size: 17px; }
@@ -347,7 +348,7 @@
     .phone .card .ft .c { background: #fff; color: #555; border: 1px solid #D0D0D0; font-weight: 400; }
     .echo { width: fit-content; max-width: 90%; margin: 0 0 8px auto; padding: 4px 12px; border-radius: 16px; font-size: 14px; background: #d9f2c4; }
     .sysnote { font-size: 13px; color: #fff; text-align: center; margin: 8px 0; text-shadow: 0 1px 0 rgb(0 0 0 / .25); }
-    .phone .empty { color: #fff; font-size: 15px; padding: 24px 8px; text-align: center; text-shadow: 0 1px 0 rgb(0 0 0 / .25); }
+    .phone .empty { color: #17324D; font-size: 15px; padding: 24px 8px; text-align: center; }
 
     .sched { margin-top: 56px; }
     .sched .pick { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
@@ -395,6 +396,12 @@
     .send { background: var(--dawn); }
     .opt.on { border-color: var(--dawn); }
     .opt input { accent-color: var(--dawn); }
+
+    /* Plan links on phones: one row of four equal buttons, name over price */
+    @media (max-width: 599px) {
+      .demo-strip .picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+      .demo-strip .picker a { justify-content: center; text-align: center; padding: 4px 2px; line-height: 1.3; word-spacing: 100vw; }
+    }
   </style>
 </head>
 <body data-phase="morning">
@@ -585,11 +592,11 @@
           <textarea id="note" rows="2" maxlength="120" placeholder="Birthday, baby chair, nut allergy…" data-th-ph="วันเกิด เก้าอี้เด็ก แพ้ถั่ว…"></textarea>
           <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         </div>
+        <div class="error" id="error" role="alert"></div>
         <div class="sumrow">
           <p id="b-sum" aria-live="polite"></p>
           <button class="send" id="send" disabled data-th="ส่งคำขอจอง">Send request</button>
         </div>
-        <div class="error" id="error" role="alert"></div>
       </form>
       <div class="done" id="done" hidden aria-live="polite"></div>
       </div>

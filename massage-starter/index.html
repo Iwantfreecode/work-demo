@@ -62,7 +62,7 @@
     .demo-strip .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 16px; padding-block: 4px; }
     .demo-strip .picks { display: flex; flex-wrap: wrap; gap: 0 16px; }
     .demo-strip a[aria-current="page"] { color: var(--ink); background: var(--paper); padding: 0 12px; border-radius: var(--r-sm); corner-shape: var(--corner); }
-    .demo-strip a { color: var(--marigold); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+    .demo-strip a { color: var(--marigold); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 
     /* Sticky bar: section links + the one main button (add on LINE) */
     .bar { background: var(--trim); color: var(--paper); position: sticky; top: 0; z-index: 10; }
@@ -78,7 +78,7 @@
     .sign { background: var(--chilli); color: var(--paper); display: flex; align-items: center; gap: 12px; }
     .sign svg { width: 44px; height: 44px; flex: none; }
     .sign-name { font-family: "Chonburi", serif; font-size: 2.4rem; line-height: 1.1; }
-    .sign-sub { font-size: 15px; opacity: .9; }
+    .sign-sub { font-size: 15px; }
     .hero-photo { aspect-ratio: 4 / 3; overflow: hidden; }
     .rule { margin-top: 16px; max-width: 34em; padding: 12px 16px; background: var(--paper); border-radius: var(--r-sm); corner-shape: var(--corner); box-shadow: inset 4px 0 0 var(--marigold), var(--shadow-raised); font-size: 15px; }
     .hero h1 { font-size: clamp(1.9rem, 7vw, 2.8rem); color: var(--trim); }
@@ -89,7 +89,7 @@
     }
     .now span { display: inline-flex; align-items: center; gap: 8px; }
     .now span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
-    .now.is-open { color: var(--line-ink); }
+    .now .is-open { color: var(--line-ink); }
     .now a { color: var(--muted); font-weight: 400; display: inline-flex; align-items: center; min-height: 44px; }
 
     /* Signboard hangs over the bottom of the photo, like a shop front */
@@ -117,7 +117,7 @@
     .item { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; border-bottom: 1px dashed rgb(255 255 255 / .3); }
     .item .name { font-weight: 600; font-size: 1.08rem; }
     .item .dur { display: block; font-weight: 400; font-size: 14px; opacity: .8; }
-    .item .price { margin-left: auto; font-family: "Chonburi", serif; font-size: 1.3rem; color: var(--marigold); font-variant-numeric: tabular-nums; }
+    .item .price { margin-left: auto; white-space: nowrap; flex-shrink: 0; font-family: "Chonburi", serif; font-size: 1.3rem; color: var(--marigold); font-variant-numeric: tabular-nums; }
     .item .price::after { content: " THB"; font-family: "Sarabun", sans-serif; font-size: 14px; opacity: .8; }
     .hot { background: var(--chilli); font-size: 13px; font-weight: 600; padding: 0 8px; border-radius: 6px; margin-left: 8px; vertical-align: 2px; }
 
@@ -170,7 +170,7 @@
 
     footer { background: var(--chilli); color: var(--paper); text-align: center; padding: 32px 16px; font-size: 15px;
              border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }   /* full-bleed: only the top is rounded */
-    footer .credits { opacity: .85; font-size: 13px; margin-top: 12px; max-width: 46em; margin-inline: auto; }
+    footer .credits { font-size: 13px; margin-top: 12px; max-width: 46em; margin-inline: auto; }
     footer .credit-list { list-style: none; margin-top: 4px; }
     footer .credit-list a { color: inherit; }
 
@@ -192,6 +192,12 @@
     }
     .item .price small { font-family: "Sarabun", sans-serif; font-size: 14px; opacity: .85; }
     .item { align-items: center; }
+
+    /* Plan links on phones: one row of four equal buttons, name over price */
+    @media (max-width: 599px) {
+      .demo-strip .picks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+      .demo-strip .picks a { justify-content: center; text-align: center; padding: 4px 2px; line-height: 1.3; word-spacing: 100vw; }
+    }
   </style></head>
 
 <body>

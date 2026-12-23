@@ -94,7 +94,7 @@
     orderable.forEach((m) => {
       const r = $("row-" + m.id);
       r.querySelector(".nm").textContent = nm(m);
-      r.querySelector(".price").textContent = `${m.price} ${T("บาท", "baht")} · ${T(`ล่วงหน้า ${m.lead} วัน`, `${m.lead} days ahead`)}`;
+      r.querySelector(".price").textContent = `${m.price.toLocaleString("en-US")} ${T("บาท", "baht")} · ${T(`ล่วงหน้า ${m.lead} วัน`, `${m.lead} days ahead`)}`;
       const [less, more] = r.querySelectorAll("button");
       less.textContent = "−"; more.textContent = "+";
       less.setAttribute("aria-label", `${T("ลด", "Less")} ${nm(m)}`); more.setAttribute("aria-label", `${T("เพิ่ม", "More")} ${nm(m)}`);
@@ -111,9 +111,9 @@
   const depositOf = (total) => Math.ceil((total * DEPOSIT) / 10) * 10;
   function updateTotal() {
     const c = cart();
-    $("total").textContent = c.total;
+    $("total").textContent = c.total.toLocaleString("en-US");
     const n = c.cake + c.box;
-    $("count").textContent = n ? `${T("มัดจำ", "Deposit")} ${depositOf(c.total)} ${T("บาท", "baht")} · ${T("จ่ายตอนรับ", "at pickup")} ${c.total - depositOf(c.total)}` : T("ยังไม่ได้เลือก", "None yet");
+    $("count").textContent = n ? `${T("มัดจำ", "Deposit")} ${depositOf(c.total).toLocaleString("en-US")} ${T("บาท", "baht")} · ${T("จ่ายตอนรับ", "at pickup")} ${(c.total - depositOf(c.total)).toLocaleString("en-US")}` : T("ยังไม่ได้เลือก", "None yet");
     $("send").disabled = n === 0;
     $("cakeopts").hidden = c.cake === 0;
   }
@@ -153,14 +153,16 @@
   $("pdate").addEventListener("change", fillTimes);
 
   /* ---- send (demo only) ---- */
-  const err = (t) => { $("error").textContent = t; };
+  // "+66 81 234 5678" (phone autofill) and Thai digits both become 0812345678
+  const thaiPhone = (v) => v.replace(/[๐-๙]/g, (d) => d.charCodeAt(0) - 0xE50).replace(/\D/g, "").replace(/^(?:00)?660?(?=\d{8,9}$)/, "0");
+  const err = (t) => { $("error").textContent = t; if (t) requestAnimationFrame(() => $("error").scrollIntoView({ block: "center" })); };   // the phone dock would hide it
   $("form").addEventListener("submit", (e) => {
     e.preventDefault(); err("");
     if ($("website").value) return;                              // spam trap, same as the real page
-    const c = cart(), name = $("name").value.trim(), phone = $("phone").value.replace(/\D/g, "");
+    const c = cart(), name = $("name").value.trim(), phone = thaiPhone($("phone").value);
     if (!c.items.length) return err(T("เลือกของก่อน", "Choose something first"));
     if (!name) { err(T("กรุณาใส่ชื่อ", "Please enter your name")); return $("name").focus(); }
-    if (phone.length < 9 || phone.length > 10) { err(T("เบอร์โทรไม่ถูกต้อง", "Invalid phone number")); return $("phone").focus(); }
+    if (!/^0\d{8,9}$/.test(phone)) { err(T("ใส่เบอร์โทร 9–10 หลัก ขึ้นต้นด้วย 0", "Enter a 9–10 digit phone number starting with 0")); return $("phone").focus(); }
     const ref = $("cref").value.trim();
     if (c.cake && ref && !/^https?:\/\/\S+$/i.test(ref)) { err(T("ลิงก์รูปต้องขึ้นต้นด้วย https://", "The picture link must start with https://")); return $("cref").focus(); }
     const date = $("pdate").value, time = $("ptime").value;
@@ -183,9 +185,9 @@
     const add = (tag, cls, text, parent = d) => { const n = document.createElement(tag); if (cls) n.className = cls; n.textContent = text; parent.append(n); return n; };
     add("p", "", T("ได้รับออเดอร์แล้ว", "Order received"));
     add("div", "big", "#" + o.id);
-    add("p", "", T(`รับวัน ${dayText(o.date)} เวลา ${o.time} น. · ยอด ${o.total} บาท`, `Pickup ${dayText(o.date)} at ${o.time} · total ${o.total} baht`));
+    add("p", "", T(`รับวัน ${dayText(o.date)} เวลา ${o.time} น. · ยอด ${o.total.toLocaleString("en-US")} บาท`, `Pickup ${dayText(o.date)} at ${o.time} · total ${o.total.toLocaleString("en-US")} baht`));
     const dp = add("div", "deposit", "");
-    add("b", "", T(`โอนมัดจำ ${o.dep} บาท เพื่อจองวัน (ที่เหลือ ${o.rest} บาท จ่ายตอนรับ)`, `Pay a ${o.dep} baht deposit to hold the day (${o.rest} baht more at pickup)`), dp);
+    add("b", "", T(`โอนมัดจำ ${o.dep.toLocaleString("en-US")} บาท เพื่อจองวัน (ที่เหลือ ${o.rest.toLocaleString("en-US")} บาท จ่ายตอนรับ)`, `Pay a ${o.dep.toLocaleString("en-US")} baht deposit to hold the day (${o.rest.toLocaleString("en-US")} baht more at pickup)`), dp);
     add("p", "small", T("พร้อมเพย์ของร้าน: 08x-xxx-xxxx (ตัวอย่าง) ร้านจะยืนยันวันรับในไลน์ก่อน แล้วจึงโอน", "Shop PromptPay: 08x-xxx-xxxx (sample). The shop confirms the day in LINE first, then you transfer."), dp);
     add("div", "qrbox", T("QR ตามยอด: ส่วนเสริม ฿500 ยังไม่ได้สร้างในตัวอย่างนี้", "QR with the exact amount: ฿500 add-on, not built in this demo"), dp);
     add("p", "small", T("โหมดตัวอย่าง ยังไม่ได้ส่งไปที่ไหน ดูการ์ดที่ร้านได้ในจอโทรศัพท์ด้านล่าง", "Demo mode: nothing was sent. See the shop's card on the phone below."));
@@ -215,7 +217,7 @@
     const bd = add(el, "div", "bd");
     add(bd, "div", "", `${o.name}  ${o.phone.length === 10 ? o.phone.replace(/(\d{3})(\d{3})(\d+)/, "$1-$2-$3") : o.phone}`).style.fontWeight = 700;
     o.items.forEach((m) => add(bd, "div", "", `• ${m.th} / ${m.en} x${m.qty}`));
-    const t = add(bd, "div", "tot"); add(t, "span", "", "รวม / Total"); add(t, "span", "", `${o.total} บาท`);
+    const t = add(bd, "div", "tot"); add(t, "span", "", "รวม / Total"); add(t, "span", "", `${o.total.toLocaleString("en-US")} บาท`);
     add(bd, "div", "cap", "วันรับ / Pickup"); add(bd, "div", "", `${dayText(o.date)} ${o.time}`).style.fontWeight = 700;
     if (o.flavour >= 0) { add(bd, "div", "cap", "รสชาติ / Flavour"); add(bd, "div", "", `${FLAVOURS[o.flavour][0]} / ${FLAVOURS[o.flavour][1]}`); }
     if (o.ctext) { add(bd, "div", "cap", "ข้อความบนเค้ก / Text on cake"); add(bd, "div", "", o.ctext).style.fontWeight = 700; }
@@ -223,7 +225,7 @@
     if (o.note) { add(bd, "div", "cap", "หมายเหตุ / Note"); add(bd, "div", "", o.note); }
     add(bd, "div", "cap", "มัดจำ / Deposit");
     const paid = o.step === "ready" || o.step === "picked" || o.step === "done";
-    add(bd, "div", "", `${o.dep} บาท · ${paid ? "ได้รับแล้ว / received" : "รอโอน / waiting"} · ค้าง ${o.rest} บาท / balance ${o.rest}`);
+    add(bd, "div", "", `${o.dep.toLocaleString("en-US")} บาท · ${paid ? "ได้รับแล้ว / received" : "รอโอน / waiting"} · ค้าง ${o.rest.toLocaleString("en-US")} บาท / balance ${o.rest.toLocaleString("en-US")}`);
     if (o.step === "done" || o.cancelled) return;
     const ft = add(el, "div", "ft");
     const locked = o.step === "ready" && !o.started;             // Ready unlocks on the pickup day
@@ -257,7 +259,8 @@
     fill($("rules-lead"), [[T("คุกกี้ คัพเค้ก บราวนี่", "Cookies, cupcakes, brownies"), T("ล่วงหน้า 2 วัน", "2 days ahead")], [T("เค้ก ทาร์ต", "Cakes and tarts"), T("ล่วงหน้า 3 วัน", "3 days ahead")],
       [T("เค้กวันเกิดตามแบบ", "Custom birthday cakes"), T("ล่วงหน้า 5 วัน", "5 days ahead")],
       [T("วันปิดประจำ", "Closed weekdays"), T("จันทร์ อังคาร", "Mon, Tue")], [T("วันงดรับ", "Blocked dates"), T("31 ธ.ค. – 2 ม.ค.", "31 Dec – 2 Jan")]]);
-    const today = bangkokToday(), next = addDays(today, 5), u = used(next), pl = placed[next] || { cake: 0, box: 0 };
+    let next = addDays(bangkokToday(), 5); while (CLOSED_DOWS.includes(dow(next)) || BLOCKED[next]) next = addDays(next, 1);   // an open day
+    const u = used(next), pl = placed[next] || { cake: 0, box: 0 };
     fill($("rules-cap"), [[T("เค้ก/ทาร์ต ต่อวัน", "Cakes and tarts per day"), String(CAP.cake)], [T("กล่องขนม ต่อวัน", "Boxes per day"), String(CAP.box)],
       [T(`ตัวอย่าง ${dayText(next)}: เค้กจองแล้ว`, `Example ${dayText(next)}: cakes booked`), `${u.cake} / ${CAP.cake}`],
       [T("ในนั้นที่ร้านรับในตัวอย่างนี้", "of which accepted in this demo"), String(pl.cake)], [T("มัดจำ", "Deposit"), `${DEPOSIT * 100}%`]]);

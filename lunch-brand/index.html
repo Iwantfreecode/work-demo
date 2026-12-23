@@ -99,7 +99,7 @@
     }
     .now span { display: inline-flex; align-items: center; gap: 8px; }
     .now span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
-    .now.is-open { color: var(--line-ink); }
+    .now .is-open { color: var(--line-ink); }
     .now a { color: var(--muted); font-weight: 400; display: inline-flex; align-items: center; min-height: 44px; }
 
     /* Signboard hangs over the bottom of the photo, like a shop front */
@@ -282,6 +282,12 @@
     footer { border-radius: var(--r-lg) var(--r-lg) 0 0; corner-shape: var(--corner); }
     .hero-photo img, .tone img, .tone::after { border-radius: inherit; }
     @media (max-width: 759px) { footer { margin-bottom: -1px; } }
+
+    /* Plan links on phones: one row of four equal buttons, name over price */
+    @media (max-width: 599px) {
+      .demo-strip .picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+      .demo-strip .picker a { justify-content: center; text-align: center; padding: 4px 2px; line-height: 1.3; word-spacing: 100vw; }
+    }
 </style>
 </head>
 <body>
@@ -422,7 +428,7 @@
         </div>
         <div class="preview"><span data-en="Your message:">ข้อความของคุณ:</span><pre id="f-pre"></pre></div>
         <a class="btn line" id="f-send" href="../line-demo/" data-en="Open LINE with this message">เปิดไลน์พร้อมข้อความนี้</a>
-        <p class="demo-note" data-en="Demo: this opens a test LINE account. In a real job it opens the shop's own.">ตัวอย่าง: ปุ่มนี้เปิดบัญชีไลน์ทดสอบ งานจริงจะเปิดไลน์ของร้าน</p>
+        <p class="demo-note" data-en="Demo: this opens a sample page. In a real job it opens the shop's own.">ตัวอย่าง: ปุ่มนี้เปิดหน้าตัวอย่าง งานจริงจะเปิดไลน์ของร้าน</p>
       </form>
     </section>
 
@@ -614,12 +620,13 @@
       const max = new Date(min); max.setUTCDate(max.getUTCDate() + 60);
       f.min = iso(min); f.max = iso(max);
       if (!f.value || f.value < f.min || f.dataset.auto === "1") { f.value = f.min; f.dataset.auto = "1"; }
+      if (f.value > f.max) f.value = f.max;                      // a typed date can pass the picker's limit
       const item = $("f-item").value, closed = f.value && weekend(new Date(f.value + "T00:00:00Z"));
       const dmy = (v) => v.split("-").reverse().join("/");
       $("f-date-hint").textContent = closed ? T("เสาร์–อาทิตย์ร้านปิด เลือกวันจันทร์–ศุกร์", "Closed Saturday and Sunday. Pick Monday to Friday")
         : T(`เร็วที่สุดที่รับได้: ${dmy(f.min)} (${qty >= 10 ? "10 กล่องขึ้นไปสั่งก่อน 2 วัน" : "สั่งก่อน 15:00 รับวันถัดไป"})`,
             `Earliest day: ${dmy(f.min)} (${qty >= 10 ? "10+ boxes: 2 days ahead" : "order by 15:00 for the next working day"})`);
-      const lines = [T("สั่งข้าวกล่องค่ะ", "I would like to order lunch boxes"), `${T("เมนู", "Item")}: ${item} x ${qty}`,
+      const lines = [T("ขอสั่งข้าวกล่อง", "I would like to order lunch boxes"), `${T("เมนู", "Item")}: ${item} x ${qty}`,
         `${T("วันรับ", "Day")}: ${f.value ? dmy(f.value) : "-"}`];
       if ($("f-text").value.trim()) lines.push(`${T("จุดส่ง", "Delivery spot")}: ${$("f-text").value.trim()}`);
       if ($("f-name").value.trim()) lines.push(`${T("ชื่อ", "Name")}: ${$("f-name").value.trim()}`);

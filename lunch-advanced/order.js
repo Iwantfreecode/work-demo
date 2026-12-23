@@ -104,7 +104,7 @@
     orderable.forEach((m) => {
       const r = $("row-" + m.id);
       r.querySelector(".nm").textContent = nm(m);
-      r.querySelector(".price").textContent = `${m.price} ${T("บาท ต่อ" + (m.kind === "box" ? "กล่อง" : "ชิ้น"), "baht each")}`;
+      r.querySelector(".price").textContent = `${m.price.toLocaleString("en-US")} ${T("บาท ต่อ" + (m.kind === "box" ? "กล่อง" : "ชิ้น"), "baht each")}`;
       const [less, more] = r.querySelectorAll("button");
       less.textContent = "−"; more.textContent = "+";
       less.setAttribute("aria-label", `${T("ลด", "Less")} ${nm(m)}`); more.setAttribute("aria-label", `${T("เพิ่ม", "More")} ${nm(m)}`);
@@ -120,7 +120,7 @@
   });
   function updateTotal() {
     const c = cart();
-    $("total").textContent = c.total;
+    $("total").textContent = c.total.toLocaleString("en-US");
     $("count").textContent = c.boxes + c.adds ? `${c.boxes} ${T("กล่อง", "boxes")}${c.adds ? ` + ${c.adds} ${T("ชิ้นเสริม", "extras")}` : ""} · ${T("จ่ายโอนหรือเงินสด", "transfer or cash")}` : T("ยังไม่ได้เลือก", "None yet");
     $("send").disabled = c.boxes === 0;
   }
@@ -157,14 +157,16 @@
   $("mode").addEventListener("change", modeChange);
 
   /* ---- send (demo only) ---- */
-  const err = (t) => { $("error").textContent = t; };
+  // "+66 81 234 5678" (phone autofill) and Thai digits both become 0812345678
+  const thaiPhone = (v) => v.replace(/[๐-๙]/g, (d) => d.charCodeAt(0) - 0xE50).replace(/\D/g, "").replace(/^(?:00)?660?(?=\d{8,9}$)/, "0");
+  const err = (t) => { $("error").textContent = t; if (t) requestAnimationFrame(() => $("error").scrollIntoView({ block: "center" })); };   // the phone dock would hide it
   $("form").addEventListener("submit", (e) => {
     e.preventDefault(); err("");
     if ($("website").value) return;                              // spam trap, same as the real page
-    const c = cart(), name = $("name").value.trim(), phone = $("phone").value.replace(/\D/g, "");
+    const c = cart(), name = $("name").value.trim(), phone = thaiPhone($("phone").value);
     if (!c.boxes) return err(T("เลือกข้าวกล่องก่อน", "Choose at least one lunch box first"));
     if (!name) { err(T("กรุณาใส่ชื่อ", "Please enter your name")); return $("name").focus(); }
-    if (phone.length < 9 || phone.length > 10) { err(T("เบอร์โทรไม่ถูกต้อง", "Invalid phone number")); return $("phone").focus(); }
+    if (!/^0\d{8,9}$/.test(phone)) { err(T("ใส่เบอร์โทร 9–10 หลัก ขึ้นต้นด้วย 0", "Enter a 9–10 digit phone number starting with 0")); return $("phone").focus(); }
     const deliver = $("mode").value === "deliver", spot = $("spot").value.trim();
     if (deliver && !spot) { err(T("กรุณาใส่ตึกและชั้นที่ให้ส่ง", "Please enter the building and floor")); return $("spot").focus(); }
     const date = $("pdate").value, time = $("ptime").value;
@@ -185,13 +187,13 @@
     const add = (tag, cls, text, parent = d) => { const n = document.createElement(tag); if (cls) n.className = cls; n.textContent = text; parent.append(n); return n; };
     add("p", "", T("ได้รับออเดอร์แล้ว", "Order received"));
     add("div", "big", "#" + o.id);
-    add("p", "", T(`${o.deliver ? "ส่ง" : "รับ"}วัน ${dayText(o.date)} เวลา ${o.time} น. · ${o.boxes} กล่อง · ยอด ${o.total} บาท`, `${o.deliver ? "Delivery" : "Pickup"} ${dayText(o.date)} at ${o.time} · ${o.boxes} boxes · total ${o.total} baht`));
+    add("p", "", T(`${o.deliver ? "ส่ง" : "รับ"}วัน ${dayText(o.date)} เวลา ${o.time} น. · ${o.boxes} กล่อง · ยอด ${o.total.toLocaleString("en-US")} บาท`, `${o.deliver ? "Delivery" : "Pickup"} ${dayText(o.date)} at ${o.time} · ${o.boxes} boxes · total ${o.total.toLocaleString("en-US")} baht`));
     const dp = add("div", "deposit", "");
     if (o.pay === "transfer") {
-      add("b", "", T(`โอน ${o.total} บาท ก่อนวันส่ง หรือส่งสลิปในแชท`, `Transfer ${o.total} baht before the day, or send the slip in the chat`), dp);
+      add("b", "", T(`โอน ${o.total.toLocaleString("en-US")} บาท ก่อนวันส่ง หรือส่งสลิปในแชท`, `Transfer ${o.total.toLocaleString("en-US")} baht before the day, or send the slip in the chat`), dp);
       add("p", "small", T("พร้อมเพย์ของร้าน: 08x-xxx-xxxx (ตัวอย่าง) ร้านจะยืนยันวันในไลน์ก่อน แล้วจึงโอน", "Shop PromptPay: 08x-xxx-xxxx (sample). The shop confirms the day in LINE first, then you transfer."), dp);
       add("div", "qrbox", T("QR ตามยอด: ส่วนเสริม ฿500 ยังไม่ได้สร้างในตัวอย่างนี้", "QR with the exact amount: ฿500 add-on, not built in this demo"), dp);
-    } else add("b", "", T(`จ่ายเงินสด ${o.total} บาท ตอนรับกล่อง`, `Pay ${o.total} baht in cash when you receive the boxes`), dp);
+    } else add("b", "", T(`จ่ายเงินสด ${o.total.toLocaleString("en-US")} บาท ตอนรับกล่อง`, `Pay ${o.total.toLocaleString("en-US")} baht in cash when you receive the boxes`), dp);
     add("p", "small", T("โหมดตัวอย่าง ยังไม่ได้ส่งไปที่ไหน ดูการ์ดที่ร้านได้ในจอโทรศัพท์ด้านล่าง", "Demo mode: nothing was sent. See the shop's card on the phone below."));
     const again = add("button", "btn", T("สั่งอีกครั้ง", "Order again")); again.type = "button";
     again.onclick = () => { d.hidden = true; $("form").hidden = false; $("order").scrollIntoView(); };
@@ -220,7 +222,7 @@
     const bd = add(el, "div", "bd");
     add(bd, "div", "", `${o.name}  ${o.phone.length === 10 ? o.phone.replace(/(\d{3})(\d{3})(\d+)/, "$1-$2-$3") : o.phone}`).style.fontWeight = 700;
     o.items.forEach((m) => add(bd, "div", "", `• ${m.th} / ${m.en} x${m.qty}`));
-    const t = add(bd, "div", "tot"); add(t, "span", "", "รวม / Total"); add(t, "span", "", `${o.total} บาท`);
+    const t = add(bd, "div", "tot"); add(t, "span", "", "รวม / Total"); add(t, "span", "", `${o.total.toLocaleString("en-US")} บาท`);
     add(bd, "div", "cap", o.deliver ? "วันส่ง / Delivery" : "วันรับ / Pickup"); add(bd, "div", "", `${dayText(o.date)} ${o.time}`).style.fontWeight = 700;
     if (o.deliver) { add(bd, "div", "cap", "จุดส่ง / Deliver to"); add(bd, "div", "", o.spot); }
     if (o.note) { add(bd, "div", "cap", "หมายเหตุ / Note"); add(bd, "div", "", o.note); }

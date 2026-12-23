@@ -282,7 +282,7 @@
     .lineside ol { padding-left: 20px; margin-top: 8px; }
     .lineside li + li { margin-top: 8px; }
     .phone { background: #8CABD9; border: 8px solid var(--ink); padding: 12px; min-height: 360px; max-height: 640px; overflow-y: auto; border-radius: var(--r-lg); corner-shape: var(--corner); }
-    .phone .who { color: #fff; font-size: 14px; font-weight: 600; margin-bottom: 8px; text-shadow: 0 1px 0 rgb(0 0 0 / .25); }
+    .phone .who { color: #17324D; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
     .card { background: #fff; overflow: hidden; margin-bottom: 8px; font-size: 15px; box-shadow: 0 1px 2px rgb(0 0 0 / .15); border-radius: var(--r-md); corner-shape: var(--corner); }
     .card .hd { background: var(--ink); color: #fff; padding: 12px 16px; }
     .card .hd b { display: block; font-size: 17px; }
@@ -296,7 +296,7 @@
     .card .ft .c { background: #fff; color: #555; border: 1px solid #D0D0D0; font-weight: 400; }
     .echo { width: fit-content; max-width: 90%; margin: 0 0 8px auto; padding: 4px 12px; border-radius: 16px; font-size: 14px; background: #d9f2c4; }
     .sysnote { font-size: 13px; color: #fff; text-align: center; margin: 8px 0; text-shadow: 0 1px 0 rgb(0 0 0 / .25); }
-    .phone .empty { color: #fff; font-size: 15px; padding: 24px 8px; text-align: center; text-shadow: 0 1px 0 rgb(0 0 0 / .25); }
+    .phone .empty { color: #17324D; font-size: 15px; padding: 24px 8px; text-align: center; }
 
     /* the day's chair schedule */
     .sched { margin-top: 56px; }
@@ -345,6 +345,12 @@
     .dock { grid-template-columns: 1fr 1fr 1.3fr; }
     .barbers .pickme { margin-top: 12px; }
     .barbers .pickme a { color: #fff; font-weight: 600; text-underline-offset: 4px; display: inline-flex; align-items: center; min-height: 44px; }
+
+    /* Plan links on phones: one row of four equal buttons, name over price */
+    @media (max-width: 599px) {
+      .demo-strip .picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; width: 100%; }
+      .demo-strip .picker a { justify-content: center; text-align: center; padding: 4px 2px; line-height: 1.3; word-spacing: 100vw; }
+    }
   </style>
 </head>
 <body>
@@ -534,17 +540,17 @@
           <div class="bstep">
             <div class="two">
               <div><label class="f" for="name" data-en="Your name">ชื่อของคุณ</label><input type="text" id="name" autocomplete="given-name" maxlength="50" required></div>
-              <div><label class="f" for="phone" data-en="Phone">เบอร์โทร</label><input type="tel" id="phone" inputmode="numeric" autocomplete="tel" maxlength="12" placeholder="08x-xxx-xxxx" required></div>
+              <div><label class="f" for="phone" data-en="Phone">เบอร์โทร</label><input type="tel" id="phone" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="08x-xxx-xxxx" required></div>
             </div>
             <label class="f" for="note" data-en="Note for your barber (optional)">บอกช่าง (ถ้ามี)</label>
             <textarea id="note" rows="2" maxlength="120" data-en-ph="e.g. keep the length, just tidy the sides" placeholder="เช่น ไว้ความยาวเท่าเดิม เก็บข้างให้เรียบร้อย"></textarea>
             <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           </div>
+          <div class="error" id="error" role="alert"></div>
           <div class="sumrow">
             <p id="b-sum" aria-live="polite"></p>
             <button class="send" id="send" disabled data-en="Send booking">ส่งคำขอจอง</button>
           </div>
-          <div class="error" id="error" role="alert"></div>
         </form>
         <div class="done" id="done" hidden aria-live="polite"></div>
       </div>
